@@ -4,6 +4,13 @@ All notable changes to py-abbr, called krunner-abbr until 3.0.0. The
 releases are on [GitHub](https://github.com/nivaca/py-abbr/releases) and,
 since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
+## Unreleased
+
+- **The packages leave no file out.** `docs/DESCRIPCIÓN_es.md` was missing
+  from the RPM, the source tarball, the ZIP and the Flatpak: `git ls-files`
+  writes names that are not ASCII quoted, and the build took them for
+  files that did not exist. It now reads the list with `-z`.
+
 ## 4.8.0 — 2026-12-03
 
 - **An AppImage and a Flatpak**, in each release on GitHub, signed like the

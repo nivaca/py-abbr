@@ -1,7 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Nicolas Vaughan
-"""Pruebas de la copia a dist/ del .tar.gz y del .zip (build_rpm.keep_in_dist)."""
+"""Pruebas de la copia a dist/ del .tar.gz y del .zip (build_rpm.keep_in_dist) y de la
+lista de archivos que llevan los paquetes (build_rpm.source_files)."""
 
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -32,6 +35,23 @@ class KeepInDist(unittest.TestCase):
                              ["py-abbr-1.0-1.fc45.noarch.rpm", "py-abbr-2.0.tar.gz",
                               "py-abbr-2.0.zip"])
             self.assertEqual((dist / "py-abbr-2.0.zip").read_text(), "new")
+
+
+@unittest.skipUnless(shutil.which("git"), "needs git")
+class SourceFiles(unittest.TestCase):
+    def test_names_that_are_not_ascii(self):
+        """A file like docs/DESCRIPCIÓN_es.md goes into the packages too."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            (root / "docs").mkdir()
+            for name in ("docs/DESCRIPCIÓN_es.md", "docs/DESCRIPTION.md", "py_abbr.py"):
+                (root / name).write_text("x")
+            # Lo que se ignora o se compila no entra
+            (root / "build").mkdir()
+            (root / "build" / "out.txt").write_text("x")
+            self.assertEqual(build_rpm.source_files(root),
+                             ["docs/DESCRIPCIÓN_es.md", "docs/DESCRIPTION.md", "py_abbr.py"])
 
 
 class Versions(unittest.TestCase):

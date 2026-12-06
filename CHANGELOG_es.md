@@ -5,6 +5,14 @@ Las versiones publicadas están en
 [GitHub](https://github.com/nivaca/py-abbr/releases) y, desde la 4.2.0, en
 [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
+## Sin publicar
+
+- **Los paquetes ya no dejan fuera ningún archivo.** Faltaba
+  `docs/DESCRIPCIÓN_es.md` en el RPM, el código fuente, el ZIP y el
+  Flatpak: `git ls-files` escribe entre comillas los nombres que no son
+  ASCII, y la compilación los tomaba por archivos que no existían. Ahora
+  lee la lista con `-z`.
+
 ## 4.8.0 — 2026-12-03
 
 - **Una AppImage y un Flatpak**, en cada versión de GitHub, firmados como
