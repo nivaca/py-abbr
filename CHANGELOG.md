@@ -6,6 +6,11 @@ since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
 ## Unreleased
 
+- The release script (`tools/release.py`) makes the tag with
+  nicolasvaughan@proton.me, the address of the signing key, as the
+  tagger's, so that GitHub shows the tag as verified; the commits keep
+  their own address.
+
 - **The packages leave no file out.** `docs/DESCRIPCIÓN_es.md` was missing
   from the RPM, the source tarball, the ZIP and the Flatpak: `git ls-files`
   writes names that are not ASCII quoted, and the build took them for
