@@ -22,6 +22,8 @@ Las versiones publicadas están en
   `--keep-klipper`, `--purge`), y escriben los mismos archivos.
   `./install.py --uninstall` equivale a `./uninstall.py`. La AppImage los
   corre con su propio Python (`install`, `uninstall`).
+- `tools/bundle-appimage.py` funciona también con podman sin root: los
+  archivos que hace el contenedor ya no quedan de otro de sus usuarios.
 
 ## 4.8.0 — 2026-12-03
 

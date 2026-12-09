@@ -20,6 +20,8 @@ since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
   `--keep-klipper`, `--purge`), and write the same files.
   `./install.py --uninstall` is the same as `./uninstall.py`. The AppImage
   runs them with its own Python (`install`, `uninstall`).
+- `tools/bundle-appimage.py` works also with podman without root: the
+  files the container makes are no longer given to another of its user ids.
 
 ## 4.8.0 — 2026-12-03
 

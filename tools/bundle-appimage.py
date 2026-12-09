@@ -243,6 +243,15 @@ def container_tool() -> str:
                   "docker")
 
 
+def container_owner(tool: str) -> str:
+    """Who gets the files the container writes (chown): the user, as uid:gid. In podman
+    without root the container's root is already the user, and uid:gid would be another
+    of its mapped ids, so there it is 0:0."""
+    if tool == "podman" and os.getuid() != 0:
+        return "0:0"
+    return f"{os.getuid()}:{os.getgid()}"
+
+
 def compiled_parts(appdir: Path) -> Path:
     """The wheels of dbus-python and PyGObject, libgirepository and the typelibs, made in a
     container with the AppImage's Python; kept in the cache for the same versions."""
@@ -253,10 +262,10 @@ def compiled_parts(appdir: Path) -> Path:
     shutil.rmtree(out, ignore_errors=True)
     (out / "wheels").mkdir(parents=True)
     (out / "sdists.txt").write_text(requirements(SDISTS))
+    tool = container_tool()
     script = BUILDER_SCRIPT % {"packages": " ".join(BUILDER_PACKAGES),
                                "typelibs": " ".join(TYPELIBS),
-                               "owner": f"{os.getuid()}:{os.getgid()}"}
-    tool = container_tool()
+                               "owner": container_owner(tool)}
     say(f"Compiling dbus-python and PyGObject in {BUILDER_IMAGE} ({tool}) ...")
     subprocess.run([tool, "run", "--rm", "-v", f"{appdir}:/python:ro,z", "-v", f"{out}:/out:z",
                     BUILDER_IMAGE, "bash", "-c", script], check=True)
@@ -339,7 +348,7 @@ def set_runpath(path: Path, runpath: str) -> None:
     subprocess.run([tool, "run", "--rm", "-v", f"{path.parent}:/so:z", BUILDER_IMAGE, "bash", "-c",
                     "apt-get update -qq && apt-get install -y -qq patchelf >/dev/null && "
                     f"patchelf --set-rpath '{runpath}' /so/{path.name} && "
-                    f"chown {os.getuid()}:{os.getgid()} /so/{path.name}"], check=True)
+                    f"chown {container_owner(tool)} /so/{path.name}"], check=True)
 
 
 def check_imports(appdir: Path) -> None:
