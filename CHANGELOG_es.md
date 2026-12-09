@@ -16,6 +16,12 @@ Las versiones publicadas están en
   Flatpak: `git ls-files` escribe entre comillas los nombres que no son
   ASCII, y la compilación los tomaba por archivos que no existían. Ahora
   lee la lista con `-z`.
+- **Los guiones de instalación están en Python**, como en mis otros
+  runners: `./install.py` y `./uninstall.py` reemplazan a `install.sh` y
+  `uninstall.sh`, con las mismas opciones (`--clean`, `--replace-klipper`,
+  `--keep-klipper`, `--purge`), y escriben los mismos archivos.
+  `./install.py --uninstall` equivale a `./uninstall.py`. La AppImage los
+  corre con su propio Python (`install`, `uninstall`).
 
 ## 4.8.0 — 2026-12-03
 

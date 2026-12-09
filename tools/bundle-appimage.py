@@ -14,8 +14,8 @@ posteriores (Ubuntu 24.04, Debian 13, Fedora 40 y siguientes):
 
     py-abbr.AppImage app            la ventana (también sin argumentos)
     py-abbr.AppImage install        el complemento de KRunner, la entrada del menú y el
-                                    atajo, que apuntan a la AppImage (install.sh)
-    py-abbr.AppImage uninstall      los quita (uninstall.sh)
+                                    atajo, que apuntan a la AppImage (install.py)
+    py-abbr.AppImage uninstall      los quita (uninstall.py)
     py-abbr.AppImage settings       el diálogo de configuración
     py-abbr.AppImage runner         el servicio de KRunner (así lo arranca D-Bus)
     py-abbr.AppImage --list         lo demás va a py_abbr.py, como con el RPM
@@ -97,9 +97,9 @@ PRUNE_GLOBS = ["PyQt6/Qt6/qml", "PyQt6/Qt6/lib/libQt6Quick*", "PyQt6/Qt6/lib/lib
                "PyQt6/Qt6/plugins/texttospeech", "PyQt6/bindings", "PyQt6/uic", "PyQt6/lupdate",
                "PyQt6/*.pyi"]
 
-# lo que va del código en usr/share/py-abbr (install.sh lee packaging/ y el ejemplo)
-PROGRAM = ["py_abbr*.py", "py_abbr_fcitx.lua", "abbreviations.toml", "install.sh",
-           "uninstall.sh", "LICENSE", "packaging/krunner-abbr.desktop",
+# lo que va del código en usr/share/py-abbr (install.py lee packaging/ y el ejemplo)
+PROGRAM = ["py_abbr*.py", "py_abbr_fcitx.lua", "abbreviations.toml", "install.py",
+           "uninstall.py", "LICENSE", "packaging/krunner-abbr.desktop",
            "packaging/io.github.nivaca.AbbrApp.desktop", "packaging/io.github.nivaca.AbbrApp.svg",
            "packaging/py-abbr.kksrc"]
 
@@ -121,9 +121,9 @@ case "${1:-}" in
     #  the KRunner service, as D-Bus starts it (install writes "runner" in its file)
     runner) shift; exec "$PYTHON" -s -B "$SHARE/py_abbr.py" "$@" ;;
     #  KRunner, the menu and the shortcut, with this file's path in them
-    install) shift; PY_ABBR_COMMAND="${APPIMAGE:-$0}" PY_ABBR_PYTHON="$PYTHON" \
-                 exec bash "$SHARE/install.sh" "$@" ;;
-    uninstall) shift; exec bash "$SHARE/uninstall.sh" "$@" ;;
+    install) shift; PY_ABBR_COMMAND="${APPIMAGE:-$0}" \
+                 exec "$PYTHON" -s -B "$SHARE/install.py" "$@" ;;
+    uninstall) shift; exec "$PYTHON" -s -B "$SHARE/uninstall.py" "$@" ;;
 esac
 exec "$PYTHON" -s -B "$SHARE/py_abbr.py" "$@"
 """

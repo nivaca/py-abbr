@@ -10,7 +10,7 @@ small window of its own that works on other desktops.  Until the
 version 3.0.0 it was called krunner-abbr.  It came from a
 daily need: I write LaTeX, Latin and Spanish texts, and I was tired of
 typing the same dates, signatures, citation commands and quotation marks
-by hand.  Here I explain how it was made, in twenty-eight stages.
+by hand.  Here I explain how it was made, in twenty-nine stages.
 
 py-abbr is free software, under the GNU General Public License,
 version 3 or later.  It is written in Python, which is under the Python
@@ -871,10 +871,27 @@ behave as in the source, and a new test file checks the Flatpak and the
 AppImage cases on purpose.
 
 
+29. The install scripts in Python
+---------------------------------
+
+`install.sh` and `uninstall.sh` were the last shell scripts of the
+project, and my other runners (krunner-py-words, krunner-py-wk,
+krunner-org-roam) install themselves with `install.py` and `uninstall.py`.
+So py-abbr has the same now.  `install.py` keeps the options and writes the
+same files as before: I ran the old and the new script side by side in
+temporary folders, from the folder and with the command of the AppImage,
+and the files were identical.  `uninstall.py` is only `install.py
+--uninstall`.  Being in Python, the script moves the old folders and
+builds the example of the last message in its own process, instead of
+calling a Python from the shell, and the AppImage runs it with its own
+Python, so this Python no longer goes in a variable.  The files it writes,
+and the configuration, which it never replaces without `--clean`, have
+tests of their own.
+
 Testing
 -------
 
-The program has 256 tests in `tests/`.  They check the filters, the
+The program has 268 tests in `tests/`.  They check the filters, the
 templates (arguments, clipboard, questions, cursor), the matching of a
 query, the engine (results, copying, pasting with the keys of a terminal,
 and that the clipboard is read only once), the options of the window
@@ -882,7 +899,8 @@ and that the clipboard is read only once), the options of the window
 applied and undone), the move of the old folders, that the
 answers of the
 KRunner service can be sent by D-Bus, the window and the settings dialog
-and the form (without a screen), the command line and the help pages, and how commands go to the system from a Flatpak.
+and the form (without a screen), the command line and the help pages, and how commands go to the system from a Flatpak, and the files that the
+install script writes.
 They use a copy of the example configuration and a fake desktop, so they
 never touch the real clipboard.  `tools/test.py` runs them all at the
 same time, each file in a process of its own, in about one second, and
@@ -895,6 +913,6 @@ new runner gave the same answers for the same queries, the help pages
 were equal before and after the reorganization, the real runner answered
 KRunner's queries by D-Bus after each change, the single copy of the
 window was tried through D-Bus without a screen, and the scripts
-`install.sh` and `uninstall.sh` were run in temporary folders, also as the
-AppImage runs them.  The program now has 128 files, around 30,300 lines,
-19,200 of them in Python (and the two manuals, 5,500 lines of LaTeX).
+`install.py` and `uninstall.py` were run in temporary folders, next to the
+old shell scripts, also as the AppImage runs them.  The program now has
+129 files, around 31,100 lines, 19,700 of them in Python (and the two manuals, 5,500 lines of LaTeX).

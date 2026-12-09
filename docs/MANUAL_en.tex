@@ -210,7 +210,7 @@ your configuration moves by itself from \path{~/.config/krunner-abbr} to
 \path{~/.config/py-abbr} (a link with the old name stays there), the RPM
 \texttt{py-abbr} replaces \texttt{krunner-abbr} when you update, and in
 KRunner everything is as before. The old addresses of the repositories
-lead to the new ones. If you installed it with \texttt{install.sh}, run it
+lead to the new ones. If you installed it with \texttt{install.py}, run it
 again from its folder; the old registration works until then.
 
 \subsection{How this manual is written}
@@ -333,15 +333,15 @@ $ sudo dnf install ./py-abbr-VERSION-1.fc45.noarch.rpm
 \noindent You can also make the RPM yourself from the source; see
 section~\ref{sec:build}.
 
-\subsection{The ZIP and \texttt{install.sh}}
+\subsection{The ZIP and \texttt{install.py}}
 \label{sec:install-sh}
 
-\index{install.sh@\texttt{install.sh}}\index{zip@ZIP}%
+\index{install.py@\texttt{install.py}}\index{zip@ZIP}%
 Each release has also a ZIP of the program. Unzip it (or clone the
 repository) and, in the folder, run:
 
 \begin{verbatim}
-$ ./install.sh
+$ ./install.py
 \end{verbatim}
 
 \noindent The script does this:
@@ -367,12 +367,12 @@ $ ./install.sh
 \end{enumerate}
 
 \noindent The runner works directly from the folder of the project. If
-you move the folder, run \texttt{./install.sh} again.
+you move the folder, run \texttt{./install.py} again.
 
-\index{package or install.sh@package or \texttt{install.sh}}%
-Use the package \emph{or} \texttt{install.sh}, not both. If both are
-installed, the copy of \texttt{install.sh} in your home folder wins; run
-\texttt{./uninstall.sh} before installing the RPM.
+\index{package or install.py@package or \texttt{install.py}}%
+Use the package \emph{or} \texttt{install.py}, not both. If both are
+installed, the copy of \texttt{install.py} in your home folder wins; run
+\texttt{./uninstall.py} before installing the RPM.
 
 \subsection{The AppImage}
 \label{sec:appimage}
@@ -391,7 +391,7 @@ $ chmod +x py-abbr-4.8.0-x86_64.AppImage
 $ ./py-abbr-4.8.0-x86_64.AppImage install
 \end{verbatim}
 
-\noindent\texttt{install} does what \texttt{./install.sh} does
+\noindent\texttt{install} does what \texttt{./install.py} does
 (section~\ref{sec:install-sh}), with the same options, but the files it
 writes run the AppImage. If you move the file, or change it for a newer
 version, run \texttt{install} again with the new one. The other commands
@@ -429,26 +429,26 @@ the \texttt{claude} command of the system. In it the KRunner service is
 called \texttt{io.github.nivaca.AbbrApp.KRunner}, and the scheme of
 shortcuts is not installed (section~\ref{sec:shortcut}).
 
-\index{package or install.sh@package or \texttt{install.sh}}%
+\index{package or install.py@package or \texttt{install.py}}%
 All the packages share the configuration in \path{~/.config/py-abbr}.
-Install only one of them: the RPM, \texttt{install.sh}, the AppImage or
+Install only one of them: the RPM, \texttt{install.py}, the AppImage or
 the Flatpak.
 
 \subsection{Updating}
 
 \index{updating}\index{examples!new ones after updating}%
 With Copr, \texttt{sudo dnf upgrade} updates py-abbr with the rest of the
-system. With \texttt{install.sh}, get the new code and run
-\texttt{./install.sh} again. In both cases your configuration stays as it
+system. With \texttt{install.py}, get the new code and run
+\texttt{./install.py} again. In both cases your configuration stays as it
 is. New example abbreviations are not added to it by themselves: look in
 the \texttt{abbreviations.toml} of the project and copy the ones you
 want.
 
-\index{install.sh@\texttt{install.sh}!--clean@\texttt{--clean}}%
+\index{install.py@\texttt{install.py}!--clean@\texttt{--clean}}%
 To start again with the example configuration:
 
 \begin{verbatim}
-$ ./install.sh --clean
+$ ./install.py --clean
 \end{verbatim}
 
 \noindent This replaces \path{~/.config/py-abbr/abbreviations.toml} with
@@ -466,13 +466,13 @@ $ pkill -f py_abbr.py
 
 \subsection{Removing it}
 
-\index{removing}\index{uninstall.sh@\texttt{uninstall.sh}}%
+\index{removing}\index{uninstall.py@\texttt{uninstall.py}}%
 With the package, \texttt{sudo dnf remove py-abbr}. With
-\texttt{install.sh}:
+\texttt{install.py}:
 
 \begin{verbatim}
-$ ./uninstall.sh          # removes it, keeps your abbreviations
-$ ./uninstall.sh --purge  # removes also ~/.config/py-abbr
+$ ./uninstall.py          # removes it, keeps your abbreviations
+$ ./uninstall.py --purge  # removes also ~/.config/py-abbr
 \end{verbatim}
 
 \subsection{Checking the signatures of a release}
@@ -616,14 +616,14 @@ best is to give this command a global shortcut:
 The usual keys are \key{Meta+Alt+Space} for the window and \key{Meta+V}
 for the clipboard history; the welcome dialog proposes
 \key{Meta+Alt+Space} already. For both at once, in Plasma, the Fedora
-package and \texttt{install.sh} install a scheme of shortcuts: in
+package and \texttt{install.py} install a scheme of shortcuts: in
 \menu{System Settings\then Shortcuts} click \menu{Import\ldots} and
 choose \menu{py-abbr (Meta+Alt+Space, Meta+V)} in the list. It makes two
 custom commands, \enquote{py-abbr window} and \enquote{py-abbr clipboard
 history}, which run \texttt{py-abbr app} and \texttt{py-abbr app --clip}
-(with \texttt{install.sh}, the \texttt{py\_abbr\_app.py} of the folder).
+(with \texttt{install.py}, the \texttt{py\_abbr\_app.py} of the folder).
 The scheme is the file \path{/usr/share/kcmkeys/py-abbr.kksrc} (with
-\texttt{install.sh}, \path{~/.local/share/kcmkeys/py-abbr.kksrc}).
+\texttt{install.py}, \path{~/.local/share/kcmkeys/py-abbr.kksrc}).
 
 \key{Meta+V} belongs to Klipper, so free it first, in
 \menu{Shortcuts}, from Klipper's \menu{Show Clipboard Items at Mouse
@@ -1168,7 +1168,7 @@ clipboard managers, credited in \texttt{docs/THIRD-PARTY.md}.
 \index{klipper@Klipper}\index{replace-klipper@\texttt{--replace-klipper}}\index{use-klipper@\texttt{--use-klipper}}%
 In Plasma, Klipper keeps a history too. Two programs that keep the
 clipboard can step on each other, so with py-abbr's history turn Klipper
-off. One command does all of it (\texttt{install.sh} asks to run it; with
+off. One command does all of it (\texttt{install.py} asks to run it; with
 the RPM, run it once yourself):
 
 \begin{verbatim}
@@ -2591,12 +2591,12 @@ window without KRunner, in the application menu.\\
 \path{~/.local/share/icons/hicolor/scalable/apps/io.github.nivaca.AbbrApp.svg}
 & Its icon in the menu.\\
 \path{~/.local/share/kcmkeys/py-abbr.kksrc} & The scheme of shortcuts,
-with \texttt{install.sh} (with the package,
+with \texttt{install.py} (with the package,
 \path{/usr/share/kcmkeys/py-abbr.kksrc}).\\
 \bottomrule
 \end{longtable}
 
-\noindent The last five are made by \texttt{install.sh}; with the
+\noindent The last five are made by \texttt{install.py}; with the
 package, the same files are under \path{/usr/share}.
 
 % ==================================================================
@@ -2720,8 +2720,8 @@ history (\key{Meta+V}) are those you give in Plasma or in your desktop
 \item[Quick Phrase gives only the fixed abbreviations.] Install
   \texttt{fcitx5-lua}, restart fcitx5 once, and keep the window running
   (section~\ref{sec:fcitx}).
-\item[Both the package and \texttt{install.sh}.] The copy of
-  \texttt{install.sh} wins; run \texttt{./uninstall.sh}.
+\item[Both the package and \texttt{install.py}.] The copy of
+  \texttt{install.py} wins; run \texttt{./uninstall.py}.
 \end{description}
 
 \noindent\index{reporting problems}\index{github@GitHub!issues}%

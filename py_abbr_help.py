@@ -243,7 +243,7 @@ FAQ = [
      'Yes, with aliases = ["hoy"]. Or use keywords, then also the description words find it.'),
     ("Can I use my abbreviations on two computers?",
      "Put abbreviations.toml in a synchronized folder (Dropbox, Nextcloud…) and make "
-     "~/.config/py-abbr/abbreviations.toml a symbolic link to it. install.sh never "
+     "~/.config/py-abbr/abbreviations.toml a symbolic link to it. install.py never "
      "replaces a link. The usage counts stay local."),
     ("I made a mistake in the file and now nothing works.",
      "The runner keeps the last version that was correct, so it continues working. Open "

@@ -3,8 +3,8 @@
 # Copyright (C) 2026 Nicolas Vaughan
 """Nombre de antes (krunner-abbr, hasta la 3.0.0), que sigue sirviendo.
 
-Lo que se registró con este nombre (el servicio D-Bus que deja install.sh, el arranque con
-la sesión) sigue funcionando hasta que se corra otra vez install.sh: este archivo solo
+Lo que se registró con este nombre (el servicio D-Bus que deja install.py, el arranque con
+la sesión) sigue funcionando hasta que se corra otra vez install.py: este archivo solo
 corre py_abbr.py.
 """
 

@@ -4,7 +4,7 @@
 # Para correr py-abbr desde la carpeta con uv: uv sync, y luego uv run py_abbr_app.py
 # (la ventana), uv run py_abbr_settings.py, uv run tools/test.py… El programa no se
 # instala como paquete de Python (package = false): se publica como RPM y como ZIP con
-# install.sh. dbus-python y PyGObject se compilan, y necesitan los paquetes -devel que
+# install.py. dbus-python y PyGObject se compilan, y necesitan los paquetes -devel que
 # dice el README.
 
 [project]

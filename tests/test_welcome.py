@@ -104,9 +104,7 @@ class Welcome(unittest.TestCase):
         self.assertTrue(conf["Settings"]["Name"].startswith("py-abbr"))
         spec = (support.ROOT / "packaging" / "py-abbr.spec.in").read_text()
         self.assertIn("%{_datadir}/kcmkeys/py-abbr.kksrc", spec)
-        install = (support.ROOT / "install.sh").read_text()
-        self.assertIn('"$DATA/kcmkeys/py-abbr.kksrc"', install)
-        self.assertIn('"$DATA/kcmkeys/py-abbr.kksrc"', (support.ROOT / "uninstall.sh").read_text())
+        # install.py writes it (and uninstall.py removes it): see test_install
 
     def test_key_kept_and_key_taken(self):
         self.with_plasma(key=k.META_V, klipper=False)

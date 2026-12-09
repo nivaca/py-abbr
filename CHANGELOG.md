@@ -14,6 +14,12 @@ since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
   from the RPM, the source tarball, the ZIP and the Flatpak: `git ls-files`
   writes names that are not ASCII quoted, and the build took them for
   files that did not exist. It now reads the list with `-z`.
+- **The install scripts are in Python**, as in my other runners:
+  `./install.py` and `./uninstall.py` take the place of `install.sh` and
+  `uninstall.sh`, with the same options (`--clean`, `--replace-klipper`,
+  `--keep-klipper`, `--purge`), and write the same files.
+  `./install.py --uninstall` is the same as `./uninstall.py`. The AppImage
+  runs them with its own Python (`install`, `uninstall`).
 
 ## 4.8.0 — 2026-12-03
 

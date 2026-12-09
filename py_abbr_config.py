@@ -464,7 +464,7 @@ def migrate_old_folders() -> list[str]:
 
 
 def ensure_config() -> None:
-    """Create the configuration from the example on the first run, as install.sh does
+    """Create the configuration from the example on the first run, as install.py does
     (an RPM can't write into home folders). Never touches an existing file or symlink.
     Before, the folders of the old name (krunner-abbr) get the new one."""
     migrate_old_folders()

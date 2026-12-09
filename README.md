@@ -33,7 +33,7 @@ for you: the first time it starts, your configuration moves by itself from
 `~/.config/krunner-abbr` to `~/.config/py-abbr` (a link with the old name stays there),
 the RPM py-abbr replaces krunner-abbr when you update, and in KRunner everything is as
 before. The old addresses of the repositories take you to the new ones. If you installed
-it with `install.sh`, run it again from the folder (the old registration still works
+it with `install.py`, run it again from the folder (the old registration still works
 until then).
 
 
@@ -94,7 +94,7 @@ Optional things, only for some functions:
 
 ## Installing, updating and removing
 
-    ./install.sh
+    ./install.py
 
 The script does this:
 
@@ -111,15 +111,15 @@ The script does this:
    replace Klipper (answer it before with `--replace-klipper` or `--keep-klipper`).
 
 The runner works directly from the project folder. If you move the folder, run
-`./install.sh` again.
+`./install.py` again.
 
-To update, get the new code and run `./install.sh` again. Your configuration stays as it
+To update, get the new code and run `./install.py` again. Your configuration stays as it
 is. New example abbreviations are not added to it automatically: look in the
 `abbreviations.toml` of the project and copy the ones you want.
 
 To start again with the example configuration:
 
-    ./install.sh --clean
+    ./install.py --clean
 
 This replaces `~/.config/py-abbr/abbreviations.toml` with the example. Before, it
 saves your old file next to it, as `abbreviations.toml.bak-` plus the date and time. If the
@@ -127,8 +127,8 @@ file is a symbolic link, the file where it points is the one replaced.
 
 To remove it:
 
-    ./uninstall.sh            # removes the plugin, keeps your abbreviations
-    ./uninstall.sh --purge    # removes also ~/.config/py-abbr
+    ./uninstall.py            # removes the plugin, keeps your abbreviations
+    ./uninstall.py --purge    # removes also ~/.config/py-abbr
 
 After changing the code yourself, it is enough to stop the runner; D-Bus starts it
 again on the next query:
@@ -180,7 +180,7 @@ file (or link) yet. The files for the package are in the folder `packaging/`.
 ### Releases
 
 Each release on GitHub has the RPM, a ZIP of the program (unzip it and run
-`./install.sh`), the source (`.tar.gz`), an AppImage and a Flatpak (see
+`./install.py`), the source (`.tar.gz`), an AppImage and a Flatpak (see
 [AppImage and Flatpak](#appimage-and-flatpak)), each one with its signature (`.asc`), and
 `SHA256SUMS` with its signature too. To check what you downloaded:
 
@@ -201,8 +201,8 @@ Every release since 4.2.0 is also kept on Zenodo, with the source and the same s
 files: [10.5281/zenodo.24735541](https://doi.org/10.5281/zenodo.24735541) (this DOI
 always leads to the newest version).
 
-Note: use the package **or** `install.sh`, not both. If both are installed, the copy of
-`install.sh` in your home folder wins; run `./uninstall.sh` before installing the RPM.
+Note: use the package **or** `install.py`, not both. If both are installed, the copy of
+`install.py` in your home folder wins; run `./uninstall.py` before installing the RPM.
 The same is true for the AppImage and the Flatpak: install only one of the four.
 
 ## AppImage and Flatpak
@@ -223,7 +223,7 @@ package.
     chmod +x py-abbr-4.8.0-x86_64.AppImage
     ./py-abbr-4.8.0-x86_64.AppImage install
 
-`install` does the same as `./install.sh` (see above): the runner in KRunner, the window
+`install` does the same as `./install.py` (see above): the runner in KRunner, the window
 in the application menu, the scheme of shortcuts and your configuration, but the files
 it writes run the AppImage. So if you move the AppImage, or you change it for a newer
 version, run `install` again with the new file. Other commands:
@@ -419,11 +419,11 @@ command a global shortcut:
 
 The usual keys are **Meta+Alt+Space** for the window and **Meta+V** for the clipboard
 history. The first-steps dialog (below) proposes Meta+Alt+Space already. For both at once,
-in Plasma, the Fedora package and `install.sh` install a shortcut scheme: System Settings →
+in Plasma, the Fedora package and `install.py` install a shortcut scheme: System Settings →
 Shortcuts → **Import…**, and choose **py-abbr (Meta+Alt+Space, Meta+V)** in the list. It
 makes two custom commands, "py-abbr window" and "py-abbr clipboard history", which run
-`py-abbr app` and `py-abbr app --clip` (with `install.sh`, the `py_abbr_app.py` of the
-folder). The scheme is the file `/usr/share/kcmkeys/py-abbr.kksrc` (with `install.sh`,
+`py-abbr app` and `py-abbr app --clip` (with `install.py`, the `py_abbr_app.py` of the
+folder). The scheme is the file `/usr/share/kcmkeys/py-abbr.kksrc` (with `install.py`,
 `~/.local/share/kcmkeys/py-abbr.kksrc`). Meta+V belongs to Klipper: free it first
 (in Shortcuts, Klipper's "Show Clipboard Items at Mouse Position"). Or skip the file for
 it: `py-abbr app --replace-klipper` takes Meta+V from Klipper and gives it to the
@@ -601,7 +601,7 @@ CopyQ, cliphist, GPaste and other clipboard managers: see
 
 **Klipper.** In Plasma, Klipper keeps a history too. Two programs that keep the clipboard
 can step on each other, so with py-abbr's history turn Klipper off. One command does all
-of it (`install.sh` asks to run it; with the RPM, run it once yourself):
+of it (`install.py` asks to run it; with the RPM, run it once yourself):
 
     py-abbr app --replace-klipper     # or ./py_abbr_app.py --replace-klipper
 

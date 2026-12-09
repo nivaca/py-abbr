@@ -25,7 +25,7 @@ class Cli(unittest.TestCase):
         self.assertGreater(len(cli("--list").stdout.splitlines()), 50)
 
     def test_old_names_still_run(self):
-        """What install.sh registered as krunner_abbr.py (until 3.0.0) keeps working."""
+        """What install.py registered as krunner_abbr.py (until 3.0.0) keeps working."""
         self.assertIn("[exact ] sig: Best,", cli("--expand", "ex", "sig",
                                                  script="krunner_abbr.py").stdout)
         self.assertIn("--hidden", cli("--help", script="krunner_abbr_app.py").stdout)

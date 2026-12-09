@@ -303,7 +303,7 @@ HINT_SHOWN = STATE_DIR / "klipper-hint-shown"  # the notice below, only once
 
 def klipper_hint(bus, notify, marker: Path = HINT_SHOWN) -> bool:
     """Once: if Klipper keeps the clipboard too, say how to let py-abbr replace it (the
-    RPM can't ask, as install.sh does). Whether it said so."""
+    RPM can't ask, as install.py does). Whether it said so."""
     from py_abbr_desktop import klipper_running
 
     if marker.exists() or not klipper_running(bus):

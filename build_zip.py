@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Nicolas Vaughan
-"""Bundle py-abbr in a zip file, to share it or install it with install.sh.
+"""Bundle py-abbr in a zip file, to share it or install it with install.py.
 
     ./build_zip.py                      # build/py-abbr-VERSION.zip
     ./build_zip.py -o ~/py-abbr.zip
 
 The files are the same as for the RPM (see build_rpm.py): the git working tree, also
 the files not committed yet, but not the ignored ones. They go in a py-abbr-VERSION/
-folder inside the zip, and keep their permissions, so ./install.sh still runs after unzip.
+folder inside the zip, and keep their permissions, so ./install.py still runs after unzip.
 The zip of the default place is copied to dist/ too, in place of the older ones.
 """
 

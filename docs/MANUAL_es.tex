@@ -184,7 +184,7 @@ que arranca, la configuración pasa sola de
 viejo queda un enlace con el nombre de antes), el paquete \texttt{py-abbr}
 reemplaza a \texttt{krunner-abbr} al actualizar, y en KRunner todo sigue
 como estaba. Las direcciones viejas de los repositorios llevan a las
-nuevas. Quien lo instaló con \texttt{install.sh} debe correrlo otra vez
+nuevas. Quien lo instaló con \texttt{install.py} debe correrlo otra vez
 desde la carpeta; hasta entonces el registro viejo sigue funcionando.
 
 \shot{window_es}{0.75}{La ventana de \texttt{py-abbr} con la búsqueda
@@ -337,21 +337,21 @@ otras opciones:
   \texttt{copr-cli} y su clave de acceso en \path{~/.config/copr}).
 \end{itemize}
 
-\index{install.sh@\texttt{install.sh}}%
-\noindent Conviene usar el paquete \emph{o} \texttt{install.sh}, no los
-dos. Si están ambos, gana la copia de \texttt{install.sh} en la carpeta
-personal; antes de instalar el RPM, corra \texttt{./uninstall.sh}.
+\index{install.py@\texttt{install.py}}%
+\noindent Conviene usar el paquete \emph{o} \texttt{install.py}, no los
+dos. Si están ambos, gana la copia de \texttt{install.py} en la carpeta
+personal; antes de instalar el RPM, corra \texttt{./uninstall.py}.
 
-\subsection{El ZIP e \texttt{install.sh}}
+\subsection{El ZIP e \texttt{install.py}}
 \label{sec:install-sh}
 
-\index{zip@ZIP}\index{install.sh@\texttt{install.sh}}%
+\index{zip@ZIP}\index{install.py@\texttt{install.py}}%
 Cada versión trae también un ZIP del programa,
 \texttt{py-abbr-VERSIÓN.zip}. Se descomprime en una carpeta que vaya a
 quedarse donde está, y desde ella se corre:
 
 \begin{verbatim}
-./install.sh
+./install.py
 \end{verbatim}
 
 \noindent Lo mismo vale para una copia del repositorio. El script hace
@@ -376,7 +376,7 @@ cuatro cosas:
 \end{enumerate}
 
 \noindent El programa corre directamente desde esa carpeta; si la mueve,
-corra otra vez \texttt{./install.sh}.
+corra otra vez \texttt{./install.py}.
 
 \subsection{La AppImage}
 \label{sec:appimage}
@@ -396,7 +396,7 @@ chmod +x py-abbr-4.8.0-x86_64.AppImage
 ./py-abbr-4.8.0-x86_64.AppImage install
 \end{verbatim}
 
-\noindent\texttt{install} hace lo mismo que \texttt{./install.sh}
+\noindent\texttt{install} hace lo mismo que \texttt{./install.py}
 (sección~\ref{sec:install-sh}), con las mismas opciones, pero los
 archivos que escribe corren la AppImage. Si mueve el archivo, o lo cambia
 por una versión nueva, corra otra vez \texttt{install} con el nuevo. Las
@@ -436,15 +436,15 @@ llama \texttt{io.github.nivaca.AbbrApp.KRunner}, y el esquema de atajos
 no se instala (sección~\ref{sec:shortcut}).
 
 Todos los paquetes comparten la configuración de \path{~/.config/py-abbr}.
-Instale solo uno: el RPM, \texttt{install.sh}, la AppImage o el Flatpak.
+Instale solo uno: el RPM, \texttt{install.py}, la AppImage o el Flatpak.
 
 \subsection{Actualizar}
 \label{sec:update}
 
 \index{actualizar}%
 Con Copr, \texttt{dnf} actualiza \texttt{py-abbr} junto con el resto del
-sistema. Con \texttt{install.sh}, basta traer el código nuevo (un ZIP
-nuevo, o \texttt{git pull}) y correr otra vez \texttt{./install.sh}. La
+sistema. Con \texttt{install.py}, basta traer el código nuevo (un ZIP
+nuevo, o \texttt{git pull}) y correr otra vez \texttt{./install.py}. La
 configuración queda como estaba: los ejemplos nuevos no se le añaden
 solos. Para tenerlos, búsquelos en el \texttt{abbreviations.toml} del
 proyecto y copie los que quiera.
@@ -453,7 +453,7 @@ proyecto y copie los que quiera.
 Para empezar de nuevo con la configuración de ejemplo:
 
 \begin{verbatim}
-./install.sh --clean
+./install.py --clean
 \end{verbatim}
 
 \noindent Esto reemplaza \path{~/.config/py-abbr/abbreviations.toml} por
@@ -472,13 +472,13 @@ pkill -f py_abbr.py
 \subsection{Quitar el programa}
 \label{sec:uninstall}
 
-\index{desinstalar}\index{uninstall.sh@\texttt{uninstall.sh}}%
+\index{desinstalar}\index{uninstall.py@\texttt{uninstall.py}}%
 Con el paquete, \texttt{sudo dnf remove py-abbr}. Con
-\texttt{install.sh}:
+\texttt{install.py}:
 
 \begin{verbatim}
-./uninstall.sh            # quita el complemento, deja las abreviaturas
-./uninstall.sh --purge    # quita también ~/.config/py-abbr
+./uninstall.py            # quita el complemento, deja las abreviaturas
+./uninstall.py --purge    # quita también ~/.config/py-abbr
 \end{verbatim}
 
 \subsection{Comprobar las firmas de una versión}
@@ -599,13 +599,13 @@ bienvenida ya propone, y \key{Meta+V} para el historial del portapapeles
 
 \index{esquema de atajos}\index{kksrc@\texttt{py-abbr.kksrc}}\index{meta+v@\texttt{Meta+V}}%
 Para dar los dos atajos de una vez en Plasma, el paquete de Fedora y
-\texttt{install.sh} instalan un esquema de atajos. En Preferencias del
+\texttt{install.py} instalan un esquema de atajos. En Preferencias del
 sistema, \menu{Atajos\then Importar…}, elija en la lista
 \menu{py-abbr (Meta+Alt+Space, Meta+V)}. El esquema crea dos órdenes
 propias, «py-abbr window» y «py-abbr clipboard history», que corren
 \texttt{py-abbr app} y \texttt{py-abbr app -{}-clip} (con
-\texttt{install.sh}, el \texttt{py\_abbr\_app.py} de la carpeta). Es el
-archivo \path{/usr/share/kcmkeys/py-abbr.kksrc} (con \texttt{install.sh},
+\texttt{install.py}, el \texttt{py\_abbr\_app.py} de la carpeta). Es el
+archivo \path{/usr/share/kcmkeys/py-abbr.kksrc} (con \texttt{install.py},
 \path{~/.local/share/kcmkeys/py-abbr.kksrc}). \key{Meta+V} es de Klipper:
 libérela antes (en \menu{Atajos}, la acción de Klipper que muestra los
 elementos del portapapeles en la posición del ratón). O no use el archivo
@@ -1186,7 +1186,7 @@ del portapapeles; los créditos están en \texttt{docs/TERCEROS\_es.md}.
 En Plasma, Klipper guarda también un historial. Dos programas que guardan
 el portapapeles pueden pisarse, así que con el historial de
 \texttt{py-abbr} conviene apagar Klipper. Una sola orden lo hace todo
-(\texttt{install.sh} pregunta si correrla; con el RPM, córrala usted una
+(\texttt{install.py} pregunta si correrla; con el RPM, córrala usted una
 vez):
 
 \begin{verbatim}
@@ -2771,8 +2771,8 @@ resultado\\
   pausa: el texto emergente del icono de la bandeja lo dice
   (sección~\ref{sec:clip-storage}).
 \item[\texttt{py-abbr} está instalado dos veces.] Si se instaló con el
-  paquete y con \texttt{install.sh}, gana la copia de la carpeta personal;
-  corra \texttt{./uninstall.sh} (sección~\ref{sec:rpm}).
+  paquete y con \texttt{install.py}, gana la copia de la carpeta personal;
+  corra \texttt{./uninstall.py} (sección~\ref{sec:rpm}).
 \end{description}
 
 \noindent\index{incidencias}%
