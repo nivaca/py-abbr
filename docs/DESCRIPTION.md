@@ -10,7 +10,7 @@ small window of its own that works on other desktops.  Until the
 version 3.0.0 it was called krunner-abbr.  It came from a
 daily need: I write LaTeX, Latin and Spanish texts, and I was tired of
 typing the same dates, signatures, citation commands and quotation marks
-by hand.  Here I explain how it was made, in twenty-nine stages.
+by hand.  Here I explain how it was made, in thirty stages.
 
 py-abbr is free software, under the GNU General Public License,
 version 3 or later.  It is written in Python, which is under the Python
@@ -888,10 +888,24 @@ Python, so this Python no longer goes in a variable.  The files it writes,
 and the configuration, which it never replaces without `--clean`, have
 tests of their own.
 
+30. Pasted abbreviations in the history
+---------------------------------------
+
+The note of stage 16 did two things at once: the clipboard came back
+after pasting, and the pasted abbreviation was kept out of the history.
+In daily use the second one was in the way, because I wanted to paste
+again from the history something I had pasted a moment before, and it
+was not there.  So the two are separate now.  The clipboard still comes
+back as before, but the history keeps what was pasted, and the note is
+only written when a new setting, `erase_after_paste` ("Erase from
+clipboard history after paste", in the tab General), asks for it.  It is
+off by default.  Klipper never read the note, so its history does not
+change.
+
 Testing
 -------
 
-The program has 268 tests in `tests/`.  They check the filters, the
+The program has 270 tests in `tests/`.  They check the filters, the
 templates (arguments, clipboard, questions, cursor), the matching of a
 query, the engine (results, copying, pasting with the keys of a terminal,
 and that the clipboard is read only once), the options of the window
@@ -915,4 +929,4 @@ KRunner's queries by D-Bus after each change, the single copy of the
 window was tried through D-Bus without a screen, and the scripts
 `install.py` and `uninstall.py` were run in temporary folders, next to the
 old shell scripts, also as the AppImage runs them.  The program now has
-129 files, around 31,100 lines, 19,700 of them in Python (and the two manuals, 5,500 lines of LaTeX).
+129 files, around 31,400 lines, 19,800 of them in Python (and the two manuals, 5,500 lines of LaTeX).

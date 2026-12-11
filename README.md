@@ -220,18 +220,18 @@ package.
 (Ubuntu 24.04, Debian 13, Fedora 40 and later). Put it in a folder where it can stay
 (for example `~/Applications`), make it executable, and install it:
 
-    chmod +x py-abbr-4.8.1-x86_64.AppImage
-    ./py-abbr-4.8.1-x86_64.AppImage install
+    chmod +x py-abbr-4.9.0-x86_64.AppImage
+    ./py-abbr-4.9.0-x86_64.AppImage install
 
 `install` does the same as `./install.py` (see above): the runner in KRunner, the window
 in the application menu, the scheme of shortcuts and your configuration, but the files
 it writes run the AppImage. So if you move the AppImage, or you change it for a newer
 version, run `install` again with the new file. Other commands:
 
-    ./py-abbr-4.8.1-x86_64.AppImage app          # the window (also without arguments)
-    ./py-abbr-4.8.1-x86_64.AppImage settings     # the settings dialog
-    ./py-abbr-4.8.1-x86_64.AppImage --list       # the options of py-abbr, as in "Command line"
-    ./py-abbr-4.8.1-x86_64.AppImage uninstall    # removes it; --purge removes also your configuration
+    ./py-abbr-4.9.0-x86_64.AppImage app          # the window (also without arguments)
+    ./py-abbr-4.9.0-x86_64.AppImage settings     # the settings dialog
+    ./py-abbr-4.9.0-x86_64.AppImage --list       # the options of py-abbr, as in "Command line"
+    ./py-abbr-4.9.0-x86_64.AppImage uninstall    # removes it; --purge removes also your configuration
 
 The AppImage is made with `tools/bundle-appimage.py`. It needs `podman` or `docker`,
 because dbus-python and PyGObject are compiled in an Ubuntu 24.04 container.
@@ -242,7 +242,7 @@ because dbus-python and PyGObject are compiled in an Ubuntu 24.04 container.
 `org.freedesktop.Platform` 26.08 of [Flathub](https://flathub.org), and Flatpak
 installs it from there by itself:
 
-    flatpak install --user py-abbr-4.8.1-x86_64.flatpak
+    flatpak install --user py-abbr-4.9.0-x86_64.flatpak
 
 After this, py-abbr is in the application menu, and KRunner finds it (the KRunner
 service is called `io.github.nivaca.AbbrApp.KRunner` here, because a Flatpak can only

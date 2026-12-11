@@ -5,7 +5,7 @@ Las versiones publicadas están en
 [GitHub](https://github.com/nivaca/py-abbr/releases) y, desde la 4.2.0, en
 [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
-## Sin publicar
+## 4.9.0 — 2026-12-11
 
 - **La abreviatura pegada se queda en el historial del portapapeles.**
   Hasta ahora, con `restore_clipboard` activo, el historial propio de
