@@ -352,12 +352,16 @@ The result says "Enter pastes", so you know before pressing Enter. Without `|pas
 nothing is pasted, only copied.
 
 After pasting, the clipboard is as it was before: half a second later, py-abbr puts back
-what you had copied (as plain text, or the picture, if it was a picture of its history),
-and the pasted abbreviation does not go into the clipboard history. So you can paste an
-abbreviation in the middle of copying and pasting other things. `restore_clipboard =
-false` in `[settings]` (tab General) leaves the abbreviation on the clipboard, as before
-4.4.0. Pasting an entry of the history is different: it stays on the clipboard, because
-this is why you chose it.
+what you had copied (as plain text, or the picture, if it was a picture of its history).
+So you can paste an abbreviation in the middle of copying and pasting other things.
+`restore_clipboard = false` in `[settings]` (tab General) leaves the abbreviation on the
+clipboard, as before 4.4.0. Pasting an entry of the history is different: it stays on the
+clipboard, because this is why you chose it.
+
+The pasted abbreviation stays in py-abbr's clipboard history, so you can paste it again
+from there. If you prefer the history without them, `erase_after_paste = true` (in the
+tab General, "Erase from clipboard history after paste") keeps them out. Klipper's history
+is not py-abbr's: it keeps them always.
 
 For pasting, the runner must press Ctrl+V for you in the window that you were using before KRunner. For this it uses the
 "remote control" portal of Plasma, so nothing extra is needed. The first time you paste,
@@ -699,6 +703,7 @@ cmd_timeout = 2.0
 notify = true
 rank_by_use = true
 restore_clipboard = true
+erase_after_paste = false
 quick_phrase = false
 fuzzy = true
 language = "auto"
@@ -712,7 +717,8 @@ disabled_groups = []
 | `cmd_timeout` | `2.0` | Seconds that a `{cmd:…}` or `sh(…)` can take while you write. Commands run on every key you press, so they must be fast. In the window a `{cmd:…}` runs aside: the row says "Running…" and fills when it ends, and what it gave is kept 10 seconds while you go on typing; KRunner waits for it. On Enter (for `lazy` abbreviations and prompts) they can take up to 20 seconds. |
 | `notify` | `true` | A notification after every copy. |
 | `rank_by_use` | `true` | The abbreviations that you use more, and more recently, come first. |
-| `restore_clipboard` | `true` | After pasting an abbreviation, what was on the clipboard is put back, and the abbreviation is not kept in the history. See [Copying and pasting](#copying-and-pasting). |
+| `restore_clipboard` | `true` | After pasting an abbreviation, what was on the clipboard is put back. See [Copying and pasting](#copying-and-pasting). |
+| `erase_after_paste` | `false` | A pasted abbreviation is not kept in py-abbr's clipboard history. See [Copying and pasting](#copying-and-pasting). |
 | `quick_phrase` | `false` | The abbreviations without placeholders also in fcitx5's Quick Phrase. See [Writing abbreviations with fcitx5](#writing-abbreviations-with-fcitx5). |
 | `fuzzy` | `true` | Also the names that have the letters you wrote, in the same order, with others between them: `mcrns` finds `macrons`. From 3 letters, after all the other matches. |
 | `language` | `"auto"` | The language of the interface: `"auto"` (Spanish if your system is in Spanish, if not English), `"en"` or `"es"`. It changes the window, the settings dialog, the results in KRunner and the notifications; the help and list pages and this README are only in English. |

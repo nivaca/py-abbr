@@ -243,6 +243,8 @@ ES = {
     " days": " días", "Never": "Nunca", "Forget after:": "Olvidar tras:",
     "After pasting, put back what was on the clipboard":
         "Después de pegar, devolver lo que había en el portapapeles",
+    "Erase from clipboard history after paste":
+        "Borrar del historial del portapapeles después de pegar",
     "Pasting:": "Al pegar:", "Not if it matches:": "No si coincide con:", "Only in:": "Solo en:",
     "Regular expressions, one per line: a copied text that matches one of them is not kept "
     "(one-time codes, card numbers).":

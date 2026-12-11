@@ -177,6 +177,7 @@ def dump_config(settings: dict, entries: list[dict]) -> str:
         f"rank_by_use = {'true' if settings.get('rank_by_use', True) else 'false'}",
         f"fuzzy = {'true' if settings.get('fuzzy', True) else 'false'}",
         f"restore_clipboard = {'true' if settings.get('restore_clipboard', True) else 'false'}",
+        f"erase_after_paste = {'true' if settings.get('erase_after_paste', False) else 'false'}",
         f"quick_phrase = {'true' if settings.get('quick_phrase', False) else 'false'}",
         f"language = {toml_str(settings.get('language', 'auto'))}",
         "emoji_languages = [" + ", ".join(toml_str(x) for x in settings.get("emoji_languages", [])) + "]",
@@ -558,6 +559,10 @@ class SettingsDialog(QDialog):
         self.restore_check = QCheckBox("After pasting, put back what was on the clipboard")
         self.restore_check.toggled.connect(self._general_changed)
         form.addRow("Pasting:", self.restore_check)
+        # lo pegado se queda en el historial, salvo que se pida lo contrario
+        self.erase_check = QCheckBox("Erase from clipboard history after paste")
+        self.erase_check.toggled.connect(self._general_changed)
+        form.addRow("", self.erase_check)
         # fcitx5: la tecla de la Frase rápida y el nombre escriben la abreviatura
         self.quick_phrase_check = QCheckBox("Offer the fixed abbreviations in fcitx5's "
                                             "Quick Phrase")
@@ -1377,6 +1382,7 @@ class SettingsDialog(QDialog):
         self.rank_check.setChecked(bool(settings.get("rank_by_use", True)))
         self.fuzzy_check.setChecked(bool(settings.get("fuzzy", True)))
         self.restore_check.setChecked(bool(settings.get("restore_clipboard", True)))
+        self.erase_check.setChecked(bool(settings.get("erase_after_paste", False)))
         self.quick_phrase_check.setChecked(bool(settings.get("quick_phrase", False)))
         language = settings.get("language", "auto")
         self.language_combo.setCurrentIndex(LANGUAGES.index(language)
@@ -1424,6 +1430,7 @@ class SettingsDialog(QDialog):
             "rank_by_use": self.rank_check.isChecked(),
             "fuzzy": self.fuzzy_check.isChecked(),
             "restore_clipboard": self.restore_check.isChecked(),
+            "erase_after_paste": self.erase_check.isChecked(),
             "quick_phrase": self.quick_phrase_check.isChecked(),
             "language": self.language_combo.currentData(),
             "window": self._window_settings(),

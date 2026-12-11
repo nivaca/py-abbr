@@ -110,11 +110,26 @@ class EngineTest(unittest.TestCase):
         self.assertEqual(self.desk.copied[0], ("\\emph{}", None))
         self.assertEqual(self.desk.pasted, [("ctrl+shift+v", 1)])  # Konsole, then one Left
         from py_abbr_clipboard import being_pasted
-        self.assertTrue(being_pasted("\\emph{}"))  # the history doesn't keep it
-        self.assertFalse(being_pasted("hello world"))
+        self.assertFalse(being_pasted("\\emph{}"))  # por omisión, el historial lo guarda
         wait(0.6)
         self.assertTrue(self.engine.idle())
         # then the clipboard as it was before
+        self.assertEqual(self.desk.copied, [("\\emph{}", None), ("hello world", None)])
+
+    def test_paste_erased_from_the_history(self):
+        self.engine.cfg.erase_after_paste = True
+        self.engine.cfg.reload_if_changed = lambda: None  # keep it so
+        self.engine.match("ex emc|paste")
+        self.engine.run(PASTE_ID + "emc\x1f\x1f")
+        wait(0.8)
+        from py_abbr_clipboard import being_pasted
+        self.assertTrue(being_pasted("\\emph{}"))  # the history doesn't keep it
+        self.assertFalse(being_pasted("hello world"))
+        import py_abbr_clipboard
+        py_abbr_clipboard.PASTING_FILE.unlink(missing_ok=True)  # que no lo vean las demás pruebas
+        wait(0.6)
+        self.assertTrue(self.engine.idle())
+        # el portapapeles vuelve a ser el de antes
         self.assertEqual(self.desk.copied, [("\\emph{}", None), ("hello world", None)])
 
     def test_paste_without_putting_back(self):

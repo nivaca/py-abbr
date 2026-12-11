@@ -923,13 +923,20 @@ desaparece; en el texto con formato no se tiene en cuenta.
 \index{restore_clipboard@\texttt{restore\_clipboard}}\index{portapapeles!devolver}%
 Después de pegar, el portapapeles queda como estaba: medio segundo más
 tarde \texttt{py-abbr} devuelve lo que se había copiado (como texto
-simple, o la imagen, si era una imagen de su historial), y la abreviatura
-pegada no entra en el historial del portapapeles. Así puede pegarse una
-abreviatura en medio de otras copias. \texttt{restore\_clipboard = false}
+simple, o la imagen, si era una imagen de su historial). Así puede
+pegarse una abreviatura en medio de otras copias. \texttt{restore\_clipboard = false}
 en \texttt{[settings]} (\menu{Al pegar}, en la pestaña \menu{General})
 deja la abreviatura en el portapapeles, como antes de la 4.4.0. Pegar una
 entrada del historial es distinto: esa sí se queda en el portapapeles,
 porque para eso se eligió.
+
+\index{erase_after_paste@\texttt{erase\_after\_paste}}%
+La abreviatura pegada se queda en el historial del portapapeles de
+\texttt{py-abbr}, de modo que puede volver a pegarse desde ahí.
+\texttt{erase\_after\_paste = true} (\menu{Borrar del historial del
+portapapeles después de pegar}, en la pestaña \menu{General}) la deja
+fuera. El historial de Klipper no es el de \texttt{py-abbr}: ese las
+guarda siempre.
 
 % ================================================================
 \section{Órdenes propias}
@@ -2029,6 +2036,7 @@ cmd_timeout = 2.0
 notify = true
 rank_by_use = true
 restore_clipboard = true
+erase_after_paste = false
 quick_phrase = false
 fuzzy = true
 language = "auto"

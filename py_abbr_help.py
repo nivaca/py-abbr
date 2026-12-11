@@ -658,6 +658,8 @@ converting the new double quotes again.</p>
          'searches, like ["es"]; English and the language of the interface always.'),
         ("restore_clipboard", c(yes(cfg.restore_clipboard)), "After pasting an abbreviation, "
          "what was on the clipboard is put back (as text, or the picture of the history)."),
+        ("erase_after_paste", c(yes(cfg.erase_after_paste)), "A pasted abbreviation is "
+         "not kept in py-abbr's clipboard history. By default it is kept."),
         ("quick_phrase", c(yes(cfg.quick_phrase)), "The abbreviations also in fcitx5's "
          "Quick Phrase: its key (Super+`) and the name write them. The ones that change "
          "need fcitx5-lua and the window app running; typed text goes after a colon "

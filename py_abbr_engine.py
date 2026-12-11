@@ -736,7 +736,8 @@ class Engine:
             rich = html_text is not None and keys == "ctrl+v"  # terminals get plain text
             if restore:
                 before.update(self.clipboard_now())
-                mark_pasting(text, html_text if rich else None)  # the history skips it
+            if self.cfg.erase_after_paste:  # el historial propio no lo guarda
+                mark_pasting(text, html_text if rich else None)
             set_clipboard(text, html_text if rich else None)
             threading.Thread(target=work, args=(keys, 0 if rich else back),
                              daemon=True).start()

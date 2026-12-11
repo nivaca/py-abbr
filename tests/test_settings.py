@@ -140,6 +140,8 @@ class Settings(unittest.TestCase):
     def test_new_options_of_4_4(self):
         dialog = settings.SettingsDialog()
         self.assertTrue(dialog.restore_check.isChecked())  # the default
+        self.assertFalse(dialog.erase_check.isChecked())  # lo pegado se queda en el historial
+        dialog.erase_check.setChecked(True)
         dialog.restore_check.setChecked(False)
         dialog.clip_ignore_edit.setPlainText("^\\d{6}$\n(?i)iban\n")
         dialog.clip_age_spin.setValue(30)
@@ -148,6 +150,7 @@ class Settings(unittest.TestCase):
         self.assertTrue(dialog.save())
         data = tomllib.loads(support.CONFIG.read_text())
         self.assertFalse(data["settings"]["restore_clipboard"])
+        self.assertTrue(data["settings"]["erase_after_paste"])
         self.assertEqual(data["clipboard"]["ignore"], ["^\\d{6}$", "(?i)iban"])
         self.assertEqual(data["clipboard"]["max_age_days"], 30)
         self.assertEqual(data["abbr"]["sig"]["apps"], ["kate", "org.kde.kile"])

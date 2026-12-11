@@ -5,6 +5,15 @@ Las versiones publicadas están en
 [GitHub](https://github.com/nivaca/py-abbr/releases) y, desde la 4.2.0, en
 [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
+## Sin publicar
+
+- **La abreviatura pegada se queda en el historial del portapapeles.**
+  Hasta ahora, con `restore_clipboard` activo, el historial propio de
+  py-abbr la dejaba fuera. Ahora la guarda, y un ajuste nuevo,
+  `erase_after_paste` («Borrar del historial del portapapeles después de
+  pegar», pestaña General, `false` por omisión), la deja fuera como
+  antes.
+
 ## 4.8.1 — 2026-12-09
 
 - El guion de publicación (`tools/release.py`) pone la etiqueta con

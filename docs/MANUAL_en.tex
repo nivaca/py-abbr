@@ -909,13 +909,19 @@ ignored in formatted text.
 \index{restore_clipboard@\texttt{restore\_clipboard}}\index{clipboard!restoring}%
 After pasting, the clipboard is as it was before: half a second later,
 py-abbr puts back what you had copied (as plain text, or the picture, if
-it was a picture of its history), and the pasted abbreviation does not go
-into the clipboard history. So you can paste an abbreviation in the middle
-of copying and pasting other things. \texttt{restore\_clipboard = false}
+it was a picture of its history). So you can paste an abbreviation in the
+middle of copying and pasting other things. \texttt{restore\_clipboard = false}
 in \texttt{[settings]} (\menu{Pasting}, in the tab \menu{General}) leaves
 the abbreviation on the clipboard, as before version 4.4.0. Pasting an
 entry of the history is different: it stays on the clipboard, because
 this is why you chose it.
+
+\index{erase_after_paste@\texttt{erase\_after\_paste}}%
+The pasted abbreviation stays in py-abbr's clipboard history, so you can
+paste it again from there. \texttt{erase\_after\_paste = true}
+(\menu{Erase from clipboard history after paste}, in the tab
+\menu{General}) keeps it out. Klipper's history is not py-abbr's: it
+keeps them always.
 
 % ==================================================================
 \section{Built-in commands}
@@ -1917,6 +1923,7 @@ cmd_timeout = 2.0
 notify = true
 rank_by_use = true
 restore_clipboard = true
+erase_after_paste = false
 quick_phrase = false
 fuzzy = true
 language = "auto"
@@ -1924,7 +1931,7 @@ emoji_languages = []
 disabled_groups = []
 \end{verbatim}
 
-\index{prefix@\texttt{prefix}}\index{min_prefix_chars@\texttt{min\_prefix\_chars}}\index{cmd_timeout@\texttt{cmd\_timeout}}\index{notify@\texttt{notify}}\index{rank_by_use@\texttt{rank\_by\_use}}\index{restore_clipboard@\texttt{restore\_clipboard}}\index{quick_phrase@\texttt{quick\_phrase}}\index{fuzzy@\texttt{fuzzy}}\index{language@\texttt{language}}\index{emoji_languages@\texttt{emoji\_languages}}\index{disabled_groups@\texttt{disabled\_groups}}%
+\index{prefix@\texttt{prefix}}\index{min_prefix_chars@\texttt{min\_prefix\_chars}}\index{cmd_timeout@\texttt{cmd\_timeout}}\index{notify@\texttt{notify}}\index{rank_by_use@\texttt{rank\_by\_use}}\index{restore_clipboard@\texttt{restore\_clipboard}}\index{erase_after_paste@\texttt{erase\_after\_paste}}\index{quick_phrase@\texttt{quick\_phrase}}\index{fuzzy@\texttt{fuzzy}}\index{language@\texttt{language}}\index{emoji_languages@\texttt{emoji\_languages}}\index{disabled_groups@\texttt{disabled\_groups}}%
 \begin{longtable}{@{}>{\raggedright}p{0.26\textwidth}>{\raggedright}p{0.1\textwidth}p{0.56\textwidth}@{}}
 \toprule
 Setting & Default & Meaning\\

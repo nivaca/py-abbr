@@ -4,6 +4,14 @@ All notable changes to py-abbr, called krunner-abbr until 3.0.0. The
 releases are on [GitHub](https://github.com/nivaca/py-abbr/releases) and,
 since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
+## Unreleased
+
+- **A pasted abbreviation stays in the clipboard history.** Until now,
+  with `restore_clipboard` on, py-abbr's own history left it out. Now it
+  keeps it, and a new setting, `erase_after_paste` ("Erase from clipboard
+  history after paste", tab General, `false` by default), leaves it out
+  as before.
+
 ## 4.8.1 — 2026-12-09
 
 - The release script (`tools/release.py`) makes the tag with
