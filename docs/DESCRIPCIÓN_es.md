@@ -1,4 +1,4 @@
-# py-abbr 4.9.0: descripción
+# py-abbr 4.10.0: descripción
 
 ## Análisis
 
@@ -36,7 +36,7 @@ Nada sale del equipo sin que el usuario lo mande: para proponer una abreviatura 
 
 ## Implementación
 
-Está escrito en Python 3.14 o posterior, unas 18 300 líneas en total. Usa dbus-python y PyGObject para D-Bus y para el bucle de GLib; PyQt6 o PySide6 para las ventanas; PyYAML para importar de espanso, y `anthropic` para la API de Claude, ambas opcionales. El resto es la biblioteca estándar.
+Está escrito en Python 3.14 o posterior, unas 19 900 líneas. Usa dbus-python y PyGObject para D-Bus y para el bucle de GLib; PyQt6 o PySide6 para las ventanas; PyYAML para importar de espanso, y `anthropic` para la API de Claude, ambas opcionales. El resto es la biblioteca estándar.
 
 ### Pegar en Wayland
 
@@ -44,7 +44,7 @@ En Wayland un programa no puede mandar teclas a otras ventanas. Se usa el portal
 
 ### Qt y GLib
 
-El motor usa GLib para sus temporizadores e hilos, y la ventana, Qt, cuyo bucle de eventos corre también el de GLib. PySide6 se cae si su `shiboken6` es de otra versión; por eso `py_abbr_qt` prueba primero PyQt6.
+El motor usa GLib para sus temporizadores e hilos; la ventana, Qt, cuyo bucle corre también el de GLib. PySide6 se cae si su `shiboken6` es de otra versión; por eso `py_abbr_qt` prueba primero PyQt6.
 
 ### Temas de color
 
@@ -52,11 +52,11 @@ Los temas son paletas de Qt: el del sistema, Breeze y Breeze Dark (de KDE), Nord
 
 ### La interfaz en español
 
-La interfaz habla inglés o español (`language` en `[settings]`; si no, el del sistema). `py_abbr_i18n.py` traduce los textos ingleses del programa; el diálogo de configuración se arma en inglés y luego se traduce entero, y los textos hechos con datos (mensajes, resultados de KRunner) piden su traducción uno a uno. Una prueba arma el diálogo en los dos idiomas y falla si algún texto queda en inglés. Las páginas de ayuda y el README siguen en inglés.
+La interfaz habla inglés o español (`language` en `[settings]`; si no, el del sistema). `py_abbr_i18n.py` traduce los textos ingleses del programa; el diálogo de configuración se arma en inglés y luego se traduce entero; los textos hechos con datos (mensajes, resultados de KRunner) se traducen uno a uno. Una prueba falla si algún texto del diálogo queda en inglés. La ayuda y el README siguen en inglés.
 
 ### El historial del portapapeles
 
-py-abbr guarda su propio historial del portapapeles (texto e imágenes, y si se quiere la selección primaria), para no depender de Klipper. Lo guarda la ventana residente en una base SQLite, que KRunner también lee. En Wayland mira el portapapeles con `wl-paste --watch`, que usa el protocolo «data control» del compositor (KWin lo tiene); en GNOME, que no lo tiene, y en X11, con un pequeño ayudante por XWayland, como CopyQ. No guarda lo que un gestor de contraseñas marca como secreto ni lo que copian los programas excluidos, y devuelve la última entrada cuando el portapapeles se vacía.
+py-abbr guarda su propio historial del portapapeles (texto e imágenes, y si se quiere la selección primaria), para no depender de Klipper. Lo guarda la ventana residente en una base SQLite, que KRunner también lee. En Wayland mira el portapapeles con `wl-paste --watch`, que usa el protocolo «data control» del compositor; en GNOME, que no lo tiene, y en X11, con un pequeño ayudante por XWayland, como CopyQ. No guarda lo que un gestor de contraseñas marca como secreto ni lo que copian los programas excluidos, y devuelve la última entrada cuando el portapapeles se vacía. Si hay una contraseña copiada, el icono de la bandeja lleva un punto rojo (idea del Portapapeles de Plasma).
 
 ### Reemplazar a Klipper
 
@@ -68,11 +68,11 @@ La pestaña Apariencia junta la fuente, los colores y diez opciones de la lista 
 
 ### Rapidez
 
-La lista entera tardaba 14 ms, casi todo en leer el portapapeles 41 veces; leído una vez por consulta, 5. En la ventana, una `{cmd:…}` corre en otro hilo y la fila dice «Ejecutando…» hasta acabar; KRunner sí la espera. Varias ideas de la búsqueda (las abreviaturas de reserva, las erratas al escribir, el orden por cercanía, las búsquedas de antes con Ctrl+Arriba, ese cálculo aparte) vienen de Albert, cuyo código, que no es libre, se leyó sin copiar nada.
+La lista entera tardaba 14 ms, casi todo en leer 41 veces el portapapeles; leyéndolo una vez, 5. En la ventana, una `{cmd:…}` corre en otro hilo y la fila dice «Ejecutando…» hasta acabar; KRunner sí la espera. Varias ideas de la búsqueda (las abreviaturas de reserva, las erratas, el orden por cercanía, las búsquedas de antes con Ctrl+Arriba, ese cálculo aparte) vienen de Albert, cuyo código, que no es libre, se leyó sin copiar nada.
 
 ## Validación
 
-Hay 270 pruebas automáticas en `tests/`. Revisan los filtros y las plantillas (argumentos, portapapeles, preguntas, cursor) y la manera en que una consulta encuentra abreviaturas. También comprueban el motor: los resultados, la copia, el pegado con las teclas de una terminal y que el portapapeles se lea una sola vez, además de las opciones de la ventana, que se revisan y se aplican al instante. Verifican además que las respuestas del servicio de KRunner puedan mandarse por D-Bus y ponen a prueba la ventana, el diálogo de configuración y el formulario sin pantalla, la línea de comandos, las páginas de ayuda y los archivos que escribe `install.py`, que nunca reemplaza la configuración sin `--clean`. Usan una copia de la configuración de ejemplo y un escritorio de mentira, así que nunca tocan el portapapeles real; los atajos se prueban con un Plasma de mentira, nunca con el de la sesión, y la variable `PY_ABBR_NO_AI` impide que una prueba le mande algo de verdad a Claude. La petición a la API se revisó aparte contra un servidor local, con la biblioteca de Fedora (0.87) y con la de uv (2.16). `tools/test.py` corre cada archivo en un proceso propio, todos a la vez, en un segundo más o menos; el RPM las corre también al construirse, y lo mismo hacen la AppImage y el Flatpak, cada uno con su propio Python y sus bibliotecas, antes de empaquetarse. Luego cada paquete corre una vez con una carpeta personal vacía.
+Hay 273 pruebas automáticas en `tests/`. Revisan los filtros y las plantillas (argumentos, portapapeles, preguntas, cursor) y la manera en que una consulta encuentra abreviaturas. También comprueban el motor: los resultados, la copia, el pegado con las teclas de una terminal y que el portapapeles se lea una sola vez, además de las opciones de la ventana, que se revisan y se aplican al instante. Verifican además que las respuestas del servicio de KRunner puedan mandarse por D-Bus y ponen a prueba la ventana, el diálogo de configuración y el formulario sin pantalla, la línea de comandos, las páginas de ayuda y los archivos que escribe `install.py`, que nunca reemplaza la configuración sin `--clean`. Usan una copia de la configuración de ejemplo y un escritorio de mentira, así que nunca tocan el portapapeles real; los atajos se prueban con un Plasma de mentira, nunca con el de la sesión, y la variable `PY_ABBR_NO_AI` impide que una prueba le mande algo de verdad a Claude. La petición a la API se revisó aparte contra un servidor local, con la biblioteca de Fedora (0.87) y con la de uv (2.16). `tools/test.py` corre cada archivo en un proceso propio, todos a la vez, en un segundo más o menos; el RPM las corre también al construirse, y lo mismo hacen la AppImage y el Flatpak, cada uno con su propio Python y sus bibliotecas, antes de empaquetarse. Luego cada paquete corre una vez con una carpeta personal vacía.
 
 Hubo además comprobaciones manuales. En la reorganización de la versión 3.0.0 se compararon las respuestas del runner viejo y del nuevo para las mismas consultas: solo difería un UUID aleatorio. Las páginas de ayuda, generadas con un portapapeles fijo, solo cambiaron en los ejemplos aleatorios. El runner real respondió por D-Bus después de cada cambio, y la instancia única de la ventana se probó por D-Bus sin pantalla. `install.py` y `uninstall.py` se corrieron en carpetas temporales junto a los guiones de shell que reemplazaron, y escribieron los mismos archivos; y el ZIP se instaló desde una carpeta aparte.
 

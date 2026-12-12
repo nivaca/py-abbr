@@ -4,7 +4,7 @@ All notable changes to py-abbr, called krunner-abbr until 3.0.0. The
 releases are on [GitHub](https://github.com/nivaca/py-abbr/releases) and,
 since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
-## Unreleased
+## 4.10.0 — 2026-12-12
 
 - **A red dot on the tray icon while a password is copied.** When the
   clipboard or the selection holds what a password manager marks as

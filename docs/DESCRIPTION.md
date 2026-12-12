@@ -10,7 +10,7 @@ small window of its own that works on other desktops.  Until the
 version 3.0.0 it was called krunner-abbr.  It came from a
 daily need: I write LaTeX, Latin and Spanish texts, and I was tired of
 typing the same dates, signatures, citation commands and quotation marks
-by hand.  Here I explain how it was made, in thirty stages.
+by hand.  Here I explain how it was made, in thirty-one stages.
 
 py-abbr is free software, under the GNU General Public License,
 version 3 or later.  It is written in Python, which is under the Python
@@ -902,10 +902,29 @@ clipboard history after paste", in the tab General), asks for it.  It is
 off by default.  Klipper never read the note, so its history does not
 change.
 
+31. A red dot for a password
+----------------------------
+
+In December 2026 Plasma's Clipboard applet got a small change, by Tomáš
+Hnyk (plasma-workspace, merge request 7226, for Plasma 6.9): while the
+clipboard or the selection holds a password, its tray icon has a red
+dot.  The tooltip already said it, but only to whoever looked.  Since
+py-abbr can take Klipper's place, its own icon should tell the same.  I
+read the change and the applet's QML, which only choose another icon,
+and did it my way: the watcher of the history already saw the mark of
+the password managers, so now it also remembers where a password is,
+the clipboard, the selection or both, and tells the window when this
+changes, also while the history is paused.  The window draws its glyph
+again with a red dot in the corner, Breeze's red for negative text, over
+a small hole so that it stands apart from the frame, and the tooltip
+says where the password is.  The dot is drawn on the same grid as the
+glyph, so it keeps its place at twice the size, and a test checks its
+colour at 22 and at 44 pixels.
+
 Testing
 -------
 
-The program has 270 tests in `tests/`.  They check the filters, the
+The program has 273 tests in `tests/`.  They check the filters, the
 templates (arguments, clipboard, questions, cursor), the matching of a
 query, the engine (results, copying, pasting with the keys of a terminal,
 and that the clipboard is read only once), the options of the window
@@ -929,4 +948,4 @@ KRunner's queries by D-Bus after each change, the single copy of the
 window was tried through D-Bus without a screen, and the scripts
 `install.py` and `uninstall.py` were run in temporary folders, next to the
 old shell scripts, also as the AppImage runs them.  The program now has
-129 files, around 31,400 lines, 19,800 of them in Python (and the two manuals, 5,500 lines of LaTeX).
+129 files, around 31,600 lines, 19,900 of them in Python (and the two manuals, 5,500 lines of LaTeX).

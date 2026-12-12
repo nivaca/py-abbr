@@ -5,7 +5,7 @@ Las versiones publicadas están en
 [GitHub](https://github.com/nivaca/py-abbr/releases) y, desde la 4.2.0, en
 [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
-## Sin publicar
+## 4.10.0 — 2026-12-12
 
 - **Un punto rojo en el icono de la bandeja mientras hay una contraseña
   copiada.** Cuando el portapapeles o la selección guardan lo que un
