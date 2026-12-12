@@ -386,13 +386,18 @@ class Watcher:
     """Looks at the clipboard and keeps what is new in history.
 
     settings() gives the [clipboard] table in use; active_window(callback), if given,
-    finds the focused window (for exclude); set_clipboard(item) puts an entry back. The
-    reading is done in threads; what is kept is decided in GLib's main loop.
+    finds the focused window (for exclude); set_clipboard(item) puts an entry back;
+    on_secret(sources), if given, hears where a password is now ("clipboard",
+    "primary", both or none). The reading is done in threads; what is kept is decided
+    in GLib's main loop.
     """
 
     def __init__(self, history: History, settings, active_window=None, set_entry=None,
-                 backend: str | None = None, set_text=None):
+                 backend: str | None = None, set_text=None, on_secret=None):
         self.history, self.settings = history, settings
+        # dónde hay ahora una contraseña (el portapapeles, la selección), para la bandeja
+        self.secret: set[str] = set()
+        self.on_secret = on_secret
         # set_text(text, "clipboard" | "primary"), for sync_selection
         self.set_text = set_text or put_text
         self.last_synced: str | None = None
@@ -479,8 +484,21 @@ class Watcher:
 
     # ---- deciding (main loop)
 
+    def note_secret(self, event: dict) -> None:
+        """Whether the clipboard (or the selection) holds a password now; on_secret
+        hears it when this changes. Also while paused: it is what is copied, not kept."""
+        source = event.get("source", "clipboard")
+        was = set(self.secret)
+        if event.get("secret"):
+            self.secret.add(source)
+        else:  # otra copia, o vacío: ya no hay contraseña ahí
+            self.secret.discard(source)
+        if self.secret != was and self.on_secret is not None:
+            self.on_secret(set(self.secret))
+
     def handle(self, event: dict) -> bool:
         """Keep what event brought, or put the last entry back if it emptied it."""
+        self.note_secret(event)
         if self.paused():  # pausado desde la bandeja: nada se guarda, nada se devuelve
             return False
         settings = self.settings()

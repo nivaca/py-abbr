@@ -318,11 +318,15 @@ for (const w of workspace.windowList()) {{
 """ if watch else "")
 
 
-def glyph(size: int, color: QColor) -> QPixmap:
+SECRET_DOT = QColor("#da4453")  # el rojo «negativo» de Breeze, para la marca de la contraseña
+
+
+def glyph(size: int, color: QColor, secret: bool = False) -> QPixmap:
     """The icon of the app: a key with "ab" and three dots, what it expands to.
 
     It is drawn in color (the text color of the theme), like the monochrome icons of
     the tray, and not taken from the theme: edit-paste looked like a clipboard manager.
+    With secret, a red dot in the lower right corner: a password is copied.
     """
     pixmap = QPixmap(size, size)
     pixmap.fill(Qt.GlobalColor.transparent)
@@ -342,17 +346,36 @@ def glyph(size: int, color: QColor) -> QPixmap:
     painter.setBrush(color)
     for i in range(3):  # los tres puntos: lo que la abreviatura significa
         painter.drawEllipse(QPointF((7.5 + 3.5 * i) * s, 15.6 * s), s, s)
+    if secret:
+        # a hole first, so the dot stands apart from the frame it covers
+        painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_Clear)
+        painter.drawEllipse(QPointF(17 * s, 17 * s), 5.5 * s, 5.5 * s)
+        painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceOver)
+        painter.setBrush(SECRET_DOT)
+        painter.drawEllipse(QPointF(17 * s, 17 * s), 4 * s, 4 * s)
     painter.end()
     return pixmap
 
 
-def app_icon() -> QIcon:
-    """The glyph at the usual sizes, in the current text color of the theme."""
+def app_icon(secret: bool = False) -> QIcon:
+    """The glyph at the usual sizes, in the current text color of the theme (with the
+    red dot if secret)."""
     color = QGuiApplication.palette().color(QPalette.ColorRole.WindowText)
     icon = QIcon()
     for size in (16, 22, 24, 32, 48, 64):
-        icon.addPixmap(glyph(size, color))
+        icon.addPixmap(glyph(size, color, secret))
     return icon
+
+
+def secret_text(sources: set[str]) -> str:
+    """What the tooltip of the tray says about a password copied ("" if none)."""
+    if {"clipboard", "primary"} <= sources:
+        return tr("The clipboard and the selection hold a password")
+    if "clipboard" in sources:
+        return tr("The clipboard holds a password")
+    if "primary" in sources:
+        return tr("The selection holds a password")
+    return ""
 
 
 class Delegate(QStyledItemDelegate):
@@ -543,6 +566,7 @@ class Launcher(QWidget):
         # el fondo lo pinta el marco (box): así las esquinas redondas son de verdad
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.tray: QSystemTrayIcon | None = None
+        self.secret: set[str] = set()  # where a password is copied: "clipboard", "primary"
         self.applied: dict | None = None  # the [window] settings in use
         # --no-tray: sin icono, y el programa termina al cerrarse la ventana (cuando acaba
         # lo que estaba pegando o preguntando)
@@ -809,7 +833,7 @@ class Launcher(QWidget):
         if event.type() == QEvent.Type.PaletteChange:
             self.setWindowIcon(app_icon())
             if self.tray is not None:
-                self.tray.setIcon(app_icon())
+                self.tray.setIcon(app_icon(bool(self.secret)))
         # al perder el foco se esconde, como KRunner
         if event.type() == QEvent.Type.ActivationChange:
             if self.isActiveWindow():
@@ -1389,10 +1413,23 @@ class Launcher(QWidget):
         return True
 
     def show_paused(self) -> None:
-        """The tooltip of the tray says when the history is paused."""
+        """The tooltip of the tray says when the history is paused, and when a password
+        is copied."""
         paused = self.clip_watcher is not None and self.clip_watcher.paused()
         if self.tray is not None:
-            self.tray.setToolTip("py-abbr" + (" · " + tr("history paused") if paused else ""))
+            tip = "py-abbr" + (" · " + tr("history paused") if paused else "")
+            if self.secret:  # una línea aparte, como en el Portapapeles de Plasma
+                tip += "\n" + secret_text(self.secret)
+            self.tray.setToolTip(tip)
+
+    def show_secret(self, sources: set[str]) -> None:
+        """A password is copied (or no longer): the red dot on the tray icon."""
+        if set(sources) == self.secret:
+            return
+        self.secret = set(sources)
+        if self.tray is not None:
+            self.tray.setIcon(app_icon(bool(self.secret)))
+        self.show_paused()
 
     def welcome(self) -> None:
         """The first steps (a modal dialog); then the window, to try them."""
@@ -1518,6 +1555,7 @@ def sync_watcher(window: Launcher) -> None:
     if watcher is not None:
         watcher.stop()
         window.clip_watcher = None
+        window.show_secret(set())  # sin vigilante no se sabe: sin marca
     if not wanted:
         return
 
@@ -1528,7 +1566,8 @@ def sync_watcher(window: Launcher) -> None:
             set_clipboard(item["text"])
 
     window.clip_watcher = Watcher(window.engine.history, lambda: window.engine.cfg.clipboard,
-                                  window.engine.active_window, set_entry)
+                                  window.engine.active_window, set_entry,
+                                  on_secret=window.show_secret)
     window.clip_watcher.start()
     try:  # una vez: si Klipper también guarda el portapapeles, cómo cambiarlo
         import dbus

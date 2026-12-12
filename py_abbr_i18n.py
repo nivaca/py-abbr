@@ -245,6 +245,10 @@ ES = {
         "Después de pegar, devolver lo que había en el portapapeles",
     "Erase from clipboard history after paste":
         "Borrar del historial del portapapeles después de pegar",
+    "The clipboard and the selection hold a password":
+        "El portapapeles y la selección guardan una contraseña",
+    "The clipboard holds a password": "El portapapeles guarda una contraseña",
+    "The selection holds a password": "La selección guarda una contraseña",
     "Pasting:": "Al pegar:", "Not if it matches:": "No si coincide con:", "Only in:": "Solo en:",
     "Regular expressions, one per line: a copied text that matches one of them is not kept "
     "(one-time codes, card numbers).":

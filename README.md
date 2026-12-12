@@ -581,6 +581,8 @@ session (tab Window of the settings). It is saved in
 `clipboard-images/`. Some things are never kept, or only as you say:
 
 - **Passwords.** What a password manager (like KeePassXC) marks as secret is never kept.
+  While a password is on the clipboard or in the selection, the tray icon has a red dot,
+  and its tooltip says where it is; the dot goes when you copy something else.
 - **Programs you exclude**, by their window class (tab Clipboard of the settings).
 - **Big copies.** More than 5 MB is not kept (you can change it).
 - **Texts you describe**, with regular expressions (tab Clipboard, "Not if it matches",

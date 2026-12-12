@@ -180,6 +180,19 @@ class WatcherTest(TempHistory):
         w.handle({"source": "clipboard", "state": "data", "types": ["t"], "secret": True})
         self.assertEqual([i["text"] for i in self.history.items()], ["x"])
 
+    def test_tells_where_a_password_is(self):
+        w = self.watcher()
+        heard = []
+        w.on_secret = heard.append
+        secret = {"state": "data", "types": ["t"], "secret": True}
+        w.handle({"source": "clipboard", **secret})
+        w.handle({"source": "clipboard", **secret})  # the same: not told again
+        w.pause()  # paused, it still tells what is copied
+        w.handle({"source": "primary", **secret})
+        w.handle({"source": "clipboard", "state": "data", "types": ["t"], "text": "x"})
+        w.handle({"source": "primary", "state": "nil"})  # emptied: no password there
+        self.assertEqual(heard, [{"clipboard"}, {"clipboard", "primary"}, {"primary"}, set()])
+
     def test_where_it_was_copied(self):
         w = self.watcher()
         w.active_window = lambda callback: callback(["kate", "org.kde.kate"])

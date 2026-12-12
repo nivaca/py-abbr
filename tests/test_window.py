@@ -79,6 +79,18 @@ class Window(unittest.TestCase):
         self.assertFalse(W.app_icon().isNull())
         self.assertNotEqual(dark.toImage(), light.toImage())
 
+    def test_red_dot_for_a_password(self):
+        from py_abbr_qt.QtGui import QColor
+
+        for size in (22, 44):  # también al doble, como en una pantalla HiDPI
+            plain = W.glyph(size, QColor("black")).toImage()
+            marked = W.glyph(size, QColor("black"), secret=True).toImage()
+            corner = marked.pixelColor(round(17 * size / 22), round(17 * size / 22))
+            self.assertEqual(corner.name(), W.SECRET_DOT.name())  # red, where the dot is
+            self.assertEqual(plain.pixelColor(2, 2), marked.pixelColor(2, 2))  # the rest stays
+        self.assertEqual(W.secret_text(set()), "")
+        self.assertIn("selection", W.secret_text({"primary"}))
+
     def with_window(self, **values) -> None:
         """Write these [window] values in the test configuration and apply them."""
         text = support.CONFIG.read_text()
@@ -691,6 +703,21 @@ class Window(unittest.TestCase):
         finally:
             tray.hide()
             self.window.clip_watcher = None
+
+    def test_tray_marks_a_password(self):
+        tray = W.make_tray(self.window)
+        self.window.tray = tray
+        try:
+            plain = tray.icon().pixmap(22, 22).toImage()
+            self.window.show_secret({"clipboard"})
+            self.assertNotEqual(tray.icon().pixmap(22, 22).toImage(), plain)
+            self.assertIn("The clipboard holds a password", tray.toolTip())
+            self.window.show_secret(set())  # copied something else
+            self.assertEqual(tray.icon().pixmap(22, 22).toImage(), plain)
+            self.assertEqual(tray.toolTip(), "py-abbr")
+        finally:
+            tray.hide()
+            self.window.tray = None
 
     def test_pause_the_history(self):
         import py_abbr_clipboard as clip

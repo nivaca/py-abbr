@@ -4,6 +4,14 @@ All notable changes to py-abbr, called krunner-abbr until 3.0.0. The
 releases are on [GitHub](https://github.com/nivaca/py-abbr/releases) and,
 since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
+## Unreleased
+
+- **A red dot on the tray icon while a password is copied.** When the
+  clipboard or the selection holds what a password manager marks as
+  secret, py-abbr's tray icon has a red dot, and its tooltip says where
+  the password is; the dot goes when something else is copied. The idea
+  comes from Plasma's Clipboard applet (plasma-workspace, Plasma 6.9).
+
 ## 4.9.0 — 2026-12-11
 
 - **A pasted abbreviation stays in the clipboard history.** Until now,

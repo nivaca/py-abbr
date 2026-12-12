@@ -5,6 +5,15 @@ Las versiones publicadas están en
 [GitHub](https://github.com/nivaca/py-abbr/releases) y, desde la 4.2.0, en
 [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
+## Sin publicar
+
+- **Un punto rojo en el icono de la bandeja mientras hay una contraseña
+  copiada.** Cuando el portapapeles o la selección guardan lo que un
+  gestor de contraseñas marca como secreto, el icono de py-abbr en la
+  bandeja lleva un punto rojo, y su ayuda emergente dice dónde está la
+  contraseña; el punto se va al copiar otra cosa. La idea viene del
+  Portapapeles de Plasma (plasma-workspace, Plasma 6.9).
+
 ## 4.9.0 — 2026-12-11
 
 - **La abreviatura pegada se queda en el historial del portapapeles.**
