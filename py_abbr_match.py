@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Nicolas Vaughan
-"""Matching KRunner queries: abbreviations, built-in commands, case picker, filters."""
+"""Qué responde cada consulta: abreviaturas, órdenes propias, el selector de
+mayúsculas y los filtros.
+"""
 
 import os
 import re

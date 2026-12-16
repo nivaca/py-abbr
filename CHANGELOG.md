@@ -84,6 +84,9 @@ since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 - The Spanish interface, the Spanish manual and the other texts quote with
   “ ” (and ‘ ’ inside) instead of angle quotes; the `quotes` filter and
   its examples still write them where they are asked to.
+- The docstrings of the modules are all in Spanish now; the texts of
+  `--help` of `py_abbr.py`, `build_rpm.py` and `build_zip.py` stay in
+  English, in a constant of their own (`HELP`).
 
 ## 4.10.0 — 2026-12-12
 

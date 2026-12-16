@@ -1,15 +1,12 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Nicolas Vaughan
-"""Bundle py-abbr in a zip file, to share it or install it with install.py.
+"""Empaqueta py-abbr en un zip, para compartirlo o instalarlo con install.py.
 
-    ./build_zip.py                      # build/py-abbr-VERSION.zip
-    ./build_zip.py -o ~/py-abbr.zip
-
-The files are the same as for the RPM (see build_rpm.py): the git working tree, also
-the files not committed yet, but not the ignored ones. They go in a py-abbr-VERSION/
-folder inside the zip, and keep their permissions, so ./install.py still runs after unzip.
-The zip of the default place is copied to dist/ too, in place of the older ones.
+El texto de --help, en inglés, está en HELP. Los archivos son los mismos del RPM
+(build_rpm.source_files), en una carpeta py-abbr-VERSIÓN/ dentro del zip y con sus
+permisos; el zip del lugar por omisión se copia también a dist/, en lugar de los
+anteriores.
 """
 
 import argparse
@@ -31,8 +28,21 @@ def make_zip(ver: str, dest: Path) -> int:
     return len(files)
 
 
+# el texto de --help va en inglés, como la interfaz
+HELP = """Bundle py-abbr in a zip file, to share it or install it with install.py.
+
+    ./build_zip.py                      # build/py-abbr-VERSION.zip
+    ./build_zip.py -o ~/py-abbr.zip
+
+The files are the same as for the RPM (see build_rpm.py): the git working tree, also
+the files not committed yet, but not the ignored ones. They go in a py-abbr-VERSION/
+folder inside the zip, and keep their permissions, so ./install.py still runs after unzip.
+The zip of the default place is copied to dist/ too, in place of the older ones.
+"""
+
+
 def main() -> None:
-    ap = argparse.ArgumentParser(description=__doc__,
+    ap = argparse.ArgumentParser(description=HELP,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("-o", "--output", type=Path, metavar="FILE",
                     help="where to write the zip (default build/py-abbr-VERSION.zip)")

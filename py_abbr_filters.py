@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Nicolas Vaughan
-"""Text filters for |filter chains: case styles, quotes, Latin, sorting, calc…"""
+"""Los filtros de las cadenas |filtro: mayúsculas y minúsculas, comillas, latín,
+orden, cálculos…
+"""
 
 import ast
 import base64

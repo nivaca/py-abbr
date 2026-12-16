@@ -90,6 +90,9 @@ Las versiones publicadas están en
 - La interfaz en español, el manual en español y los demás textos citan
   con “ ” (y ‘ ’ por dentro) en lugar de comillas angulares; el filtro
   `quotes` y sus ejemplos las siguen escribiendo cuando se les piden.
+- Las cadenas de documentación de los módulos están todas en español; los
+  textos de `--help` de `py_abbr.py`, `build_rpm.py` y `build_zip.py`
+  siguen en inglés, en una constante propia (`HELP`).
 
 ## 4.10.0 — 2026-12-12
 

@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Nicolas Vaughan
-"""Desktop plumbing: the clipboard, pasting into the focused window, notifications."""
+"""Lo que se le pide al escritorio: el portapapeles, pegar en la ventana activa y
+las notificaciones.
+"""
 
 import itertools
 import os

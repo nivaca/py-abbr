@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Nicolas Vaughan
-"""The KRunner D-Bus service (org.kde.krunner1).
+"""El servicio de KRunner por D-Bus (org.kde.krunner1).
 
-A thin adapter: the results and what Enter does come from py_abbr_engine.
+Es solo un adaptador: los resultados y lo que hace Intro vienen de py_abbr_engine.
 """
 
 import os

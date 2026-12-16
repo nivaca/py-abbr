@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Nicolas Vaughan
-"""KRunner D-Bus plugin that expands abbreviations and copies them to the clipboard.
+"""El complemento de KRunner por D-Bus, y la línea de comandos para probarlo.
 
-Abbreviations live in ~/.config/py-abbr/abbreviations.toml and may contain
-dynamic placeholders such as {date}, {now+1d:%A}, {uuid}, {clipboard},
-{cmd:...} or {arg}. See abbreviations.toml for the full syntax.
-
-Run with --expand KEY [ARG...] to test an abbreviation from the shell.
+Las abreviaturas están en ~/.config/py-abbr/abbreviations.toml, con marcadores como
+{date}, {clipboard} o {cmd:…}. Este archivo es solo la línea de comandos (--expand,
+--list, --page, --import-espanso); el texto de --help, en inglés, está en HELP.
 """
 
 import argparse
@@ -37,10 +35,21 @@ def run_service() -> None:
     py_abbr_krunner.run()
 
 
+# el texto de --help va en inglés, como la interfaz
+HELP = """KRunner D-Bus plugin that expands abbreviations and copies them to the clipboard.
+
+Abbreviations live in ~/.config/py-abbr/abbreviations.toml and may contain
+dynamic placeholders such as {date}, {now+1d:%A}, {uuid}, {clipboard},
+{cmd:...} or {arg}. See abbreviations.toml for the full syntax.
+
+Run with --expand KEY [ARG...] to test an abbreviation from the shell.
+"""
+
+
 def main() -> None:
     locale.setlocale(locale.LC_ALL, "")
     migrate_old_folders()  # ~/.config/krunner-abbr pasa a ~/.config/py-abbr
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(description=HELP, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--expand", nargs="+", metavar=("QUERY", "ARG"),
                     help="print the matches for QUERY (as typed in KRunner) and exit")
     ap.add_argument("--list", action="store_true", help="list all abbreviations with their expansion")

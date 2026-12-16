@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Nicolas Vaughan
-"""The configuration file, and usage counts for ranking."""
+"""El archivo de configuración, y los usos de cada abreviatura para ordenarlas.
+"""
 
 import json
 import math

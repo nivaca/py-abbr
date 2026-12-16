@@ -1,14 +1,15 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Nicolas Vaughan
-"""Convert espanso match files (YAML) into py-abbr abbreviations.
+"""Convierte los archivos de espanso (YAML) en abreviaturas de py-abbr.
 
-    py_abbr.py --import-espanso base.yml            print the TOML
-    py_abbr.py --import-espanso base.yml --write    append it to your config
+    py_abbr.py --import-espanso base.yml            muestra el TOML
+    py_abbr.py --import-espanso base.yml --write    lo añade a la configuración
 
-Supported: triggers, replace / markdown / html, $|$ (cursor), forms and form fields, and
-the variables echo, date (format and offset), clipboard, shell, script, choice, match and
-form. Matches using anything else (regex triggers, images, random, global variables…)
-are skipped with a note on stderr, as are triggers that already exist.
+Entiende los disparadores, replace / markdown / html, $|$ (el cursor), los
+formularios y sus campos, y las variables echo, date (formato y desplazamiento),
+clipboard, shell, script, choice, match y form. Lo que use otra cosa (disparadores
+con expresiones regulares, imágenes, random, variables globales…) se salta, con una
+nota en stderr, igual que los disparadores que ya existen.
 """
 
 import re

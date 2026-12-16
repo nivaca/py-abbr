@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Nicolas Vaughan
-"""Settings dialog for py-abbr: trigger keyword, matching options and abbreviations.
+"""El diálogo de configuración: la palabra clave, las opciones y las abreviaturas.
 
-Writes ~/.config/py-abbr/abbreviations.toml, which the runner reloads on the
-next keystroke in KRunner.
+Escribe ~/.config/py-abbr/abbreviations.toml, que KRunner y la ventana vuelven a leer
+en la siguiente tecla. Lo que no necesita Qt (leer y escribir el archivo, las copias
+de seguridad) está en py_abbr_settings_io.
 """
 
 import locale

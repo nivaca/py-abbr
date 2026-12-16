@@ -1,21 +1,14 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Nicolas Vaughan
-"""Build the Fedora package (RPM) of py-abbr.
+"""Hace el paquete de Fedora (RPM) de py-abbr.
 
-    ./build_rpm.py                      # source and binary RPM in build/rpm/
-    ./build_rpm.py --srpm               # only the source RPM (what Copr needs)
-    ./build_rpm.py --mock fedora-44-x86_64   # rebuild in a clean mock chroot
-    ./build_rpm.py --copr nivaca/py-abbr  # send the source RPM to Copr
-
-The version comes from __version__ in py_abbr.py. The sources are the files of the
-git working tree (also the ones not committed yet, but not the ignored ones), so you can
-test a package before committing.
-
-Every RPM is signed with the project's key, SIGNING_KEY below (or $SIGNING_KEY, for an
-exceptional build), and then checked as dnf would check it: in an RPM database of its
-own that has only the public key exported next to the packages
-(build/rpm/RPM-GPG-KEY-py-abbr). The build stops if a package does not verify.
+El texto de --help, en inglés, está en HELP. La versión sale de __version__ en
+py_abbr.py, y las fuentes son los archivos del árbol de trabajo de git (también los
+que aún no están en un commit, pero no los ignorados), para probar un paquete antes de
+hacer el commit. Cada RPM se firma con la clave del proyecto (SIGNING_KEY) y se
+comprueba como lo haría dnf, en una base de datos de RPM propia que solo tiene la
+clave pública; si un paquete no se verifica, se detiene.
 """
 
 import argparse
@@ -155,8 +148,27 @@ def make_spec(ver: str, release: str, dest: Path) -> Path:
     return path
 
 
+# el texto de --help va en inglés, como la interfaz
+HELP = """Build the Fedora package (RPM) of py-abbr.
+
+    ./build_rpm.py                      # source and binary RPM in build/rpm/
+    ./build_rpm.py --srpm               # only the source RPM (what Copr needs)
+    ./build_rpm.py --mock fedora-44-x86_64   # rebuild in a clean mock chroot
+    ./build_rpm.py --copr nivaca/py-abbr  # send the source RPM to Copr
+
+The version comes from __version__ in py_abbr.py. The sources are the files of the
+git working tree (also the ones not committed yet, but not the ignored ones), so you can
+test a package before committing.
+
+Every RPM is signed with the project's key, SIGNING_KEY below (or $SIGNING_KEY, for an
+exceptional build), and then checked as dnf would check it: in an RPM database of its
+own that has only the public key exported next to the packages
+(build/rpm/RPM-GPG-KEY-py-abbr). The build stops if a package does not verify.
+"""
+
+
 def main() -> None:
-    ap = argparse.ArgumentParser(description=__doc__,
+    ap = argparse.ArgumentParser(description=HELP,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--release", default="1", help="RPM release number (default 1)")
     ap.add_argument("--srpm", action="store_true", help="build only the source RPM")

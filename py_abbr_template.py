@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Nicolas Vaughan
-"""Templates: expanding {placeholders}, and asking for {ask}-style input."""
+"""Las plantillas: expandir los {marcadores}, y hacer las preguntas de {ask} y
+compañía.
+"""
 
 import calendar
 import json

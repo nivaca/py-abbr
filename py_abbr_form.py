@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Nicolas Vaughan
-"""One dialog for all the prompts of an abbreviation: {ask}, {asktext}, {choose}, {opt}
-and {askdate}.
+"""Un solo diálogo para todas las preguntas de una abreviatura: {ask}, {asktext},
+{choose}, {opt} y {askdate}.
 
-The runner starts it with the window title as argument and the prompts as a JSON list of
-[name, label, default] on stdin. It prints the answers as a JSON list in the same order
-and exits 0, or exits 1 if cancelled and 2 if it can't run (the runner then falls back to
-one kdialog per prompt). The settings dialog calls run_form directly.
+El motor lo arranca con el título de la ventana como argumento y las preguntas por la
+entrada estándar, como una lista JSON de [nombre, etiqueta, valor por omisión].
+Escribe las respuestas como una lista JSON en el mismo orden y sale con 0; con 1 si se
+canceló, y con 2 si no puede correr (entonces se usa un kdialog por pregunta). El
+diálogo de configuración llama a run_form directamente.
 """
 
 import json

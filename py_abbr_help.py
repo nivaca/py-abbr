@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Nicolas Vaughan
-"""HTML pages behind "<keyword> help" and "<keyword> list".
+"""Las páginas HTML de “help” y “list” (la ayuda y la lista de abreviaturas).
 
-Both pages are generated from the code and the current configuration each time they
-are opened, so they always match what the runner actually does.
+Las dos se hacen a partir del código y de la configuración en uso cada vez que se
+abren, así que siempre dicen lo que el programa hace de verdad.
 """
 
 import os
