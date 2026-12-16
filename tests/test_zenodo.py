@@ -96,7 +96,8 @@ class FakeZenodo(BaseHTTPRequestHandler):
                 new = {"id": max(deps) + 1, "submitted": False, "metadata": dict(d["metadata"]),
                        "files": [{"id": "old-file", "filename": "old.tar.gz"}], "conceptrecid": d["conceptrecid"]}
                 deps[new["id"]] = new
-                return self.reply(201, dict(self.deposition(d), links=self.deposition(dict(d, draft=new["id"]))["links"]))
+                links = self.deposition(dict(d, draft=new["id"]))["links"]
+                return self.reply(201, dict(self.deposition(d), links=links))
             if method == "DELETE" and parts[4] == "files":
                 d["files"] = [f for f in d["files"] if f["id"] != parts[5]]
                 return self.reply(204)
@@ -389,16 +390,19 @@ class ZenodoTest(unittest.TestCase):
         readme = ("Demo\n====\n\nIt *plays* **music**.\n\n![shot](docs/a.png)\n\nUsage\n-----\n\n"
                   "- one, with `a<b>`\n  and more\n- see [the manual](docs/M.pdf) or [web](https://x.org)\n\n"
                   "| Key | Does |\n|-----|------|\n| B | mark |\n\n    uv run demo\n\nA &lt;b&gt; & c\n")
-        self.assertEqual(self.tool.markdown_html(readme, "https://github.com/someone/demo/blob/v1.0/"), "\n".join([
+        # una línea de HTML por bloque
+        expected = [
             "<p><strong>Demo</strong></p>",
             "<p>It <em>plays</em> <strong>music</strong>.</p>",
             "<p><strong>Usage</strong></p>",
-            '<ul><li>one, with <code>a&lt;b&gt;</code> and more</li><li>see <a href="https://github.com/someone/demo/'
-            'blob/v1.0/docs/M.pdf">the manual</a> or <a href="https://x.org">web</a></li></ul>',
-            "<table><thead><tr><th>Key</th><th>Does</th></tr></thead><tbody><tr><td>B</td><td>mark</td></tr>"
-            "</tbody></table>",
+            ('<ul><li>one, with <code>a&lt;b&gt;</code> and more</li><li>see <a href="https://github.com/someone/demo/'
+             'blob/v1.0/docs/M.pdf">the manual</a> or <a href="https://x.org">web</a></li></ul>'),
+            ("<table><thead><tr><th>Key</th><th>Does</th></tr></thead><tbody><tr><td>B</td><td>mark</td></tr>"
+             "</tbody></table>"),
             "<pre><code>uv run demo</code></pre>",
-            "<p>A &lt;b&gt; &amp; c</p>"]))
+            "<p>A &lt;b&gt; &amp; c</p>"]
+        self.assertEqual(self.tool.markdown_html(readme, "https://github.com/someone/demo/blob/v1.0/"),
+                         "\n".join(expected))
 
     def test_fields_zenodo_did_not_keep_stop_upload(self):
         """If the draft, read again, lacks a field that was sent (Spanish, say), upload says so."""
@@ -431,11 +435,14 @@ class ZenodoTest(unittest.TestCase):
         readme = ('<p align="center">\n  <img src="a.png" alt="shot">\n</p>\n\n'
                   "See [`docs/D.md`](docs/D.md), **`run.py`** and <https://x.org>; Me <me@example.org>.\n\n"
                   "1. Install:\n\n   ```sh\n   pip install demo\n   ```\n\n   then run it.\n")
-        self.assertEqual(self.tool.markdown_html(readme, "https://github.com/someone/demo/blob/v1.0/"), "\n".join([
-            '<p>See <a href="https://github.com/someone/demo/blob/v1.0/docs/D.md"><code>docs/D.md</code></a>, '
-            '<strong><code>run.py</code></strong> and <a href="https://x.org">https://x.org</a>; Me '
-            '<a href="mailto:me@example.org">me@example.org</a>.</p>',
-            "<ol><li>Install: <pre><code>pip install demo</code></pre> then run it.</li></ol>"]))
+        # una línea de HTML por bloque
+        expected = [
+            ('<p>See <a href="https://github.com/someone/demo/blob/v1.0/docs/D.md"><code>docs/D.md</code></a>, '
+             '<strong><code>run.py</code></strong> and <a href="https://x.org">https://x.org</a>; Me '
+             '<a href="mailto:me@example.org">me@example.org</a>.</p>'),
+            "<ol><li>Install: <pre><code>pip install demo</code></pre> then run it.</li></ol>"]
+        self.assertEqual(self.tool.markdown_html(readme, "https://github.com/someone/demo/blob/v1.0/"),
+                         "\n".join(expected))
         self.assertEqual(self.tool.languages("python"), ["python"])
         self.assertEqual(self.tool.languages(["kotlin", "c++"]), ["kotlin", "c++"])
 

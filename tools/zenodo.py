@@ -204,10 +204,10 @@ def read_sums(path: Path) -> dict[str, str]:
 
 
 def released_files(version: str) -> list[tuple[Path, Path | None]]:
-    """The files of build/release/SHA256SUMS, each with its signature if it has one: [(file, file.asc or None)]. Each one
-    is looked for in build/release/ and, if not there, elsewhere in build/ (the RPM and its signature are in
-    build/rpm/),
-    and must have the SHA-256 written in SHA256SUMS."""
+    """The files of build/release/SHA256SUMS, each with its signature if it has one:
+    [(file, file.asc or None)]. Each one is looked for in build/release/ and, if not
+    there, elsewhere in build/ (the RPM and its signature are in build/rpm/), and must
+    have the SHA-256 written in SHA256SUMS."""
     sums_file = RELEASE / "SHA256SUMS"
     if not sums_file.is_file():
         raise Failed("there is no build/release/SHA256SUMS (--packages takes the files of a release made here)")
@@ -222,8 +222,8 @@ def released_files(version: str) -> list[tuple[Path, Path | None]]:
         signed = next((c for c in matching if Path(f"{c}.asc").is_file()), None)
         found.append((matching[0], Path(f"{signed}.asc") if signed else None))
     if not any(version in path.name for path, _asc in found):
-        raise Failed(f"build/release/SHA256SUMS is not of version {version} (make that release here first, or leave out "
-                     "--packages)")
+        raise Failed(f"build/release/SHA256SUMS is not of version {version} "
+                     "(make that release here first, or leave out --packages)")
     return found
 
 
@@ -419,7 +419,7 @@ def markdown_html(text: str, base: str | None = None) -> str:
         end = start + 1
         while end < len(lines) and not lines[end].strip().startswith(ticks):
             end += 1
-        return [l[indent:] if l[:indent].isspace() else l.lstrip() for l in lines[start + 1:end]], end + 1
+        return [ln[indent:] if ln[:indent].isspace() else ln.lstrip() for ln in lines[start + 1:end]], end + 1
 
     def starts_block(n: int) -> bool:
         line = lines[n]
@@ -438,7 +438,7 @@ def markdown_html(text: str, base: str | None = None) -> str:
             end = i
             while end < len(lines) and (lines[end].startswith("    ") or not lines[end].strip()):
                 end += 1
-            blocks.append(code_block([l[4:] for l in lines[i:end]]))
+            blocks.append(code_block([ln[4:] for ln in lines[i:end]]))
             i = end
         elif re.match(r"^</?[a-zA-Z][^>]*>", line) and not re.match(r"^<(?:https?|mailto):|^<[^<>\s@]+@", line):
             # Un bloque de HTML (las imágenes centradas de un README): solo su texto, sin las etiquetas
@@ -553,7 +553,8 @@ def metadata(version: str) -> tuple[dict, dict]:
     data["publication_date"] = git("log", "-1", "--format=%cs", f"{tag}^{{commit}}")
     links = repository_links(tag)
     known = {r.get("identifier") for r in data.get("related_identifiers", [])}
-    data["related_identifiers"] = data.get("related_identifiers", []) + [l for l in links if l["identifier"] not in known]
+    new = [link for link in links if link["identifier"] not in known]
+    data["related_identifiers"] = data.get("related_identifiers", []) + new
     repo = repository()
     if git("ls-tree", "--name-only", tag, "README.md"):
         base = f"{repo[0]}/{repo[1].format(tag=tag)}" if repo else None
@@ -584,10 +585,10 @@ def missing_fields(record: dict, extra: dict) -> list[str]:
     """Those of EXTRA's fields that RECORD (as the records API gives it, in RDM_JSON) doesn't have."""
     meta, custom = record.get("metadata") or {}, record.get("custom_fields") or {}
     have = {
-        "languages": [l.get("id") for l in meta.get("languages") or []] == list(extra.get("languages") or []),
+        "languages": [lang.get("id") for lang in meta.get("languages") or []] == list(extra.get("languages") or []),
         "copyright": meta.get("copyright") == extra.get("copyright"),
         "repository": custom.get("code:codeRepository") == extra.get("repository"),
-        "programming_language": [l.get("id") for l in custom.get("code:programmingLanguage") or []]
+        "programming_language": [lang.get("id") for lang in custom.get("code:programmingLanguage") or []]
                                 == languages(extra.get("programming_language")),
         "development_status": (custom.get("code:developmentStatus") or {}).get("id") == extra.get("development_status"),
     }
