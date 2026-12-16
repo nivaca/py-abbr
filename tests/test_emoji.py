@@ -99,11 +99,12 @@ class InTheWindow(unittest.TestCase):
         from py_abbr_qt.QtWidgets import QApplication
         from py_abbr_engine import Result
         import py_abbr_window as W
+        import py_abbr_icons as icons
 
         self.app = QApplication.instance() or QApplication([])  # kept while it draws
 
         def picture(text):
-            image = W.glyph_icon(text).pixmap(32, 32).toImage()
+            image = icons.glyph_icon(text).pixmap(32, 32).toImage()
             return [image.pixelColor(x, y).alpha() for y in range(32) for x in range(32)]
 
         star, glow, flag = picture("⭐\ufe0f"), picture("🌟"), picture("🇨🇴")

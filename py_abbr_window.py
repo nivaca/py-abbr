@@ -21,32 +21,35 @@ from gi.repository import GLib
 
 from py_abbr_app import (APP_ID, APP_PATH, APP_SERVICE, autostart_broken, call_running,
                          set_autostart)
-from py_abbr_clipboard import Watcher, describe
+from py_abbr_clipboard import Watcher
 from py_abbr_config import (CONFIG_FILE, DEFAULT_PREFIX, HISTORY_KEYS, WINDOW_DEFAULTS,
                             SETTINGS_TAB_FILE, WINDOW_KEYS, Config, Searches, Usage,
                             ensure_config)
 from py_abbr_desktop import notify, set_clipboard, set_clipboard_image
 from py_abbr_engine import CMD_CACHE_S, Engine, Result, kwin_script, kwin_unload
-from py_abbr_filters import deaccent, markdown_to_html, one_line
+from py_abbr_filters import deaccent, markdown_to_html
 from py_abbr_i18n import install_qt_translations, language, tr
 from py_abbr_match import (BUILTIN_ID, CASE_ID, CASE_WORD, CHAR_ID, CHAR_WORD, CLIP_ID,
                            EMOJI_WORD,
                            CLIP_WORD, FILTER_ID,
-                           PASTE_ID, open_settings, run_builtin)
+                           PASTE_ID, open_settings)
 from py_abbr_qt.QtCore import (QEasingCurve, QEvent, QFileSystemWatcher, QItemSelectionModel,
-                                    QKeyCombination, QMimeData, QVariantAnimation,
-                                    QPointF, QRect, QRectF, QSize, Qt, QTimer, QUrl)
+                                    QKeyCombination, QVariantAnimation,
+                                    QRectF, Qt, QTimer)
 from py_abbr_qt.QtGui import (QColor, QDrag, QFont, QFontDatabase, QFontMetrics,
-                                   QGuiApplication, QIcon, QImage, QKeySequence, QPainter,
-                                   QPalette, QPen, QPixmap)
+                                   QGuiApplication, QIcon, QKeySequence, QPainter,
+                                   QPalette, QPen)
 from py_abbr_qt.QtWidgets import (QApplication, QFrame, QGraphicsOpacityEffect, QLabel,
-                                       QLineEdit, QListWidget,
-                                       QListWidgetItem, QMenu, QStyle, QStyledItemDelegate,
-                                       QStyleOptionViewItem, QSystemTrayIcon, QTextEdit,
+                                       QLineEdit, QListWidgetItem, QMenu, QSystemTrayIcon, QTextEdit,
                                        QVBoxLayout, QWidget)
 from py_abbr_template import split_cursor, uses_arg
 from py_abbr_themes import apply_theme
 from py_abbr_welcome import first_start, show_welcome
+from py_abbr_widgets import key_label  # noqa: F401 (also for the tests)
+from py_abbr_icons import app_icon, secret_text
+from py_abbr_results import (DEFAULT_GROUP, EMPTY_ID, NUMBERED, Delegate, ResultList,  # noqa: F401
+                             details, mime_of, plain_title, row_height)
+from py_abbr_tray import TRAY_RECENT, make_tray, sync_tray  # noqa: F401
 
 KEYWORD = DEFAULT_PREFIX  # internal: the window adds it before what is typed
 # lo que hace cada tecla configurable, para la línea de teclas bajo la lista
@@ -63,7 +66,6 @@ MENU_ACTIONS = (("key_copy", "Copy", "edit-copy"),
                 ("key_edit", "Edit the abbreviation", "document-edit"),
                 ("key_pin", "Pin or unpin", "pin"),
                 ("key_delete", "Delete from the history", "edit-delete"))
-NUMBERED = 9  # Alt+1 … Alt+9 copy the first nine results
 FLASH_MS = 1500  # how long the line of keys says what was copied
 MODIFIER_KEYS = {Qt.Key.Key_Shift, Qt.Key.Key_Control, Qt.Key.Key_Alt, Qt.Key.Key_Meta,
                  Qt.Key.Key_AltGr, Qt.Key.Key_unknown}
@@ -95,13 +97,8 @@ def animation_factor() -> float:
             except ValueError:
                 return 1.0
     return 1.0
-DEFAULT_GROUP = "py-abbr"
-# ids that are only hints ("copy some text first"): Enter does nothing with them
-EMPTY_ID = "\x1eempty"  # the line that says nothing matches
 HINT_IDS = {CASE_ID, CLIP_ID, FILTER_ID, CHAR_ID, EMPTY_ID}
 ROW_ROLE = Qt.ItemDataRole.UserRole  # el número del resultado en Launcher.results
-TRAY_RECENT = 10  # entries of the history in the tray menu
-ICON_CACHE_MAX = 300  # icons kept in memory; the oldest go first
 GROUP_MARK = "#"  # "#lat foo": search only the groups whose name starts with "lat"
 
 
@@ -122,77 +119,6 @@ def query_for(typed: str) -> str:
     """What the engine gets for the text typed in the window."""
     typed = typed.strip()
     return f"{KEYWORD} {typed}" if typed else KEYWORD
-
-
-def plain_title(result: Result) -> str:
-    """The title as plain text: for KRunner, long ones are a bit of HTML with <br>."""
-    glyph = result.props.get("glyph")
-    if glyph and result.title.startswith(glyph):  # el emoji ya es el icono: solo el nombre
-        return result.title[len(glyph):].strip()
-    if not result.props.get("multiline"):
-        return result.title
-    # las líneas van seguidas, separadas por ⏎
-    return html.unescape(result.title.replace("<br>", " ⏎ "))
-
-
-GLYPH_PX = 64  # the side of the picture of an emoji, scaled down to the row
-
-
-def draw_glyph(text: str, family: str = "") -> QPixmap | None:
-    """text drawn as large as fits in a square; None if nothing was drawn (a Qt that
-    cannot draw the colour emoji font, like the one of PyQt6 from pip)."""
-    image = QImage(GLYPH_PX, GLYPH_PX, QImage.Format.Format_ARGB32_Premultiplied)
-    image.fill(Qt.GlobalColor.transparent)
-    painter = QPainter(image)
-    font = QFont(family) if family else QFont()
-    font.setPixelSize(int(GLYPH_PX * 0.8))
-    # más pequeño si no cabe a lo ancho (las dos letras de una bandera)
-    width = QFontMetrics(font).horizontalAdvance(text)
-    if width > GLYPH_PX:
-        font.setPixelSize(max(8, int(font.pixelSize() * GLYPH_PX / width)))
-    painter.setFont(font)
-    painter.setPen(QGuiApplication.palette().color(QPalette.ColorRole.Text))
-    painter.drawText(image.rect(), Qt.AlignmentFlag.AlignCenter, text)
-    painter.end()
-    # ¿algo dibujado? basta con mirar una cuadrícula de puntos
-    step = 4
-    for y in range(0, GLYPH_PX, step):
-        for x in range(0, GLYPH_PX, step):
-            if image.pixelColor(x, y).alpha():
-                return QPixmap.fromImage(image)
-    return None
-
-
-def glyph_icon(text: str) -> QIcon:
-    """An icon with an emoji drawn in it: in colour, or else in its text form (black
-    and white, from a font such as Noto Emoji); an empty icon if neither can be drawn."""
-    plain = "".join(ch for ch in text if ch != "\ufe0f")
-    base = plain[:1]  # de una secuencia (👍🏽, 🏄‍♂️), el primero
-    # una bandera son dos letras regionales: sin color, sus letras (🇨🇴 → CO)
-    letters = "".join(chr(ord(ch) - 0x1F1E6 + ord("A")) for ch in plain
-                      if 0x1F1E6 <= ord(ch) <= 0x1F1FF)
-    candidates = [(text, ""), (plain + "\ufe0e", ""), (base + "\ufe0e", "")]
-    if len(letters) == 2:  # antes que la forma de texto, que da una sola letra
-        candidates.insert(1, (letters, ""))
-    for candidate, family in candidates:
-        pixmap = draw_glyph(candidate, family)
-        if pixmap is not None:
-            return QIcon(pixmap)
-    return QIcon()
-
-
-def details(result: Result, headed: bool = False) -> str:
-    """The second line: the subtext, and the group when it is not the usual one (and
-    no header above shows it already). For an abbreviation, only its name, why it
-    matched and its description: what Enter does is said in the line of keys."""
-    props = result.props
-    group = props.get("category", "")
-    if "name" in props:
-        parts = [props.get("note", ""), props["name"], props.get("reason", ""),
-                 props.get("about", "")]
-    else:
-        parts = [props.get("subtext", "")]
-    return " · ".join(filter(None, [*parts, "" if headed or group == DEFAULT_GROUP else group]))
 
 
 def full_details(result: Result) -> str:
@@ -249,13 +175,6 @@ def headers_for(results: list[Result], always: bool = False) -> dict[int, str]:
     return headers
 
 
-def row_height(font_height: int, density: str = "normal") -> int:
-    """The height of a row: one line (compact) or two, with more room (roomy)."""
-    if density == "compact":
-        return font_height + 10
-    return font_height * 2 + (24 if density == "roomy" else 14)
-
-
 def key_text(text: str) -> str:
     """One key combination in Qt's portable text ("Ctrl+Return"); "" if Qt can't read it."""
     sequence = QKeySequence(text)
@@ -278,14 +197,6 @@ def event_text(event) -> str:
             modifiers |= flag
     return QKeySequence(QKeyCombination(modifiers, key)).toString(
         QKeySequence.SequenceFormat.PortableText)
-
-
-def key_label(text: str) -> str:
-    """How a key is written for people: Enter, not Return (Intro, in Spanish)."""
-    # (PortableText: the native text is Qt's translation, "Retorno" in Spanish)
-    label = QKeySequence(text).toString(QKeySequence.SequenceFormat.PortableText) \
-        .replace("Return", "Enter")
-    return label.replace("Enter", "Intro") if language() == "es" else label
 
 
 def place_js(app_id: str, center: bool, full_height: int, watch: bool = False,
@@ -317,241 +228,6 @@ for (const w of workspace.windowList()) {{
 }}
 """ + ("""workspace.windowAdded.connect(w => { if (ours(w)) place(w); });
 """ if watch else "")
-
-
-SECRET_DOT = QColor("#da4453")  # el rojo «negativo» de Breeze, para la marca de la contraseña
-
-
-def glyph(size: int, color: QColor, secret: bool = False) -> QPixmap:
-    """The icon of the app: a key with "ab" and three dots, what it expands to.
-
-    It is drawn in color (the text color of the theme), like the monochrome icons of
-    the tray, and not taken from the theme: edit-paste looked like a clipboard manager.
-    With secret, a red dot in the lower right corner: a password is copied.
-    """
-    pixmap = QPixmap(size, size)
-    pixmap.fill(Qt.GlobalColor.transparent)
-    painter = QPainter(pixmap)
-    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-    painter.setRenderHint(QPainter.RenderHint.TextAntialiasing)
-    s = size / 22  # drawn on a grid of 22, the size of the tray icons
-    painter.setPen(QPen(color, 1.6 * s))
-    painter.drawRoundedRect(QRectF(1.5 * s, 2.5 * s, 19 * s, 17 * s), 3 * s, 3 * s)
-    font = QFont()
-    font.setBold(True)
-    font.setPixelSize(max(6, round(9 * s)))
-    painter.setFont(font)
-    painter.drawText(QRectF(1.5 * s, 2.6 * s, 19 * s, 10.4 * s), Qt.AlignmentFlag.AlignCenter,
-                     "ab")
-    painter.setPen(Qt.PenStyle.NoPen)
-    painter.setBrush(color)
-    for i in range(3):  # los tres puntos: lo que la abreviatura significa
-        painter.drawEllipse(QPointF((7.5 + 3.5 * i) * s, 15.6 * s), s, s)
-    if secret:
-        # a hole first, so the dot stands apart from the frame it covers
-        painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_Clear)
-        painter.drawEllipse(QPointF(17 * s, 17 * s), 5.5 * s, 5.5 * s)
-        painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceOver)
-        painter.setBrush(SECRET_DOT)
-        painter.drawEllipse(QPointF(17 * s, 17 * s), 4 * s, 4 * s)
-    painter.end()
-    return pixmap
-
-
-def app_icon(secret: bool = False) -> QIcon:
-    """The glyph at the usual sizes, in the current text color of the theme (with the
-    red dot if secret)."""
-    color = QGuiApplication.palette().color(QPalette.ColorRole.WindowText)
-    icon = QIcon()
-    for size in (16, 22, 24, 32, 48, 64):
-        icon.addPixmap(glyph(size, color, secret))
-    return icon
-
-
-def secret_text(sources: set[str]) -> str:
-    """What the tooltip of the tray says about a password copied ("" if none)."""
-    if {"clipboard", "primary"} <= sources:
-        return tr("The clipboard and the selection hold a password")
-    if "clipboard" in sources:
-        return tr("The clipboard holds a password")
-    if "primary" in sources:
-        return tr("The selection holds a password")
-    return ""
-
-
-class Delegate(QStyledItemDelegate):
-    """Each result: icon, title on the first line, smaller grey details below."""
-
-    def __init__(self, launcher: "Launcher"):
-        super().__init__(launcher.list)
-        self.launcher = launcher
-        self.icons: dict[str, QIcon] = {}  # QIcon.fromTheme busca en disco: una vez por nombre
-
-    def icon(self, name: str, image: str = "", glyph: str = "") -> QIcon:
-        """The icon of a result: a theme icon, the picture itself (the history), or a
-        character drawn (an emoji)."""
-        key = glyph or image or name
-        if key not in self.icons:
-            if len(self.icons) >= ICON_CACHE_MAX:  # pictures of the history are big
-                self.icons.pop(next(iter(self.icons)))  # el más viejo primero
-            icon = glyph_icon(glyph) if glyph else QIcon()
-            self.icons[key] = icon if not icon.isNull() else \
-                QIcon(QPixmap(image)) if image else \
-                QIcon.fromTheme(name, QIcon.fromTheme("edit-paste"))
-        return self.icons[key]
-
-    def header_height(self, option) -> int:
-        return QFontMetrics(self.header_font(option.font)).height() + 8
-
-    @staticmethod
-    def header_font(font: QFont) -> QFont:
-        small = QFont(font)
-        small.setPointSizeF(max(6.0, font.pointSizeF() * 0.85))
-        small.setBold(True)
-        return small
-
-    def sizeHint(self, option, index):
-        height = row_height(option.fontMetrics.height(), self.launcher.window_cfg["density"])
-        # la primera fila de cada grupo lleva encima su encabezado
-        if index.row() in self.launcher.headers:
-            height += self.header_height(option)
-        # el ancho de la caja, no el de la ventana (que lleva también la sombra)
-        return QSize(self.launcher.box.width() - 40, height)
-
-    def paint_header(self, painter, option, text: str) -> int:
-        """The name of a group above its first row; returns the height it takes."""
-        height = self.header_height(option)
-        painter.save()
-        painter.setFont(self.header_font(option.font))
-        painter.setPen(option.palette.color(QPalette.ColorRole.PlaceholderText))
-        band = QRect(option.rect.left() + 8, option.rect.top() + 2,
-                     option.rect.width() - 16, height - 4)
-        painter.drawText(band, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignBottom, text)
-        painter.restore()
-        return height
-
-    @staticmethod
-    def draw_marked(painter, rect, text: str, needle: str, font: QFont) -> None:
-        """text, elided to rect, with the first occurrence of needle in bold."""
-        metrics = QFontMetrics(font)
-        text = metrics.elidedText(text, Qt.TextElideMode.ElideRight, rect.width())
-        left = Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter
-        # se busca sin mayúsculas ni tildes, y se marca el mismo trozo del texto
-        start = deaccent(text).lower().find(needle) if needle else -1
-        if start < 0:
-            painter.setFont(font)
-            painter.drawText(rect, left, text)
-            return
-        bold = QFont(font)
-        bold.setBold(True)
-        x = rect.left()
-        for part, part_font in ((text[:start], font), (text[start:start + len(needle)], bold),
-                                (text[start + len(needle):], font)):
-            painter.setFont(part_font)
-            painter.drawText(QRect(x, rect.top(), rect.right() - x, rect.height()), left, part)
-            x += QFontMetrics(part_font).horizontalAdvance(part)
-
-    def paint(self, painter, option, index):
-        result = self.launcher.result_at(index.row())
-        if result is None:
-            return super().paint(painter, option, index)
-        header = self.launcher.headers.get(index.row())
-        if header is not None:  # el encabezado arriba; la fila, debajo
-            option = QStyleOptionViewItem(option)
-            option.rect = option.rect.adjusted(0, self.paint_header(painter, option, header), 0, 0)
-        widget = option.widget
-        style = widget.style() if widget else QApplication.style()
-        # el fondo (selección, hover) lo pinta el estilo
-        opt = QStyleOptionViewItem(option)
-        self.initStyleOption(opt, index)
-        opt.rect = option.rect  # sin la franja del encabezado
-        opt.text, opt.icon = "", QIcon()
-        style.drawControl(QStyle.ControlElement.CE_ItemViewItem, opt, painter, widget)
-
-        look = self.launcher.window_cfg
-        compact = look["density"] == "compact"
-        pad = 8 if look["density"] == "roomy" else 4
-        rect = option.rect.adjusted(8, pad, -8, -pad)
-        selected = bool(option.state & QStyle.StateFlag.State_Selected)
-        palette = option.palette
-        # el número de Alt+1 … Alt+9, a la izquierda (si se quiere)
-        number_width = option.fontMetrics.horizontalAdvance("9") + 8 if look["numbers"] else 0
-        if look["numbers"] and index.row() < NUMBERED and result.id != EMPTY_ID:
-            painter.save()
-            painter.setPen(palette.color(QPalette.ColorRole.HighlightedText if selected
-                                         else QPalette.ColorRole.PlaceholderText))
-            painter.drawText(QRect(rect.left(), rect.top(), number_width, rect.height()),
-                             Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
-                             str(index.row() + 1))
-            painter.restore()
-        rect = rect.adjusted(number_width, 0, 0, 0)
-        text_rect = rect
-        if look["icons"]:
-            size = rect.height() - 4
-            self.icon(result.icon, result.props.get("image", ""),
-                      result.props.get("glyph", "")).paint(
-                painter, QRect(rect.left(), rect.top() + 2, size, size))
-            text_rect = rect.adjusted(size + 10, 0, 0, 0)
-        needle = self.launcher.needle()
-        title = plain_title(result)
-        if result.props.get("kind") in ("prompt", "ai"):  # asks something first: "…"
-            title += "…"
-        if compact:  # una línea: el título, y los detalles en gris a su derecha
-            room = QFontMetrics(option.font).horizontalAdvance(title + "    ")
-            room = min(room, text_rect.width() * 3 // 5)
-            top = text_rect.adjusted(0, 0, room - text_rect.width(), 0)
-            bottom = text_rect.adjusted(room, 0, 0, 0)
-        else:
-            top = text_rect.adjusted(0, 0, 0, -text_rect.height() // 2)
-            bottom = text_rect.adjusted(0, text_rect.height() // 2, 0, 0)
-
-        painter.save()
-        painter.setPen(palette.color(QPalette.ColorRole.HighlightedText if selected
-                                     else QPalette.ColorRole.PlaceholderText
-                                     if result.id == EMPTY_ID or result.props.get("pending")
-                                     else QPalette.ColorRole.Text))
-        self.draw_marked(painter, top, title, needle, QFont(option.font))
-        small = QFont(option.font)
-        small.setPointSizeF(max(6.0, option.font.pointSizeF() * 0.85))
-        if not selected:  # gris, salvo sobre la selección
-            painter.setPen(palette.color(QPalette.ColorRole.PlaceholderText))
-        self.draw_marked(painter, bottom, details(result, bool(self.launcher.headers)),
-                         needle, small)
-        painter.restore()
-
-
-def mime_of(payload: dict) -> QMimeData:
-    """What a drag carries: plain text, and HTML, a link or a picture when there are."""
-    mime = QMimeData()
-    if payload.get("image"):  # un fichero de imagen: como fichero y como imagen
-        mime.setUrls([QUrl.fromLocalFile(payload["image"])])
-        mime.setImageData(QImage(payload["image"]))
-        return mime
-    mime.setText(payload["text"])
-    if payload.get("html"):
-        mime.setHtml(payload["html"])
-    if payload.get("url"):
-        url = QUrl.fromUserInput(payload["url"])
-        if url.isValid():
-            mime.setUrls([url])
-    return mime
-
-
-class ResultList(QListWidget):
-    """The list of results; a result can be dragged out to another program."""
-
-    def __init__(self, launcher: "Launcher"):
-        super().__init__()
-        self.launcher = launcher
-        self.setDragEnabled(True)
-        self.setDragDropMode(QListWidget.DragDropMode.DragOnly)
-        self.setDefaultDropAction(Qt.DropAction.CopyAction)
-        # Ctrl+clic y Mayús+clic eligen varias (en el historial se pegan juntas)
-        self.setSelectionMode(QListWidget.SelectionMode.ExtendedSelection)
-
-    def startDrag(self, actions) -> None:
-        # Qt arrastraría el elemento vacío de la lista: se arrastra el resultado
-        self.launcher.drag(self.currentRow())
 
 
 class Launcher(QWidget):
@@ -1538,20 +1214,6 @@ class Launcher(QWidget):
         return super().eventFilter(obj, event)
 
 
-def sync_tray(window: Launcher) -> None:
-    """Apply [window] again, and show or remove the tray icon as tray_icon says."""
-    window.engine.cfg.reload_if_changed()
-    window.apply_settings()
-    wanted = (window.engine.cfg.window["tray_icon"] and not window.no_tray
-              and QSystemTrayIcon.isSystemTrayAvailable())
-    if wanted and window.tray is None:
-        window.tray = make_tray(window)
-    elif not wanted and window.tray is not None:
-        window.tray.hide()
-        window.tray.deleteLater()
-        window.tray = None
-
-
 def sync_watcher(window: Launcher) -> None:
     """Watch the clipboard while [clipboard] history is "own" (not with --no-tray: the
     resident one does it); start again when what it watches changes."""
@@ -1638,82 +1300,6 @@ def watch_config(window: Launcher) -> QFileSystemWatcher:
     watcher.fileChanged.connect(changed)
     watcher.directoryChanged.connect(changed)
     return watcher
-
-
-def make_tray(window: Launcher) -> QSystemTrayIcon:
-    """The tray icon with its menu."""
-    cfg = window.engine.cfg
-    tray = QSystemTrayIcon(app_icon())
-    tray.setToolTip("py-abbr")
-    menu = QMenu()
-    tray.texts = []  # (action, English text), to translate them again
-    for icon, text, slot in (
-        ("edit-find", "Open", lambda: window.popup()),
-        (None, None, None),
-        ("configure", "Settings…", window.open_settings),
-        ("help-hint", "First Steps…", window.welcome),
-        ("help-contents", "Help", lambda: run_builtin(cfg, "help")),
-        ("view-list-details", "py-abbr List", lambda: run_builtin(cfg, "list")),
-        (None, None, None),
-        ("media-playback-start", "Resume History", window.resume_history),
-        (None, None, None),
-        ("application-exit", "Quit", QApplication.quit),
-    ):
-        if text is None:
-            menu.addSeparator()
-            continue
-        action = menu.addAction(QIcon.fromTheme(icon), tr(text))
-        action.triggered.connect(lambda _=False, s=slot: s())
-        if icon == "configure":  # su tecla cambia con la configuración
-            tray.settings_action = action
-            action.setText(tr(text) + "\t" + key_label(window.keys["key_settings"]))
-        else:
-            tray.texts.append((action, text))
-        if icon == "media-playback-start":
-            tray.resume_action = action
-    # pausar el historial: un submenú, antes de «Reanudar»
-    pause = QMenu(tr("Pause History"), menu)
-    pause.setIcon(QIcon.fromTheme("media-playback-pause"))
-    tray.texts.append((pause.menuAction(), "Pause History"))
-    for text, minutes in (("For 5 Minutes", 5), ("For an Hour", 60),
-                          ("Until I Resume It", 0)):
-        action = pause.addAction(tr(text))
-        action.triggered.connect(lambda _=False, m=minutes: window.pause_history(m))
-        tray.texts.append((action, text))
-    menu.insertMenu(tray.resume_action, pause)
-    tray.pause_menu = pause  # (las pruebas lo miran)
-    # las últimas copias: un clic copia otra vez
-    recent = QMenu(tr("Recent Copies"), menu)
-    recent.setIcon(QIcon.fromTheme("edit-paste"))
-    tray.texts.append((recent.menuAction(), "Recent Copies"))
-    menu.insertMenu(pause.menuAction(), recent)
-    tray.recent_menu = recent  # (las pruebas lo miran)
-
-    def update_history_entries():  # solo con el historial propio en marcha
-        watching = window.clip_watcher is not None
-        paused = watching and window.clip_watcher.paused()
-        pause.menuAction().setVisible(watching and not paused)
-        tray.resume_action.setVisible(paused)
-        recent.clear()
-        items = window.engine.history.items(limit=TRAY_RECENT) if watching else []
-        for item in items:
-            label = one_line(describe(item), 60).replace("&", "&&")  # & would be a key
-            icon = "image-x-generic" if item["kind"] == "image" else (
-                "pin" if item["pinned"] else "edit-paste")
-            action = recent.addAction(QIcon.fromTheme(icon), label)
-            action.triggered.connect(
-                lambda _=False, i=item["id"]: window.engine.run(f"{CLIP_ID}h{i}"))
-        recent.menuAction().setVisible(bool(items))
-        window.show_paused()
-    menu.aboutToShow.connect(update_history_entries)
-    update_history_entries()
-    tray.setContextMenu(menu)
-    # un clic en el icono abre o cierra la ventana
-    tray.activated.connect(lambda reason: window.toggle()
-                           if reason == QSystemTrayIcon.ActivationReason.Trigger else None)
-    tray.menu = menu  # keep a reference: Qt does not own it
-    tray.show()
-    return tray
 
 
 class AppBus(dbus.service.Object):

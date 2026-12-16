@@ -1,12 +1,24 @@
-"""Piezas de la interfaz que usan varias ventanas: la nota gris y el campo de un atajo.
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Nicolas Vaughan
+"""Piezas de la interfaz que usan varias ventanas: la nota gris, el campo de un atajo
+y el nombre de una tecla.
 
 El diálogo de bienvenida y el de configuración piden la misma tecla global (la que
 abre la ventana, y la del historial); antes cada uno tenía su propio campo.
 """
 
 from py_abbr_qt.QtGui import QIcon, QKeySequence
-from py_abbr_qt.QtWidgets import (QHBoxLayout, QKeySequenceEdit, QLabel, QPushButton,
-                                  QSizePolicy, QVBoxLayout, QWidget)
+from py_abbr_qt.QtWidgets import (
+    QHBoxLayout,
+    QKeySequenceEdit,
+    QLabel,
+    QPushButton,
+    QSizePolicy,
+    QVBoxLayout,
+    QWidget,
+)
+
+from py_abbr_i18n import language
 
 
 def expanding(label: QLabel) -> QLabel:
@@ -34,6 +46,14 @@ def one_key_edit() -> QKeySequenceEdit:
     if hasattr(edit, "setMaximumSequenceLength"):  # Qt 6.5
         edit.setMaximumSequenceLength(1)
     return edit
+
+
+def key_label(text: str) -> str:
+    """How a key is written for people: Enter, not Return (Intro, in Spanish)."""
+    # (PortableText: the native text is Qt's translation, "Retorno" in Spanish)
+    label = QKeySequence(text).toString(QKeySequence.SequenceFormat.PortableText) \
+        .replace("Return", "Enter")
+    return label.replace("Enter", "Intro") if language() == "es" else label
 
 
 def combined(sequence: QKeySequence) -> int:

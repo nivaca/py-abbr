@@ -74,6 +74,10 @@ Las versiones publicadas están en
   campos de una abreviatura a partir de dos tablas (`BOUND`,
   `ENTRY_FIELDS`); pruebas nuevas revisan que cada opción y cada campo
   vuelvan sin cambios.
+- Los dos módulos más grandes se dividen: la lectura y la escritura del
+  archivo de configuración, sin Qt, pasan a `py_abbr_settings_io.py`; los
+  iconos dibujados a `py_abbr_icons.py`, la lista de resultados a
+  `py_abbr_results.py` y el icono de la bandeja a `py_abbr_tray.py`.
 
 ## 4.10.0 — 2026-12-12
 

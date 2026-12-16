@@ -7,6 +7,9 @@ import tomllib
 import unittest
 
 import support
+import py_abbr_settings_io as settings_io  # (sin Qt)
+from py_abbr_config import DEFAULT_PREFIX
+from py_abbr_filters import deaccent
 
 REAL_POPEN = subprocess.Popen  # setUp quita el de verdad (que no se reinicie KRunner)
 
@@ -192,7 +195,7 @@ class Settings(unittest.TestCase):
             dialog.sort_combo.setCurrentIndex(dialog.sort_combo.findData("name"))
             self.assertEqual(json.loads(DIALOG_FILE.read_text())["sort"], "name")
             keys = [e["key"].lower() for _, e in dialog.entry_items()]
-            self.assertEqual(keys, sorted(keys, key=settings.deaccent))
+            self.assertEqual(keys, sorted(keys, key=deaccent))
             self.assertTrue(all(item.data(settings.ENTRY_ROLE) is not None
                                 for item in (dialog.list.item(r)
                                              for r in range(dialog.list.count()))))
@@ -227,8 +230,8 @@ class Settings(unittest.TestCase):
 
         folder = Path(tempfile.mkdtemp(prefix="py-abbr-backups-"))
         self.addCleanup(shutil.rmtree, folder)
-        original = settings.BACKUPS_DIR
-        settings.BACKUPS_DIR = folder
+        original = settings_io.BACKUPS_DIR
+        settings_io.BACKUPS_DIR = folder
         chosen = []
         get_item = settings.QInputDialog.getItem
         settings.QInputDialog.getItem = staticmethod(
@@ -249,7 +252,7 @@ class Settings(unittest.TestCase):
             self.assertEqual(len(dialog.entries), count + 1)
             self.assertTrue(dialog.dirty)  # not written until saved
         finally:
-            settings.BACKUPS_DIR = original
+            settings_io.BACKUPS_DIR = original
             settings.QInputDialog.getItem = get_item
 
     def test_save_and_load_a_file(self):
@@ -301,7 +304,7 @@ class Settings(unittest.TestCase):
         dialog = settings.SettingsDialog()
         self.assertTrue(dialog.import_config(folder / "few.toml", "all"))
         self.assertEqual([e["key"] for e in dialog.entries], ["em"])
-        self.assertEqual(dialog.prefix_edit.text(), settings.DEFAULT_PREFIX)  # 3: wrong type
+        self.assertEqual(dialog.prefix_edit.text(), DEFAULT_PREFIX)  # 3: wrong type
         text = settings.dump_config(dialog.current_settings(), dialog.entries)
         self.assertEqual(tomllib.loads(text)["abbr"]["em"], "—")
 

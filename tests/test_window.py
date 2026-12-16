@@ -14,11 +14,12 @@ if QT:
 
     DBusGMainLoop(set_as_default=True)
     import py_abbr_window as W
+    import py_abbr_icons as icons
     from py_abbr_config import Usage
     from py_abbr_engine import Engine
     from py_abbr_qt.QtCore import QEvent, Qt
     from py_abbr_qt.QtGui import QKeyEvent
-    from py_abbr_qt.QtWidgets import QApplication
+    from py_abbr_qt.QtWidgets import QApplication, QStyleOptionViewItem
 
     APP = QApplication.instance() or QApplication([])
 
@@ -75,21 +76,21 @@ class Window(unittest.TestCase):
     def test_icon_follows_the_theme_color(self):
         from py_abbr_qt.QtGui import QColor
 
-        dark, light = W.glyph(22, QColor("black")), W.glyph(22, QColor("white"))
-        self.assertFalse(W.app_icon().isNull())
+        dark, light = icons.glyph(22, QColor("black")), icons.glyph(22, QColor("white"))
+        self.assertFalse(icons.app_icon().isNull())
         self.assertNotEqual(dark.toImage(), light.toImage())
 
     def test_red_dot_for_a_password(self):
         from py_abbr_qt.QtGui import QColor
 
         for size in (22, 44):  # también al doble, como en una pantalla HiDPI
-            plain = W.glyph(size, QColor("black")).toImage()
-            marked = W.glyph(size, QColor("black"), secret=True).toImage()
+            plain = icons.glyph(size, QColor("black")).toImage()
+            marked = icons.glyph(size, QColor("black"), secret=True).toImage()
             corner = marked.pixelColor(round(17 * size / 22), round(17 * size / 22))
-            self.assertEqual(corner.name(), W.SECRET_DOT.name())  # red, where the dot is
+            self.assertEqual(corner.name(), icons.SECRET_DOT.name())  # red, where the dot is
             self.assertEqual(plain.pixelColor(2, 2), marked.pixelColor(2, 2))  # the rest stays
-        self.assertEqual(W.secret_text(set()), "")
-        self.assertIn("selection", W.secret_text({"primary"}))
+        self.assertEqual(icons.secret_text(set()), "")
+        self.assertIn("selection", icons.secret_text({"primary"}))
 
     def with_window(self, **values) -> None:
         """Write these [window] values in the test configuration and apply them."""
@@ -148,7 +149,7 @@ class Window(unittest.TestCase):
         # the header makes its row taller; the others stay as they were
         index = self.window.list.model().index
         delegate = self.window.list.itemDelegate()
-        option = W.QStyleOptionViewItem()
+        option = QStyleOptionViewItem()
         option.fontMetrics = self.window.list.fontMetrics()
         option.font = self.window.list.font()
         self.type("#")

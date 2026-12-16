@@ -69,6 +69,10 @@ since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
   settings dialog fills and reads its options and the fields of an
   abbreviation from two tables (`BOUND`, `ENTRY_FIELDS`); new tests check
   that every option and every field goes round unchanged.
+- The two biggest modules are split: the reading and writing of the
+  configuration file, without Qt, go to `py_abbr_settings_io.py`; the
+  drawn icons to `py_abbr_icons.py`, the list of results to
+  `py_abbr_results.py` and the tray icon to `py_abbr_tray.py`.
 
 ## 4.10.0 — 2026-12-12
 
