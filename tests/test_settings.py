@@ -412,6 +412,104 @@ class Settings(unittest.TestCase):
         self.assertEqual(self.asked[-1][0], "Cannot save")
         dialog.close()
 
+    def test_every_option_goes_round(self):
+        """Each option, not at its default, is loaded into the dialog and saved back as
+        it was (a field forgotten on either side would lose it)."""
+        from py_abbr_ai import AI_DEFAULTS
+        from py_abbr_config import CLIPBOARD_DEFAULTS, WINDOW_DEFAULTS
+        from py_abbr_themes import THEMES
+
+        family = settings.QFontComboBox().itemText(0)
+        wanted = {
+            "settings": {"prefix": "zz", "min_prefix_chars": 3, "cmd_timeout": 2.5,
+                         "notify": False, "rank_by_use": False, "fuzzy": False,
+                         "restore_clipboard": False, "erase_after_paste": True,
+                         "quick_phrase": True, "language": "en",
+                         "emoji_languages": ["es"], "disabled_groups": ["g1", "g2"]},
+            "window": {"font": family, "font_size": 11.5,
+                       "color_scheme": next(t for t in THEMES if t != "system"),
+                       "width": 900, "rows": 12, "preview": False, "hide_on_blur": False,
+                       "tray_icon": False, "center": True, "paste_delay": 1.5,
+                       "key_copy": "Ctrl+J", "key_paste": "Ctrl+K", "key_plain": "Ctrl+L",
+                       "key_template": "Alt+Y", "key_edit": "Alt+U", "key_settings": "Ctrl+;",
+                       "key_keep": "Ctrl+B", "key_new": "Ctrl+M", "key_pin": "Ctrl+I",
+                       "key_delete": "Ctrl+D", "recent": True, "recent_count": 7,
+                       "density": "roomy", "numbers": False, "icons": False,
+                       "alternate_rows": True, "group_headers": False, "key_hints": False,
+                       "preview_lines": 9, "preview_font": "window", "opacity": 85,
+                       "corners": "square", "border": False, "shadow": False,
+                       "animate": False},
+            "clipboard": {"history": "klipper", "max_items": 300, "max_size_mb": 2.5,
+                          "images": False, "keep_contents": False, "primary": True,
+                          "sync_selection": True, "exclude": ["keepassxc", "kate"],
+                          "ignore": ["^secret", "x+"], "max_age_days": 30},
+            "ai": {"backend": "api", "model": "m1", "timeout": 90.0,
+                   "command": "/opt/claude", "effort": "high"},
+        }
+        # the test itself: every option of the program is in it, and none at its default
+        self.assertEqual(set(wanted["window"]), set(WINDOW_DEFAULTS))
+        self.assertEqual(set(wanted["clipboard"]), set(CLIPBOARD_DEFAULTS))
+        self.assertEqual(set(wanted["ai"]), set(AI_DEFAULTS))
+        self.assertEqual(set(settings.SETTING_DEFAULTS) - set(wanted["settings"]), set())
+        for name, defaults in (("window", WINDOW_DEFAULTS), ("clipboard", CLIPBOARD_DEFAULTS),
+                               ("ai", AI_DEFAULTS), ("settings", settings.SETTING_DEFAULTS)):
+            for key, default in defaults.items():
+                self.assertNotEqual(wanted[name][key], default, f"{name}.{key}")
+        support.CONFIG.write_text(settings.dump_config(
+            {**wanted["settings"], **{k: wanted[k] for k in ("window", "clipboard", "ai")}},
+            settings.load_config(support.CONFIG)[1]))
+        before = support.CONFIG.read_text()
+        dialog = settings.SettingsDialog()
+        dialog.set_dirty(True)
+        self.assertTrue(dialog.save())
+        dialog.close()
+        after = tomllib.loads(support.CONFIG.read_text())
+        for name, table in wanted.items():
+            for key, value in table.items():
+                self.assertEqual(after[name][key], value, f"{name}.{key}")
+        self.assertEqual(support.CONFIG.read_text().split("[abbr]")[0].splitlines()[1:],
+                         before.split("[abbr]")[0].splitlines()[1:])
+
+    def test_every_option_marks_a_change(self):
+        """Changing any option of BOUND marks the dialog as changed (Apply, the question
+        when closing)."""
+        from py_abbr_qt.QtWidgets import QCheckBox, QComboBox, QDoubleSpinBox, QSpinBox
+
+        dialog = settings.SettingsDialog()
+        for _, key, attr in settings.BOUND:
+            dialog.set_dirty(False)
+            w = getattr(dialog, attr)
+            if isinstance(w, QCheckBox):
+                w.setChecked(not w.isChecked())
+            elif isinstance(w, (QSpinBox, QDoubleSpinBox)):
+                w.setValue(w.minimum() if w.value() != w.minimum() else w.maximum())
+            elif isinstance(w, QComboBox):
+                w.setCurrentIndex((w.currentIndex() + 1) % w.count())
+            self.assertTrue(dialog.dirty, key)
+        dialog.close()
+
+    def test_every_field_of_an_abbreviation_goes_round(self):
+        """What is typed in each field reaches the abbreviation, and comes back when it is
+        shown again."""
+        dialog = settings.SettingsDialog()
+        dialog.new_entry("zzfields", "x")
+        fields = {"key": "zzfields2", "description": " a description ", "icon": "edit-copy",
+                  "lazy": True, "fallback": True, "keywords": "k1, k2", "aliases": "zzf",
+                  "group": "G", "when": "^http", "apps": "kate", "propagate_case": True,
+                  "text": "  some {clipboard}\n", "ai": "Translate"}
+        fields["action"] = dialog.action_combo.itemData(dialog.action_combo.count() - 1)
+        fields["format"] = dialog.format_combo.itemData(dialog.format_combo.count() - 1)
+        e = dialog.current()
+        for key, attr in settings.ENTRY_FIELDS:
+            settings.put_value(getattr(dialog, attr), fields[key])
+            dialog._entry_changed()
+        self.assertEqual({k: e[k] for k in fields}, fields)
+        dialog.list.setCurrentRow(0)  # another one, then this one again
+        dialog.select_key("zzfields2")
+        self.assertEqual({k: settings.got_value(getattr(dialog, a), k not in settings.UNSTRIPPED)
+                          for k, a in settings.ENTRY_FIELDS}, fields)
+        dialog.close()
+
     def test_new_abbreviation_from_the_window(self):
         dialog = settings.SettingsDialog()
         count = len(dialog.entries)

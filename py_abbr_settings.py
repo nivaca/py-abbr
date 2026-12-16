@@ -33,8 +33,7 @@ from py_abbr_qt.QtWidgets import (
 
 from py_abbr_config import (
     CLIPBOARD_DEFAULTS, COLOR_SCHEMES, CONFIG_FILE, DEFAULT_PREFIX, EXAMPLE_CONFIG,
-    DENSITIES, MAX_AGE_DAYS, MAX_ITEMS_RANGE, OPACITY_RANGE, PASTE_DELAY_RANGE, PREVIEW_FONTS,
-    PREVIEW_LINES_RANGE, RECENT_RANGE, ROWS_RANGE, SETTINGS_TAB_FILE, STATE_DIR, Added, DIALOG_FILE, Usage, clipboard_settings,
+    MAX_AGE_DAYS, MAX_ITEMS_RANGE, OPACITY_RANGE, PASTE_DELAY_RANGE, PREVIEW_LINES_RANGE, RECENT_RANGE, ROWS_RANGE, SETTINGS_TAB_FILE, STATE_DIR, Added, DIALOG_FILE, Usage, clipboard_settings,
     WIDTH_RANGE, WINDOW_DEFAULTS, WINDOW_KEYS, as_list, atomic_write, setting, migrate_old_folders, toml_key, toml_str, window_settings,
 )
 from py_abbr_filters import FILTERS, deaccent, markdown_to_html, one_line
@@ -456,6 +455,108 @@ def remember_tab(index: int) -> None:
         pass
 
 
+# The options that are one widget each: (table of the file, key, attribute of the
+# dialog). None is [settings]. The others (the prefix, the font, the corners, the keys,
+# the lists, [ai]) are read and written by hand.
+BOUND = (
+    (None, "min_prefix_chars", "min_prefix_spin"),
+    (None, "cmd_timeout", "timeout_spin"),
+    (None, "notify", "notify_check"),
+    (None, "rank_by_use", "rank_check"),
+    (None, "fuzzy", "fuzzy_check"),
+    (None, "restore_clipboard", "restore_check"),
+    (None, "erase_after_paste", "erase_check"),
+    (None, "quick_phrase", "quick_phrase_check"),
+    (None, "language", "language_combo"),
+    ("window", "font_size", "font_size_spin"),
+    ("window", "color_scheme", "scheme_combo"),
+    ("window", "width", "width_spin"),
+    ("window", "rows", "rows_spin"),
+    ("window", "preview", "preview_check"),
+    ("window", "hide_on_blur", "blur_check"),
+    ("window", "tray_icon", "tray_check"),
+    ("window", "center", "center_check"),
+    ("window", "recent", "recent_check"),
+    ("window", "recent_count", "recent_spin"),
+    ("window", "paste_delay", "paste_delay_spin"),
+    ("window", "density", "density_combo"),
+    ("window", "numbers", "numbers_check"),
+    ("window", "icons", "icons_check"),
+    ("window", "alternate_rows", "alternate_check"),
+    ("window", "group_headers", "headers_check"),
+    ("window", "key_hints", "hints_check"),
+    ("window", "preview_lines", "preview_lines_spin"),
+    ("window", "preview_font", "preview_font_combo"),
+    ("window", "opacity", "opacity_spin"),
+    ("window", "shadow", "shadow_check"),
+    ("window", "animate", "animate_check"),
+    ("window", "border", "border_check"),
+    ("clipboard", "history", "history_combo"),
+    ("clipboard", "max_items", "clip_items_spin"),
+    ("clipboard", "max_size_mb", "clip_size_spin"),
+    ("clipboard", "images", "clip_images_check"),
+    ("clipboard", "keep_contents", "clip_keep_check"),
+    ("clipboard", "primary", "clip_primary_check"),
+    ("clipboard", "sync_selection", "clip_sync_check"),
+    ("clipboard", "max_age_days", "clip_age_spin"),
+)
+
+
+# The fields of an abbreviation, as BOUND: (key of the entry, attribute of the dialog).
+ENTRY_FIELDS = (
+    ("key", "key_edit"), ("description", "desc_edit"), ("icon", "icon_edit"),
+    ("lazy", "lazy_check"), ("fallback", "fallback_check"), ("keywords", "keywords_edit"),
+    ("aliases", "aliases_edit"), ("group", "group_edit"), ("when", "when_edit"),
+    ("apps", "apps_edit"), ("action", "action_combo"), ("propagate_case", "case_check"),
+    ("format", "format_combo"), ("text", "text_edit"), ("ai", "ai_edit"),
+)
+UNSTRIPPED = {"description", "text"}  # kept with their spaces as they were written
+
+
+def put_value(widget, value) -> None:
+    """Show value in widget, whatever kind of field it is (None: empty)."""
+    if value is None and not isinstance(widget, QCheckBox):
+        value = ""
+    if isinstance(widget, QPlainTextEdit):
+        widget.setPlainText(value)
+    elif isinstance(widget, QCheckBox):
+        widget.setChecked(bool(value))
+    elif isinstance(widget, QDoubleSpinBox):
+        widget.setValue(float(value))
+    elif isinstance(widget, QSpinBox):
+        widget.setValue(int(value))
+    elif isinstance(widget, QComboBox):  # por su dato; uno desconocido, el primero
+        widget.setCurrentIndex(max(0, widget.findData(value)))
+    else:
+        widget.setText(str(value))
+
+
+def changed_signal(widget):
+    """The signal widget gives when its value changes."""
+    if isinstance(widget, QCheckBox):
+        return widget.toggled
+    if isinstance(widget, (QSpinBox, QDoubleSpinBox)):
+        return widget.valueChanged
+    if isinstance(widget, QComboBox):
+        return widget.currentIndexChanged
+    return widget.textChanged
+
+
+def got_value(widget, strip: bool = True):
+    """The value that widget has now, as the file keeps it."""
+    if isinstance(widget, QPlainTextEdit):
+        return widget.toPlainText()
+    if isinstance(widget, QCheckBox):
+        return widget.isChecked()
+    if isinstance(widget, QDoubleSpinBox):
+        return round(widget.value(), 1)  # (sin los decimales de coma flotante)
+    if isinstance(widget, QSpinBox):
+        return widget.value()
+    if isinstance(widget, QComboBox):
+        return widget.currentData()
+    return widget.text().strip() if strip else widget.text()
+
+
 class SettingsDialog(QDialog):
     def __init__(self):
         super().__init__()
@@ -487,6 +588,9 @@ class SettingsDialog(QDialog):
                     "Clipboard")
         # al final: lo que solo vale para KRunner
         tabs.addTab(scrolled(self._build_krunner_tab()), QIcon.fromTheme("krunner"), "KRunner")
+        # cualquier cambio de una opción de BOUND marca el diálogo como modificado
+        for _, _, attr in BOUND:
+            changed_signal(getattr(self, attr)).connect(self._general_changed)
 
         self.buttons = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Apply | QDialogButtonBox.StandardButton.Cancel
@@ -522,7 +626,6 @@ class SettingsDialog(QDialog):
         self.language_combo = QComboBox()
         for name in LANGUAGES:
             self.language_combo.addItem(LANGUAGE_NAMES[name], name)
-        self.language_combo.currentIndexChanged.connect(self._general_changed)
         form.addRow("Language:", self.language_combo)
         self._tip(form,
             "The language of the window, of this dialog, of the results and of the "
@@ -531,7 +634,6 @@ class SettingsDialog(QDialog):
         self.min_prefix_spin = QSpinBox(minimum=0, maximum=20)
         self.min_prefix_spin.setSpecialValueText("Off (exact matches only)")
         self.min_prefix_spin.setSuffix(" characters")
-        self.min_prefix_spin.valueChanged.connect(self._general_changed)
         form.addRow("Suggest partial matches after:", self.min_prefix_spin)
         self._tip(form,
             "Also offer abbreviations that start with what you typed (e.g. <code>tm</code> "
@@ -539,7 +641,6 @@ class SettingsDialog(QDialog):
 
         self.timeout_spin = QDoubleSpinBox(minimum=0.1, maximum=30, singleStep=0.5, decimals=1)
         self.timeout_spin.setSuffix(" s")
-        self.timeout_spin.valueChanged.connect(self._general_changed)
         form.addRow("Shell command timeout:", self.timeout_spin)
         self._tip(form,
             "Maximum run time for <code>{cmd:…}</code> placeholders. Commands run on "
@@ -566,29 +667,23 @@ class SettingsDialog(QDialog):
             "request is paid. Text is sent only when you press Enter.", rows=3)
 
         self.notify_check = QCheckBox("Show a notification after copying")
-        self.notify_check.toggled.connect(self._general_changed)
         form.addRow("Notifications:", self.notify_check)
         self._tip(form,
             "Abbreviations computed on Enter, and errors, always notify, since their "
             "result isn't shown in KRunner or in the window.")
 
         self.rank_check = QCheckBox("Rank abbreviations you use often and recently higher")
-        self.rank_check.toggled.connect(self._general_changed)
         form.addRow("Ranking:", self.rank_check)
         self.fuzzy_check = QCheckBox("Also find names with the letters in order (mcrns: macrons)")
-        self.fuzzy_check.toggled.connect(self._general_changed)
         form.addRow("Fuzzy:", self.fuzzy_check)
         self.restore_check = QCheckBox("After pasting, put back what was on the clipboard")
-        self.restore_check.toggled.connect(self._general_changed)
         form.addRow("Pasting:", self.restore_check)
         # lo pegado se queda en el historial, salvo que se pida lo contrario
         self.erase_check = QCheckBox("Erase from clipboard history after paste")
-        self.erase_check.toggled.connect(self._general_changed)
         form.addRow("", self.erase_check)
         # fcitx5: la tecla de la Frase rápida y el nombre escriben la abreviatura
         self.quick_phrase_check = QCheckBox("Offer the fixed abbreviations in fcitx5's "
                                             "Quick Phrase")
-        self.quick_phrase_check.toggled.connect(self._general_changed)
         form.addRow("fcitx5:", self.quick_phrase_check)
         self._tip(form,
             "Where you write with fcitx5, its Quick Phrase key (Super+` or Super+;) and "
@@ -699,27 +794,26 @@ class SettingsDialog(QDialog):
         clear = QPushButton(QIcon.fromTheme("edit-clear-history"), "Clear History")
         clear.clicked.connect(self.clear_history)
         form.addRow("", clear)
-        for widget in (self.clip_images_check, self.clip_keep_check, self.clip_primary_check,
-                       self.clip_sync_check):
-            widget.toggled.connect(self._general_changed)
-        for spin in (self.clip_items_spin, self.clip_size_spin, self.clip_age_spin):
-            spin.valueChanged.connect(self._general_changed)
         self.clip_ignore_edit.textChanged.connect(self._general_changed)
-        self.history_combo.currentIndexChanged.connect(self._general_changed)
         self.clip_exclude_edit.textChanged.connect(self._general_changed)
         return w
 
+    def put_bound(self, table: str | None, values: dict) -> None:
+        """Fill the widgets of table (BOUND) with values."""
+        for where, key, attr in BOUND:
+            if where == table:
+                put_value(getattr(self, attr), values[key])
+
+    def got_bound(self, table: str | None) -> dict:
+        """The values of the widgets of table (BOUND), by key."""
+        return {key: got_value(getattr(self, attr)) for where, key, attr in BOUND
+                if where == table}
+
     def _load_clipboard(self, clipboard: dict) -> None:
-        self.history_combo.setCurrentIndex(0 if clipboard["history"] == "own" else 1)
-        self.clip_items_spin.setValue(clipboard["max_items"])
-        self.clip_size_spin.setValue(clipboard["max_size_mb"])
-        self.clip_images_check.setChecked(clipboard["images"])
-        self.clip_keep_check.setChecked(clipboard["keep_contents"])
-        self.clip_primary_check.setChecked(clipboard["primary"])
-        self.clip_sync_check.setChecked(clipboard["sync_selection"])
+        self.put_bound("clipboard", clipboard)
+        # las listas: una por línea, o separadas por comas
         self.clip_exclude_edit.setText(", ".join(clipboard["exclude"]))
         self.clip_ignore_edit.setPlainText("\n".join(clipboard["ignore"]))
-        self.clip_age_spin.setValue(clipboard["max_age_days"])
 
     def ai_settings(self) -> dict:
         """[ai] as edited here (command and effort as they were in the file)."""
@@ -730,17 +824,10 @@ class SettingsDialog(QDialog):
 
     def _clipboard_settings(self) -> dict:
         return clipboard_settings({
-            "history": self.history_combo.currentData(),
-            "max_items": self.clip_items_spin.value(),
-            "max_size_mb": round(self.clip_size_spin.value(), 1),
-            "images": self.clip_images_check.isChecked(),
-            "keep_contents": self.clip_keep_check.isChecked(),
-            "primary": self.clip_primary_check.isChecked(),
-            "sync_selection": self.clip_sync_check.isChecked(),
+            **self.got_bound("clipboard"),
             "exclude": [p.strip() for p in self.clip_exclude_edit.text().split(",")
                         if p.strip()],
             "ignore": [p for p in self.clip_ignore_edit.toPlainText().splitlines() if p.strip()],
-            "max_age_days": self.clip_age_spin.value(),
         })
 
     def _sync_quick_phrase(self) -> None:
@@ -961,15 +1048,9 @@ class SettingsDialog(QDialog):
         self.animate_check = QCheckBox("Fade in when it opens, and out when it closes")
         form.addRow("Animation:", self.animate_check)
 
-        for check in (self.system_font_check, self.numbers_check, self.icons_check,
-                      self.alternate_check, self.hints_check, self.headers_check,
-                      self.round_check, self.shadow_check, self.animate_check,
-                      self.border_check):
+        # (las demás opciones de esta pestaña, por BOUND)
+        for check in (self.system_font_check, self.round_check):
             check.toggled.connect(self._general_changed)
-        for spin in (self.font_size_spin, self.preview_lines_spin, self.opacity_spin):
-            spin.valueChanged.connect(self._general_changed)
-        for combo in (self.scheme_combo, self.density_combo, self.preview_font_combo):
-            combo.currentIndexChanged.connect(self._general_changed)
         self.font_combo.currentFontChanged.connect(self._general_changed)
         return w
 
@@ -1074,14 +1155,8 @@ class SettingsDialog(QDialog):
             "Without the tray icon, the shortcut is the only way to open the window. "
             "The start with the session works from the next login.")
 
-        # cualquier cambio marca el diálogo como modificado
-        for check in (self.preview_check, self.blur_check,
-                      self.tray_check, self.autostart_check, self.center_check,
-                      self.recent_check):
-            check.toggled.connect(self._general_changed)
-        for spin in (self.width_spin, self.rows_spin, self.recent_spin,
-                     self.paste_delay_spin):
-            spin.valueChanged.connect(self._general_changed)
+        # arrancar con la sesión no está en el archivo (ni en BOUND), pero también cuenta
+        self.autostart_check.toggled.connect(self._general_changed)
         return w
 
     def _load_window(self, window: dict) -> None:
@@ -1089,32 +1164,10 @@ class SettingsDialog(QDialog):
         self.font_combo.setEnabled(bool(window["font"]))
         if window["font"]:
             self.font_combo.setCurrentFont(QFont(window["font"]))
-        self.font_size_spin.setValue(window["font_size"])
-        self.scheme_combo.setCurrentIndex(self.scheme_combo.findData(window["color_scheme"]))
-        self.width_spin.setValue(window["width"])
-        self.rows_spin.setValue(window["rows"])
-        self.preview_check.setChecked(window["preview"])
-        self.blur_check.setChecked(window["hide_on_blur"])
-        self.tray_check.setChecked(window["tray_icon"])
-        self.autostart_check.setChecked(autostart_enabled())
-        self.center_check.setChecked(window["center"])
-        self.recent_check.setChecked(window["recent"])
-        self.recent_spin.setValue(window["recent_count"])
+        self.put_bound("window", window)
+        self.autostart_check.setChecked(autostart_enabled())  # (no está en el archivo)
         self.recent_spin.setEnabled(window["recent"])
-        self.paste_delay_spin.setValue(window["paste_delay"])
-        self.density_combo.setCurrentIndex(DENSITIES.index(window["density"]))
-        self.numbers_check.setChecked(window["numbers"])
-        self.icons_check.setChecked(window["icons"])
-        self.alternate_check.setChecked(window["alternate_rows"])
-        self.headers_check.setChecked(window["group_headers"])
-        self.hints_check.setChecked(window["key_hints"])
-        self.preview_lines_spin.setValue(window["preview_lines"])
-        self.preview_font_combo.setCurrentIndex(PREVIEW_FONTS.index(window["preview_font"]))
-        self.opacity_spin.setValue(window["opacity"])
         self.round_check.setChecked(window["corners"] == "round")
-        self.shadow_check.setChecked(window["shadow"])
-        self.animate_check.setChecked(window["animate"])
-        self.border_check.setChecked(window["border"])
         for name, edit in self.key_edits.items():
             edit.setKeySequence(QKeySequence(window[name]))
 
@@ -1122,30 +1175,8 @@ class SettingsDialog(QDialog):
         return {
             "font": "" if self.system_font_check.isChecked()
             else self.font_combo.currentFont().family(),
-            "font_size": round(self.font_size_spin.value(), 1),
-            "color_scheme": self.scheme_combo.currentData(),
-            "width": self.width_spin.value(),
-            "rows": self.rows_spin.value(),
-            "preview": self.preview_check.isChecked(),
-            "hide_on_blur": self.blur_check.isChecked(),
-            "tray_icon": self.tray_check.isChecked(),
-            "center": self.center_check.isChecked(),
-            "recent": self.recent_check.isChecked(),
-            "recent_count": self.recent_spin.value(),
-            "paste_delay": round(self.paste_delay_spin.value(), 1),
-            "density": self.density_combo.currentData(),
-            "numbers": self.numbers_check.isChecked(),
-            "icons": self.icons_check.isChecked(),
-            "alternate_rows": self.alternate_check.isChecked(),
-            "group_headers": self.headers_check.isChecked(),
-            "key_hints": self.hints_check.isChecked(),
-            "preview_lines": self.preview_lines_spin.value(),
-            "preview_font": self.preview_font_combo.currentData(),
-            "opacity": self.opacity_spin.value(),
+            **self.got_bound("window"),
             "corners": "round" if self.round_check.isChecked() else "square",
-            "shadow": self.shadow_check.isChecked(),
-            "animate": self.animate_check.isChecked(),
-            "border": self.border_check.isChecked(),
             # an empty field is the usual key
             **{name: edit.keySequence().toString(QKeySequence.SequenceFormat.PortableText)
                or WINDOW_DEFAULTS[name] for name, edit in self.key_edits.items()},
@@ -1375,22 +1406,13 @@ class SettingsDialog(QDialog):
         # file or a backup (after those, saving must restart KRunner)
         if src in (self.path, EXAMPLE_CONFIG) or not hasattr(self, "saved_prefix"):
             self.saved_prefix = self.prefix_edit.text()
-        self.min_prefix_spin.setValue(int(settings.get("min_prefix_chars", 2)))
-        self.timeout_spin.setValue(float(settings.get("cmd_timeout", CMD_TIMEOUT)))
+        # (load_config ya puso el valor por omisión a lo que faltaba)
+        self.put_bound(None, {**SETTING_DEFAULTS, **settings})
         self.ai_loaded = settings.get("ai") or ai_settings({})
         self.ai_backend_combo.setCurrentIndex(max(0, self.ai_backend_combo.findData(
             self.ai_loaded["backend"])))
         self.ai_model_edit.setText(self.ai_loaded["model"])
         self.ai_timeout_spin.setValue(self.ai_loaded["timeout"])
-        self.notify_check.setChecked(bool(settings.get("notify", True)))
-        self.rank_check.setChecked(bool(settings.get("rank_by_use", True)))
-        self.fuzzy_check.setChecked(bool(settings.get("fuzzy", True)))
-        self.restore_check.setChecked(bool(settings.get("restore_clipboard", True)))
-        self.erase_check.setChecked(bool(settings.get("erase_after_paste", False)))
-        self.quick_phrase_check.setChecked(bool(settings.get("quick_phrase", False)))
-        language = settings.get("language", "auto")
-        self.language_combo.setCurrentIndex(LANGUAGES.index(language)
-                                            if language in LANGUAGES else 0)
         self._load_window(settings.get("window") or window_settings({}))
         self._load_clipboard(settings.get("clipboard") or clipboard_settings({}))
         self._load_shortcuts()
@@ -1428,15 +1450,7 @@ class SettingsDialog(QDialog):
         """Everything but the abbreviations, as the dialog has it now."""
         return {
             "prefix": self.prefix_edit.text().strip(),
-            "min_prefix_chars": self.min_prefix_spin.value(),
-            "cmd_timeout": round(self.timeout_spin.value(), 1),
-            "notify": self.notify_check.isChecked(),
-            "rank_by_use": self.rank_check.isChecked(),
-            "fuzzy": self.fuzzy_check.isChecked(),
-            "restore_clipboard": self.restore_check.isChecked(),
-            "erase_after_paste": self.erase_check.isChecked(),
-            "quick_phrase": self.quick_phrase_check.isChecked(),
-            "language": self.language_combo.currentData(),
+            **self.got_bound(None),
             "window": self._window_settings(),
             "clipboard": self._clipboard_settings(),
             "ai": self.ai_settings(),
@@ -1627,21 +1641,8 @@ class SettingsDialog(QDialog):
         self.editor.setEnabled(e is not None)
         self.remove_btn.setEnabled(e is not None)
         self.loading = True
-        self.key_edit.setText(e["key"] if e else "")
-        self.desc_edit.setText(e["description"] if e else "")
-        self.icon_edit.setText(e["icon"] if e else "")
-        self.lazy_check.setChecked(bool(e and e["lazy"]))
-        self.fallback_check.setChecked(bool(e and e.get("fallback")))
-        self.keywords_edit.setText(e.get("keywords", "") if e else "")
-        self.aliases_edit.setText(e.get("aliases", "") if e else "")
-        self.group_edit.setText(e.get("group", "") if e else "")
-        self.when_edit.setText(e.get("when", "") if e else "")
-        self.apps_edit.setText(e.get("apps", "") if e else "")
-        self.action_combo.setCurrentIndex(max(0, self.action_combo.findData(e.get("action", "") if e else "")))
-        self.case_check.setChecked(bool(e and e.get("propagate_case")))
-        self.format_combo.setCurrentIndex(max(0, self.format_combo.findData(e.get("format", "") if e else "")))
-        self.text_edit.setPlainText(e["text"] if e else "")
-        self.ai_edit.setText(e.get("ai", "") if e else "")
+        for key, attr in ENTRY_FIELDS:  # sin abreviatura, todos vacíos
+            put_value(getattr(self, attr), e.get(key) if e else None)
         self.loading = False
         self._update_icon_preview()
         self.show_problems()
@@ -1650,21 +1651,8 @@ class SettingsDialog(QDialog):
     def _entry_changed(self):
         if self.loading or (e := self.current()) is None:
             return
-        e["key"] = self.key_edit.text().strip()
-        e["description"] = self.desc_edit.text()
-        e["icon"] = self.icon_edit.text().strip()
-        e["lazy"] = self.lazy_check.isChecked()
-        e["fallback"] = self.fallback_check.isChecked()
-        e["keywords"] = self.keywords_edit.text().strip()
-        e["aliases"] = self.aliases_edit.text().strip()
-        e["group"] = self.group_edit.text().strip()
-        e["when"] = self.when_edit.text().strip()
-        e["apps"] = self.apps_edit.text().strip()
-        e["action"] = self.action_combo.currentData()
-        e["propagate_case"] = self.case_check.isChecked()
-        e["format"] = self.format_combo.currentData()
-        e["text"] = self.text_edit.toPlainText()
-        e["ai"] = self.ai_edit.text().strip()
+        for key, attr in ENTRY_FIELDS:
+            e[key] = got_value(getattr(self, attr), strip=key not in UNSTRIPPED)
         self.refresh_items()  # all of them: a changed name can make or end a duplicate
         self.show_problems()
         self._update_icon_preview()

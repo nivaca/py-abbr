@@ -70,7 +70,10 @@ Las versiones publicadas están en
   diálogos de bienvenida y de configuración (`py_abbr_widgets.py`), la
   carga de los scripts de KWin, la lectura y la escritura con `wl-copy` y
   `xclip`, la prueba de lo que manda texto a Claude y la copia de los RPM a
-  `dist/`.
+  `dist/`. El diálogo de configuración llena y lee sus opciones y los
+  campos de una abreviatura a partir de dos tablas (`BOUND`,
+  `ENTRY_FIELDS`); pruebas nuevas revisan que cada opción y cada campo
+  vuelvan sin cambios.
 
 ## 4.10.0 — 2026-12-12
 

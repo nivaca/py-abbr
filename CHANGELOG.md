@@ -65,7 +65,10 @@ since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 - Code shared instead of repeated: the shortcut field of the welcome and
   settings dialogs (`py_abbr_widgets.py`), the loading of KWin scripts,
   the reading and writing through `wl-copy` and `xclip`, the check of
-  what sends text to Claude, and the copy of the RPMs to `dist/`.
+  what sends text to Claude, and the copy of the RPMs to `dist/`. The
+  settings dialog fills and reads its options and the fields of an
+  abbreviation from two tables (`BOUND`, `ENTRY_FIELDS`); new tests check
+  that every option and every field goes round unchanged.
 
 ## 4.10.0 — 2026-12-12
 
