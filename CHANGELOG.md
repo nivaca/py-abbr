@@ -79,6 +79,8 @@ since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 - The `wl-paste` processes that the history stops are waited for (no
   zombies left until py-abbr ends), and commands still waiting in the
   window are dropped when it quits.
+- New tests for `tools/release.py` (`tests/test_release.py`): the order of
+  publishing, the atomic push and the notes taken from the changelog.
 
 ## 4.10.0 — 2026-12-12
 

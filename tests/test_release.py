@@ -1,0 +1,76 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Nicolas Vaughan
+"""Pruebas de tools/release.py que no publican nada: el orden de los pasos, el envío
+atómico y las notas sacadas del registro de cambios."""
+
+import importlib.util
+import re
+import types
+import unittest
+from pathlib import Path
+
+import support  # noqa: F401 (antes que los módulos del programa)
+
+ROOT = Path(__file__).resolve().parent.parent
+spec = importlib.util.spec_from_file_location("release", ROOT / "tools" / "release.py")
+release = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(release)
+
+
+def args(**values) -> types.SimpleNamespace:
+    """The options of the command line, all off but values."""
+    names = ("working_tree", "publish", "notes_file", "no_tests", "no_uv", "no_appimage",
+             "no_flatpak", "no_copr", "no_zenodo", "zenodo_draft", "dry_run", "yes")
+    return types.SimpleNamespace(**{n: values.get(n, False) for n in names})
+
+
+class Steps(unittest.TestCase):
+    def publish_steps(self, **values) -> list[str]:
+        r = release.Release(args(publish=True, **values))
+        r.publish()
+        return [what for what, _ in r.steps]
+
+    def test_order_of_publishing(self):
+        """Copr first; the deposit for Zenodo is checked before anything is pushed; then
+        GitHub, and the upload to Zenodo last."""
+        steps = self.publish_steps()
+        where = {key: next(i for i, s in enumerate(steps) if s.startswith(key))
+                 for key in ("Copr", "Tag", "Zenodo: collect", "Push", "GitHub",
+                             "Zenodo: upload", "Delete")}
+        self.assertEqual(sorted(where, key=where.get),
+                         ["Copr", "Tag", "Zenodo: collect", "Push", "GitHub",
+                          "Zenodo: upload", "Delete"])
+
+    def test_without_copr_or_zenodo(self):
+        steps = self.publish_steps(no_copr=True, no_zenodo=True)
+        self.assertFalse([s for s in steps if s.startswith(("Copr", "Zenodo"))])
+        self.assertTrue(steps[0].startswith("Tag"))
+
+    def test_push_is_atomic(self):
+        """main and the tag go in one push: both reach GitHub, or neither."""
+        r = release.Release(args(publish=True, no_copr=True, no_zenodo=True))
+        r.publish()
+        sent = []
+        original = release.sh
+        release.sh = lambda *cmd, **kw: sent.append(cmd)
+        try:
+            dict(r.steps)[next(s for s, _ in r.steps if s.startswith("Push"))]()
+        finally:
+            release.sh = original
+        self.assertEqual(sent, [("git", "push", "--atomic", "origin", "main", r.tag)])
+
+
+class Notes(unittest.TestCase):
+    def test_notes_of_a_version(self):
+        """The section of one version in CHANGELOG.md, without its heading or the next."""
+        text = (ROOT / "CHANGELOG.md").read_text()
+        version = re.search(r"^## (\d+\.\d+\.\d+)", text, re.M)[1]  # la más nueva publicada
+        notes = release.changelog_notes(version)
+        self.assertTrue(notes)
+        self.assertNotIn("\n## ", notes)
+        self.assertFalse(notes.startswith("## "))
+        self.assertEqual(release.changelog_notes("0.0.0"), "")
+
+
+if __name__ == "__main__":
+    unittest.main()

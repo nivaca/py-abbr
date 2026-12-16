@@ -84,6 +84,9 @@ Las versiones publicadas están en
 - Se espera a los procesos de `wl-paste` que el historial detiene (ya no
   quedan zombis hasta que py-abbr termina), y las órdenes que aún esperan
   en la ventana se descartan al salir.
+- Pruebas nuevas de `tools/release.py` (`tests/test_release.py`): el orden
+  de la publicación, el envío atómico y las notas sacadas del registro de
+  cambios.
 
 ## 4.10.0 — 2026-12-12
 
