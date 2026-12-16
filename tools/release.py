@@ -30,19 +30,23 @@ Sin --publish solo construye y firma, en este orden:
 
 Con --publish, después (nunca con --working-tree):
 
-7. manda el RPM de código a Copr (proyecto nivaca/py-abbr), que lo compila para cada
-   Fedora del proyecto, y espera el resultado; salvo con --no-copr. Copr va primero: si
-   su compilación falla, nada llega a GitHub ni a Zenodo;
+7. manda a Copr (proyecto nivaca/py-abbr) el RPM de código del paso 4, ya firmado y
+   comprobado, que lo compila para cada Fedora del proyecto, y espera el resultado;
+   salvo con --no-copr. Copr va primero: si su compilación falla, nada llega a GitHub
+   ni a Zenodo. (Al empezar, git fetch: si origin/main tiene commits que HEAD no tiene,
+   se detiene antes de compilar nada, para que el envío no falle después de Copr);
 8. pone en HEAD la etiqueta vVERSIÓN firmada (git tag --sign) y la comprueba (git tag
    --verify); si la etiqueta ya está en otro commit, se detiene;
-9. sube main y la etiqueta a origin (GitHub, la única forja);
-10. hace la versión en GitHub (gh), o reemplaza sus archivos si ya existe; las notas son
+9. reúne el depósito para Zenodo en build/zenodo/ (tools/zenodo.py collect --packages:
+   el árbol de la etiqueta y los archivos publicados, firmados y comprobados), salvo con
+   --no-zenodo; antes de publicar nada, para que un fallo ahí no deje media versión;
+10. sube main y la etiqueta a origin (GitHub, la única forja) en un solo envío
+   (--atomic): o llegan las dos o ninguna;
+11. hace la versión en GitHub (gh), o reemplaza sus archivos si ya existe; las notas son
    la sección de la versión en CHANGELOG.md, o --notes-file;
-11. reúne el depósito para Zenodo en build/zenodo/ (tools/zenodo.py collect --packages:
-    el árbol de la etiqueta y los archivos publicados, firmados y comprobados) y, salvo
-    con --no-zenodo, lo sube y lo publica con un DOI nuevo (con --zenodo-draft queda
+12. sube a Zenodo el depósito y lo publica con un DOI nuevo (con --zenodo-draft queda
     como borrador); el token, de $ZENODO_TOKEN o del llavero, se revisa al empezar;
-12. borra build/release/ y build/zenodo/: GitHub y Zenodo ya tienen esos archivos.
+13. borra build/release/ y build/zenodo/: GitHub y Zenodo ya tienen esos archivos.
 
 Antes de hacer nada muestra las órdenes y pregunta; --yes no pregunta y --dry-run solo
 las muestra.
@@ -138,6 +142,13 @@ class Release:
         if read("git", "status", "--porcelain"):
             sys.exit("there are uncommitted or new files: commit them, or build them "
                      "with --working-tree to try the packages")
+        if self.args.publish and not self.args.dry_run:
+            # the push comes after Copr: it must not fail then because GitHub has commits
+            # this copy lacks (pull them first)
+            sh("git", "fetch", "--quiet", "origin", "main")
+            if subprocess.run(["git", "merge-base", "--is-ancestor", "origin/main", "HEAD"],
+                              cwd=ROOT).returncode != 0:
+                sys.exit("origin/main has commits that HEAD lacks: pull (or rebase) first")
         if self.args.publish and not changelog_notes(self.version) and not self.args.notes_file:
             sys.exit(f"CHANGELOG.md has no section for {self.version}")
 
@@ -231,17 +242,18 @@ class Release:
         if not self.args.no_copr:
             # Copr compila el RPM de código para cada Fedora del proyecto y lo firma con
             # su propia clave; copr-cli espera hasta que termina, y un fallo lo detiene todo
-            self.step(f"Copr: build the source RPM for every Fedora of {COPR}",
-                      lambda: sh(sys.executable, "build_rpm.py", "--copr", COPR))
+            self.step(f"Copr: build the source RPM for every Fedora of {COPR}", self.copr)
         self.step(f"Tag HEAD as {self.tag}, signed, and verify the tag", self.make_tag)
-        self.step(f"Push main and {self.tag} to origin (GitHub)",
-                  lambda: (sh("git", "push", "origin", "main"),
-                           sh("git", "push", "origin", self.tag)))
-        self.step("GitHub: make the release, or replace its files", self.github)
+        zenodo = [sys.executable, "tools/zenodo.py"]
         if not self.args.no_zenodo:
-            zenodo = [sys.executable, "tools/zenodo.py"]
+            # before anything is public: a signature or a tag that fails here stops it all
             self.step("Zenodo: collect the deposit in build/zenodo/, signed and checked",
                       lambda: sh(*zenodo, "collect", "--tag", self.tag, "--packages"))
+        # main and the tag together: either both reach GitHub, or neither does
+        self.step(f"Push main and {self.tag} to origin (GitHub)",
+                  lambda: sh("git", "push", "--atomic", "origin", "main", self.tag))
+        self.step("GitHub: make the release, or replace its files", self.github)
+        if not self.args.no_zenodo:
             self.step("Zenodo: upload the deposit" + (" as a draft (not published)"
                                                        if self.args.zenodo_draft
                                                        else " and publish it (a new DOI)"),
@@ -259,6 +271,12 @@ class Release:
         else:
             path.write_text(changelog_notes(self.version) + "\n")
         return path
+
+    def copr(self) -> None:
+        """Send the source RPM built and checked in step "Build, sign and check the RPM"
+        (not a new one: that would sign again, and ask for the passphrase again)."""
+        srpm = next((ROOT / "build" / "rpm").glob(f"{NAME}-{self.version}-*.src.rpm"))
+        sh("copr-cli", "build", COPR, str(srpm))
 
     def make_tag(self) -> None:
         head = read("git", "rev-parse", "HEAD")

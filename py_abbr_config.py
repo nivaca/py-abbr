@@ -3,6 +3,7 @@
 """The configuration file, and usage counts for ranking."""
 
 import json
+import math
 import os
 import re
 import sys
@@ -289,10 +290,18 @@ class Searches:
 class Usage:
     """How often and how recently each abbreviation was used, for ranking."""
 
+    # a query asks for every listed abbreviation: the file is looked at only once in so long
+    RECHECK_S = 0.5
+
     def __init__(self, path: Path = USAGE_FILE):
         self.path, self.mtime, self.data = path, None, {}
+        self.checked = -math.inf  # time.monotonic() of the last look at the file
 
     def load(self) -> dict:
+        now = time.monotonic()
+        if now - self.checked < self.RECHECK_S:
+            return self.data
+        self.checked = now
         try:
             mtime = self.path.stat().st_mtime
             if mtime != self.mtime:
@@ -303,6 +312,7 @@ class Usage:
 
     def record(self, key: str, result: str | None = None) -> None:
         """Count a use of key; result is kept to show next time (for lazy abbreviations)."""
+        self.checked = -math.inf  # leído de nuevo: el otro proceso pudo contar uno
         entry = self.load().setdefault(key.lower(), {"count": 0, "last": 0})
         entry["count"] += 1
         entry["last"] = time.time()

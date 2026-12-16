@@ -12,11 +12,17 @@ from py_abbr_engine import Engine, Result
 from py_abbr_match import CASE_ID, FILTER_ID, PASTE_ID
 
 
-def wait(seconds: float) -> None:
-    """Run GLib's loop a while, for the timers and threads of pasting."""
-    loop = GLib.MainLoop()
-    GLib.timeout_add(int(seconds * 1000), loop.quit)
-    loop.run()
+def until(test: unittest.TestCase, condition, seconds: float = 10.0) -> None:
+    """Run GLib's loop until condition() holds; fail if it doesn't in seconds. (Fixed
+    waits failed now and then with every test file running at once.)"""
+    import time
+
+    end = time.monotonic() + seconds
+    while not condition():
+        if time.monotonic() > end:
+            test.fail(f"still waiting after {seconds} s")
+        GLib.MainContext.default().iteration(False)
+        time.sleep(0.01)
 
 
 class WindowSettings(unittest.TestCase):
@@ -152,9 +158,7 @@ class EngineTest(unittest.TestCase):
         self.assertIn("press Enter to run and copy", listed["slowcmd"].props["subtext"])
         self.engine.run(listed["slowcmd"].id)  # Enter runs it, in a thread
         self.assertFalse(self.engine.idle())
-        deadline = time.monotonic() + 5
-        while not self.engine.idle() and time.monotonic() < deadline:
-            wait(0.05)
+        until(self, self.engine.idle)
         self.assertEqual(self.desk.copied[-1][0], "hi")
 
     def test_paste_that_cannot_copy_ends(self):
@@ -166,8 +170,7 @@ class EngineTest(unittest.TestCase):
         py_abbr_engine.set_clipboard = broken
         self.engine.match("ex sig|paste")
         self.engine.run(PASTE_ID + "sig\x1f\x1f")
-        wait(0.6)
-        self.assertTrue(self.engine.idle())  # busy came down again
+        until(self, self.engine.idle)  # busy came down again
         self.assertEqual(self.desk.pasted, [])
 
     def test_enter_copies(self):
@@ -184,13 +187,12 @@ class EngineTest(unittest.TestCase):
         self.engine.match("ex emc|paste")
         self.engine.run(PASTE_ID + "emc\x1f\x1f")
         self.assertFalse(self.engine.idle())  # the paste is still to come
-        wait(0.8)
+        until(self, lambda: self.desk.pasted)
         self.assertEqual(self.desk.copied[0], ("\\emph{}", None))
         self.assertEqual(self.desk.pasted, [("ctrl+shift+v", 1)])  # Konsole, then one Left
         from py_abbr_clipboard import being_pasted
         self.assertFalse(being_pasted("\\emph{}"))  # por omisión, el historial lo guarda
-        wait(0.6)
-        self.assertTrue(self.engine.idle())
+        until(self, self.engine.idle)
         # then the clipboard as it was before
         self.assertEqual(self.desk.copied, [("\\emph{}", None), ("hello world", None)])
 
@@ -199,14 +201,13 @@ class EngineTest(unittest.TestCase):
         self.engine.cfg.reload_if_changed = lambda: None  # keep it so
         self.engine.match("ex emc|paste")
         self.engine.run(PASTE_ID + "emc\x1f\x1f")
-        wait(0.8)
+        until(self, lambda: self.desk.pasted)
         from py_abbr_clipboard import being_pasted
         self.assertTrue(being_pasted("\\emph{}"))  # the history doesn't keep it
         self.assertFalse(being_pasted("hello world"))
         import py_abbr_clipboard
         py_abbr_clipboard.PASTING_FILE.unlink(missing_ok=True)  # que no lo vean las demás pruebas
-        wait(0.6)
-        self.assertTrue(self.engine.idle())
+        until(self, self.engine.idle)
         # el portapapeles vuelve a ser el de antes
         self.assertEqual(self.desk.copied, [("\\emph{}", None), ("hello world", None)])
 
@@ -215,8 +216,7 @@ class EngineTest(unittest.TestCase):
         self.engine.cfg.reload_if_changed = lambda: None  # keep it so
         self.engine.match("ex emc|paste")
         self.engine.run(PASTE_ID + "emc\x1f\x1f")
-        wait(1.4)
-        self.assertTrue(self.engine.idle())
+        until(self, self.engine.idle)
         self.assertEqual(self.desk.copied, [("\\emph{}", None)])
 
     def test_characters_by_name(self):

@@ -14,6 +14,7 @@ un gestor de contraseñas marca (x-kde-passwordManagerHint) no se guarda. Las id
 tomadas de esos programas están en docs/THIRD-PARTY.md.
 """
 
+import contextlib
 import hashlib
 import json
 import math
@@ -37,7 +38,6 @@ HERE = Path(__file__).resolve().parent
 XCB_HELPER = HERE / "py_abbr_clipwatch.py"
 
 SECRET_TYPE = "x-kde-passwordManagerHint"  # set by password managers (KeePassXC…)
-KLIPPER_RESTORE_TYPE = "application/x-kde-onlyReplaceEmpty"
 TEXT_TYPES = ("text/plain;charset=utf-8", "UTF8_STRING", "text/plain", "STRING", "TEXT")
 IMAGE_TYPES = {"image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp",
                "image/gif": ".gif", "image/bmp": ".bmp"}
@@ -100,14 +100,33 @@ def image_size(data: bytes, mime: str) -> tuple[int, int] | None:
 class History:
     """What was copied, newest first, the pinned entries before the rest."""
 
+    # the files whose table is made and up to date in this process: once each
+    _ready: set[Path] = set()
+
     def __init__(self, path: Path = HISTORY_FILE, images: Path = IMAGES_DIR):
         self.path, self.images = path, images
 
-    def _db(self) -> sqlite3.Connection:
-        """A connection of its own each time: the runner and the window read it at once."""
+    @contextlib.contextmanager
+    def _db(self):
+        """A connection of its own each time (the runner and the window read it at
+        once), committed at the end, or rolled back on an error, and then closed."""
         self.path.parent.mkdir(parents=True, exist_ok=True)
+        # (antes de conectar, que crea el archivo: uno borrado se prepara otra vez)
+        fresh = self.path not in History._ready or not self.path.exists()
         db = sqlite3.connect(self.path, timeout=5)
-        db.row_factory = sqlite3.Row
+        try:
+            db.row_factory = sqlite3.Row
+            if fresh:
+                self._prepare(db)
+                History._ready.add(self.path)
+            with db:  # (commit o rollback; no la cierra: eso va en finally)
+                yield db
+        finally:
+            db.close()
+
+    @staticmethod
+    def _prepare(db: sqlite3.Connection) -> None:
+        """The table, and the columns that later versions added."""
         db.execute("PRAGMA journal_mode=WAL")
         db.execute("""CREATE TABLE IF NOT EXISTS items (
             id INTEGER PRIMARY KEY, kind TEXT NOT NULL, text TEXT, file TEXT, mime TEXT,
@@ -117,8 +136,13 @@ class History:
         have = {r["name"] for r in db.execute("PRAGMA table_info(items)")}
         for column in NEW_COLUMNS:
             if column not in have:
-                db.execute(f"ALTER TABLE items ADD COLUMN {column} TEXT")
-        return db
+                try:
+                    db.execute(f"ALTER TABLE items ADD COLUMN {column} TEXT")
+                except sqlite3.OperationalError as e:
+                    # el otro proceso (el servicio o la ventana) la añadió a la vez
+                    if "duplicate column" not in str(e):
+                        raise
+        db.commit()
 
     @staticmethod
     def _digest(kind: str, data: bytes) -> str:
@@ -196,6 +220,27 @@ class History:
                 db.execute("DELETE FROM items WHERE id=?", (row["id"],))
                 self._forget_file(db, row["file"])
         return len(old)
+
+    def sweep_images(self, min_age: float = 3600) -> int:
+        """Delete the picture files that no entry uses any more: left by a save that
+        failed halfway, or by a history deleted as a file. Only those older than
+        min_age seconds (a picture being kept right now has no row yet). How many."""
+        if not self.images.is_dir():
+            return 0
+        used = set()
+        if self.path.exists():
+            with self._db() as db:
+                used = {r["file"] for r in db.execute(
+                    "SELECT file FROM items WHERE file IS NOT NULL")}
+        cutoff, gone = time.time() - min_age, 0
+        for path in self.images.iterdir():
+            try:
+                if path.is_file() and path.name not in used and path.stat().st_mtime < cutoff:
+                    path.unlink()
+                    gone += 1
+            except OSError:
+                continue  # otro proceso lo borró, o no se puede: la próxima vez
+        return gone
 
     def _forget_file(self, db, name: str | None) -> None:
         if name and not db.execute("SELECT 1 FROM items WHERE file=?", (name,)).fetchone():
@@ -425,6 +470,7 @@ class Watcher:
         """Start watching; returns how ("wayland", "xcb" or "" if it can't)."""
         self.stop()  # (the changes come to GLib's main loop, which Qt's runs too)
         self.history.forget_older(self.settings()["max_age_days"])
+        self.history.sweep_images()  # los archivos que ninguna entrada usa ya
         if self.backend is None:
             if wayland_can_watch():
                 self.backend = "wayland"
@@ -444,7 +490,8 @@ class Watcher:
                 self._spawn(host_cmd(["wl-paste", *flag, "--watch", *notifier], watch=True), source)
         elif self.backend == "xcb":
             env = {**os.environ, "QT_QPA_PLATFORM": "xcb"}
-            args = [sys.executable, str(XCB_HELPER), *sources]
+            max_bytes = int(settings["max_size_mb"] * 1_000_000)
+            args = [sys.executable, str(XCB_HELPER), *sources, "--max-bytes", str(max_bytes)]
             self._spawn(args, "xcb", env=env)
         return self.backend
 

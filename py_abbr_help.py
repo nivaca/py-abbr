@@ -13,12 +13,13 @@ from datetime import datetime
 from html import escape
 from pathlib import Path
 
-from py_abbr_config import (CONFIG_FILE, DEFAULT_PREFIX, USAGE_FILE, WINDOW_KEYS, Usage,
-                            as_list)
+from py_abbr_config import (CONFIG_FILE, DEFAULT_PREFIX, OPACITY_RANGE, PASTE_DELAY_RANGE,
+                            RECENT_RANGE, ROWS_RANGE, USAGE_FILE, WIDTH_RANGE, WINDOW_KEYS,
+                            Usage, as_list)
 from py_abbr_desktop import get_clipboard
 from py_abbr_filters import FILTERS, markdown_to_html, QUOTE_STYLES
 from py_abbr_match import CLIP_MAX, clipboard_matches, LAZY_TIMEOUT, run_chain
-from py_abbr_ai import API_MODEL
+from py_abbr_ai import API_MODEL, TIMEOUT_RANGE
 from py_abbr_themes import THEMES
 from py_abbr_template import (
     ABBR_TEXTS, ask_prompts, asks_ai, choices, CURSOR_MARK, expand, is_lazy, needs_input,
@@ -533,7 +534,7 @@ answers to the questions are invented). Most of them are in the example file too
 <tr><td class=nowrap>{b("help")}, {b("?")}</td><td>Opens this page.</td></tr>
 <tr><td class=nowrap>{b("list")}</td><td>Opens the <a href="list.html">page with all your abbreviations</a>, their template and their result now.</td></tr>
 <tr><td class=nowrap>{b("case Some Text")}</td><td>Shows the text in every case style: UPPER, lower, Title, Sentence, snake_case, camelCase, Train-Case and the others. Without text, it uses the clipboard.</td></tr>
-<tr><td class=nowrap>{b("clip")}, {b("clip word")}</td><td>The clipboard history from Klipper (up to {CLIP_MAX} entries), or only the entries with this word, without caring about upper case or accents. Enter copies the old entry again.</td></tr>
+<tr><td class=nowrap>{b("clip")}, {b("clip word")}</td><td>The clipboard history (py-abbr's own; or Klipper's, up to {CLIP_MAX} entries, with <code>history = "klipper"</code>), or only the entries with this word, without caring about upper case or accents. Enter copies the old entry again.</td></tr>
 <tr><td class=nowrap>{b("emoji word")}</td><td>Emoji by their names and keywords: {b("emoji star")} gives ⭐ and 🌟, {b("emoji flag colombia")} 🇨🇴. In English, in the language of the interface and in those of emoji_languages. Skin tones only when a word asks for them ({b("emoji thumbs up medium")}). Enter copies it.</td></tr>
 <tr><td class=nowrap>{b("char name")}</td><td>Characters by their Unicode name, in English: {b("char alpha")} gives α, {b("char e acute")} é, {b("char em dash")} —. Every word must be in the name. A code ({b("char U+00E9")}) or a pasted character shows its name. Enter copies it.</td></tr>
 <tr><td class=nowrap>{b("|unhyphen|join text")}</td><td>Applies any chain of <a href="#filters">filters</a> to the text, or to the clipboard when there is no text. If the last name is not complete, all the filters that start like that are shown, each one with its result. A chain with {c("sh(…)")} runs only on Enter, never while you write.</td></tr>
@@ -697,8 +698,8 @@ converting the new double quotes again.</p>
         ("font_size", c(str(w["font_size"])), "Size in points. 0: the size of the system."),
         ("color_scheme", c(f'"{w["color_scheme"]}"'), "The theme of the windows: "
          + ", ".join(f'"{t}"' for t in THEMES) + "."),
-        ("width", c(str(w["width"])), "Width of the window, in pixels (400 to 1600)."),
-        ("rows", c(str(w["rows"])), "How many results are seen without scrolling (3 to 20)."),
+        ("width", c(str(w["width"])), "Width of the window, in pixels ({} to {}).".format(*WIDTH_RANGE)),
+        ("rows", c(str(w["rows"])), "How many results are seen without scrolling ({} to {}).".format(*ROWS_RANGE)),
         ("preview", c(yes(w["preview"])), "The whole result under the list."),
         ("hide_on_blur", c(yes(w["hide_on_blur"])), "The window closes when another window "
          "gets the focus."),
@@ -706,11 +707,11 @@ converting the new double quotes again.</p>
         ("center", c(yes(w["center"])), "true: the window opens in the middle of the screen; "
          "false: centred in its upper part."),
         ("paste_delay", c(str(w["paste_delay"])), "Seconds between closing the window and "
-         "pasting (0.1 to 5)."),
+         "pasting ({:g} to {:g}).".format(*PASTE_DELAY_RANGE)),
         ("key_copy … key_settings", c(", ".join(w[k] for k in WINDOW_KEYS)), "The keys of "
          "the window: copy, copy and paste, paste as plain text, template, edit, settings."),
         ("recent", c(yes(w["recent"])), "Show the last ones used when the window opens."),
-        ("recent_count", c(str(w["recent_count"])), "How many of them (1 to 30)."),
+        ("recent_count", c(str(w["recent_count"])), "How many of them ({} to {}).".format(*RECENT_RANGE)),
         ("density", c(f'"{w["density"]}"'), '"compact": one line per result; "normal": two; '
          '"roomy": two, with more space.'),
         ("numbers, icons", c(f'{yes(w["numbers"])}, {yes(w["icons"])}'), "The numbers of "
@@ -721,7 +722,7 @@ converting the new double quotes again.</p>
         ("key_hints", c(yes(w["key_hints"])), "The line of keys at the bottom."),
         ("preview_lines, preview_font", c(f'{w["preview_lines"]}, "{w["preview_font"]}"'),
          'The height of the preview, and the font of its plain text ("mono" or "window").'),
-        ("opacity", c(str(w["opacity"])), "Percent, 70 to 100."),
+        ("opacity", c(str(w["opacity"])), "Percent, {} to {}.".format(*OPACITY_RANGE)),
         ("corners, border", c(f'"{w["corners"]}", {yes(w["border"])}'), '"round" or '
          '"square" corners, and a thin border.'),
         ("shadow, animate", c(f'{yes(w["shadow"])}, {yes(w["animate"])}'),
@@ -734,7 +735,7 @@ converting the new double quotes again.</p>
          "ANTHROPIC_API_KEY or ant auth login; each request is paid."),
         ("model", c(f'"{a["model"]}"'), "Empty: the default of the backend (for the API, "
          f"{API_MODEL})."),
-        ("timeout", c(str(a["timeout"])), "Seconds to wait for the answer (5 to 600)."),
+        ("timeout", c(str(a["timeout"])), "Seconds to wait for the answer ({:g} to {:g}).".format(*TIMEOUT_RANGE)),
         ("command", c(f'"{a["command"]}"'), "The claude command, if it is not in the PATH."),
         ("effort", c(f'"{a["effort"]}"'), 'Only for the API: "low", "medium", "high", '
          '"xhigh" or "max". Empty: the default of the model.'),
@@ -1076,8 +1077,12 @@ for (const code of document.querySelectorAll("code.key"))
 
 
 def write_page(kind: str, cfg) -> Path:
-    """Write both pages (they link to each other) and return the path of `kind`."""
+    """Write the page `kind` and return its path. They link to each other, so the other
+    one is written too; but the list expands every abbreviation (and runs each command),
+    so opening the help writes it only if it isn't there yet."""
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     for name, build in (("help", help_page), ("list", list_page)):
-        (CACHE_DIR / f"{name}.html").write_text(build(cfg))
+        path = CACHE_DIR / f"{name}.html"
+        if name == kind or name == "help" or not path.exists():
+            path.write_text(build(cfg))
     return CACHE_DIR / f"{kind}.html"

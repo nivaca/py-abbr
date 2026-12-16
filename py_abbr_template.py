@@ -69,8 +69,29 @@ YES = ("yes", "y", "true", "on", "1", "sí", "si")
 CURSOR_MARK = "\ue000"  # where {cursor} was; removed before copying
 MAX_INCLUDE_DEPTH = 8
 FORM_APP = Path(__file__).resolve().with_name("py_abbr_form.py")
+class Texts(dict):
+    """A dict that counts its changes (version), so what was worked out from it can be
+    kept until it changes."""
+
+    version = 0
+
+    def _changed(method):  # noqa: N805 (solo para envolver los métodos de abajo)
+        def changed(self, *args, **kwargs):
+            self.version += 1
+            return method(self, *args, **kwargs)
+        return changed
+
+    for _name in ("__setitem__", "__delitem__", "update", "clear", "pop", "popitem",
+                  "setdefault", "__ior__"):
+        locals()[_name] = _changed(getattr(dict, _name))
+    del _name, _changed
+
+
 # every abbreviation's template by lowercase key, for {abbr:key}; kept current by Config
-ABBR_TEXTS: dict[str, str] = {}
+ABBR_TEXTS: Texts = Texts()
+# what placeholders() found, by (template, version of ABBR_TEXTS)
+_SCANNED: dict[tuple[str, int], tuple[re.Match, ...]] = {}
+SCANNED_MAX = 4000
 
 
 ARG_TOKEN_RE = re.compile(r'\s*(?:"([^"]*)"|(\S+))')
@@ -94,7 +115,7 @@ def split_args(arg: str, n: int) -> list[str]:
 
 def arg_count(template: str) -> int:
     """The highest N of the {argN} placeholders in template (and what it includes)."""
-    return max((int(m["name"][3:]) for m in PLACEHOLDER_RE.finditer(with_includes(template))
+    return max((int(m["name"][3:]) for m in placeholders(template)
                 if re.fullmatch(r"arg\d+", m["name"])), default=0)
 
 
@@ -115,6 +136,18 @@ def with_includes(template: str, depth: int = 0) -> str:
     return "\n".join(parts)
 
 
+def placeholders(template: str) -> tuple[re.Match, ...]:
+    """The placeholders of template and of what it includes. Asked for every listed
+    abbreviation on every key, several times: kept until ABBR_TEXTS changes."""
+    key = (template, ABBR_TEXTS.version)
+    found = _SCANNED.get(key)
+    if found is None:
+        if len(_SCANNED) >= SCANNED_MAX:
+            _SCANNED.clear()  # (las versiones viejas ya no sirven)
+        found = _SCANNED[key] = tuple(PLACEHOLDER_RE.finditer(with_includes(template)))
+    return found
+
+
 def split_cursor(text: str) -> tuple[str, int]:
     """Text without {cursor} marks, and how many characters follow the first one."""
     i = text.find(CURSOR_MARK)
@@ -130,7 +163,7 @@ def parse_ask(spec: str | None) -> tuple[str, str]:
 def ask_prompts(template: str) -> list[tuple[str, str, str]]:
     """(name, label, default) for each prompt in template, in order; repeats ask once."""
     prompts, seen = [], set()
-    for m in PLACEHOLDER_RE.finditer(with_includes(template)):
+    for m in placeholders(template):
         if m["name"] not in ASK_NAMES:
             continue
         label, default = parse_ask(placeholder_spec(m))
@@ -141,7 +174,7 @@ def ask_prompts(template: str) -> list[tuple[str, str, str]]:
 
 
 def needs_input(template: str) -> bool:
-    return any(m["name"] in ASK_NAMES for m in PLACEHOLDER_RE.finditer(with_includes(template)))
+    return any(m["name"] in ASK_NAMES for m in placeholders(template))
 
 
 def choices(default: str) -> list[str]:
@@ -360,9 +393,9 @@ def runs_command(template: str) -> bool:
     """Whether the template (or one it includes) runs a command, which may be slow: a
     {cmd:…}, or a placeholder piped through |sh(…)."""
     return any(m["name"] == "cmd" or re.search(r"\|sh\(", m["rest"] or "")
-               for m in PLACEHOLDER_RE.finditer(with_includes(template)))
+               for m in placeholders(template))
 
 
 def uses_arg(template: str) -> bool:
     return any(m["name"] in ("cmd", "input") or re.fullmatch(r"arg\d*", m["name"])
-               for m in PLACEHOLDER_RE.finditer(with_includes(template)))
+               for m in placeholders(template))

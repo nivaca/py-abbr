@@ -172,8 +172,10 @@ class Abbreviations(unittest.TestCase):
 
     def wait(self, engine):
         from gi.repository import GLib
-        end = time.monotonic() + 5
-        while engine.busy and time.monotonic() < end:
+        end = time.monotonic() + 10
+        while engine.busy:
+            if time.monotonic() > end:  # (antes se rendía callado, y la prueba seguía)
+                self.fail("the engine is still busy after 10 s")
             GLib.MainContext.default().iteration(False)
             time.sleep(0.01)
 

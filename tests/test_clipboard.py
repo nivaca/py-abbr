@@ -270,6 +270,24 @@ class WatcherTest(TempHistory):
         self.assertEqual(sorted(i["text"] for i in self.history.items()),
                          ["new", "old but pinned"])
 
+    def test_orphan_pictures_swept(self):
+        kept = self.history.add_image(PNG, "image/png")
+        (self.history.images / "left.png").write_bytes(PNG)  # no entry uses it
+        self.assertEqual(self.history.sweep_images(min_age=3600), 0)  # too new to tell
+        self.assertEqual(self.history.sweep_images(min_age=-1), 1)
+        self.assertEqual([p.name for p in self.history.images.iterdir()],
+                         [self.history.get(kept)["file"]])
+
+    def test_connections_are_closed(self):
+        import gc
+        import warnings
+
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", ResourceWarning)
+            self.history.add_text("x")
+            self.history.items()
+            gc.collect()  # an unclosed connection would warn here
+
     def test_excluded_programs(self):
         w = self.watcher(exclude=["org.keepassxc.keepassxc"])
         w.active_window = lambda callback: callback(["org.keepassxc.keepassxc"])
@@ -370,6 +388,10 @@ class HelperTest(unittest.TestCase):
         mime.setData(clip.SECRET_TYPE, b"secret")
         self.assertTrue(helper.event_of(mime, "clipboard")["secret"])
         self.assertEqual(helper.event_of(QMimeData(), "primary")["state"], "nil")
+        picture = QMimeData()
+        picture.setData("image/png", PNG)
+        self.assertIn("image", helper.event_of(picture, "clipboard", len(PNG)))
+        self.assertNotIn("image", helper.event_of(picture, "clipboard", len(PNG) - 1))
 
 
 if __name__ == "__main__":

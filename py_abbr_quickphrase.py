@@ -26,7 +26,7 @@ import sys
 from pathlib import Path
 
 from py_abbr_config import atomic_write
-from py_abbr_template import PLACEHOLDER_RE, expand, split_cursor, with_includes
+from py_abbr_template import expand, placeholders, split_cursor
 
 DATA_HOME = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
 QP_FILE = DATA_HOME / "fcitx5" / "data" / "quickphrase.d" / "py-abbr.mb"
@@ -65,7 +65,7 @@ def is_fixed(abbr: dict) -> bool:
     and nothing to open."""
     if abbr.get("action") == "open" or abbr.get("lazy"):
         return False
-    return all(m["name"] == "abbr" for m in PLACEHOLDER_RE.finditer(with_includes(abbr["text"])))
+    return all(m["name"] == "abbr" for m in placeholders(abbr["text"]))
 
 
 def escape(text: str) -> str:

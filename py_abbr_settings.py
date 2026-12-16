@@ -169,9 +169,6 @@ def load_config(path) -> tuple[dict, list[dict]]:
     return settings, entries
 
 
-toml_str, toml_key = toml_str, toml_key
-
-
 def doc_header() -> list[str]:
     """Leading comment block of the bundled example config (placeholder reference)."""
     lines = []
@@ -390,6 +387,26 @@ class EntryDelegate(QStyledItemDelegate):
 
     GAP = 12
 
+    def widest(self, model, fm, font) -> int:
+        """The width of the widest key, measured once until the list changes (before,
+        every row measured them all: a long list was slow to draw)."""
+        key = (id(model), font.key())
+        if getattr(self, "_widest_key", None) != key:
+            if getattr(self, "_watched", None) is not model:
+                # cualquier cambio de la lista obliga a medir otra vez
+                for signal in (model.dataChanged, model.rowsInserted, model.rowsRemoved,
+                               model.modelReset, model.layoutChanged):
+                    signal.connect(self.forget_widest)
+                self._watched = model
+            self._widest = max((fm.horizontalAdvance(model.index(r, 0).data() or "")
+                                for r in range(model.rowCount())
+                                if model.index(r, 0).data(ENTRY_ROLE) is not None), default=0)
+            self._widest_key = key
+        return self._widest
+
+    def forget_widest(self, *_) -> None:
+        self._widest_key = None
+
     def paint(self, painter, option, index):
         opt = QStyleOptionViewItem(option)
         self.initStyleOption(opt, index)
@@ -411,11 +428,7 @@ class EntryDelegate(QStyledItemDelegate):
 
         # align descriptions in a column after the widest key (capped at 45% of the row)
         fm = opt.fontMetrics
-        model = index.model()
-        widest = max((fm.horizontalAdvance(model.index(r, 0).data() or "")
-                      for r in range(model.rowCount())
-                      if model.index(r, 0).data(ENTRY_ROLE) is not None), default=0)
-        key_width = min(widest, int(rect.width() * 0.45))
+        key_width = min(self.widest(index.model(), fm, opt.font), int(rect.width() * 0.45))
 
         selected = bool(opt.state & QStyle.StateFlag.State_Selected)
         group = QPalette.ColorGroup.Active if opt.state & QStyle.StateFlag.State_Active else QPalette.ColorGroup.Inactive
@@ -826,7 +839,7 @@ class SettingsDialog(QDialog):
                 return False
         # se arma el archivo que resulta, y el diálogo lo carga como una copia de seguridad
         if part == "settings":
-            settings, entries = settings, self.entries
+            entries = self.entries
         elif part == "abbreviations":
             settings = self.current_settings()
         mixed = Path(tempfile.mkdtemp(prefix="py-abbr-")) / "abbreviations.toml"
@@ -1746,6 +1759,7 @@ class SettingsDialog(QDialog):
                    (menu.addAction(QIcon.fromTheme("mail-send"),
                                    tr("Suggest for the Examples…")), self.suggest_entry)]
         chosen = self.menu_exec(menu, self.list.viewport().mapToGlobal(pos))
+        menu.deleteLater()  # one menu per right-click: freed once it has answered
         for action, do in actions:
             if chosen is action:
                 do()

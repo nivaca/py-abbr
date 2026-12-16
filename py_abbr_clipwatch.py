@@ -6,7 +6,8 @@
 Lo arranca py_abbr_clipboard.Watcher donde no sirve `wl-paste --watch`: en X11, y en
 Wayland sin el protocolo «data control» (GNOME), donde se lee por XWayland, como hace
 CopyQ (corre con QT_QPA_PLATFORM=xcb). Los argumentos dicen qué mirar: clipboard,
-primary o los dos. No guarda nada: eso lo decide quien lo lee.
+primary o los dos; --max-bytes N, el tamaño máximo de una imagen que se manda (las
+mayores no se codifican ni se escriben). No guarda nada: eso lo decide quien lo lee.
 """
 
 import base64
@@ -16,8 +17,10 @@ import sys
 from py_abbr_clipboard import IMAGE_TYPES, SECRET_TYPE
 
 
-def event_of(mime, source: str) -> dict:
-    """The JSON event of mime (QMimeData) for source, as Watcher.handle reads it."""
+def event_of(mime, source: str, max_bytes: int = 0) -> dict:
+    """The JSON event of mime (QMimeData) for source, as Watcher.handle reads it. A
+    picture bigger than max_bytes (if given) is left out: the history wouldn't keep it,
+    and it would make one huge line."""
     formats = list(mime.formats()) if mime is not None else []
     event = {"source": source, "state": "data" if formats else "nil", "types": formats,
              "secret": False}
@@ -28,7 +31,9 @@ def event_of(mime, source: str) -> dict:
         return event
     image = next((t for t in IMAGE_TYPES if t in formats), None)
     if image and not mime.hasText():
-        event.update(image=base64.b64encode(bytes(mime.data(image))).decode(), mime=image)
+        data = bytes(mime.data(image))
+        if not max_bytes or len(data) <= max_bytes:
+            event.update(image=base64.b64encode(data).decode(), mime=image)
     elif mime.hasText():
         event["text"] = mime.text()
     return event
@@ -39,6 +44,8 @@ def main(argv: list[str]) -> int:
     from py_abbr_qt.QtWidgets import QApplication
 
     sources = [a for a in argv if a in ("clipboard", "primary")] or ["clipboard"]
+    # --max-bytes N: las imágenes mayores no se mandan
+    max_bytes = int(argv[argv.index("--max-bytes") + 1]) if "--max-bytes" in argv[:-1] else 0
     app = QApplication(sys.argv[:1])
     clipboard = app.clipboard()
     modes = {"clipboard": QClipboard.Mode.Clipboard, "primary": QClipboard.Mode.Selection}
@@ -46,7 +53,7 @@ def main(argv: list[str]) -> int:
     def changed(mode):
         source = next((s for s, m in modes.items() if m == mode), None)
         if source in sources:
-            print(json.dumps(event_of(clipboard.mimeData(mode), source)), flush=True)
+            print(json.dumps(event_of(clipboard.mimeData(mode), source, max_bytes)), flush=True)
 
     clipboard.changed.connect(changed)
     return app.exec()

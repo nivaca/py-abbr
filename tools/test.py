@@ -32,6 +32,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TESTS = ROOT / "tests"
+FILE_TIMEOUT = 600  # s for one test file: more means it hangs (no file takes 10 now)
 #  Los archivos que más tardan, que arrancan primero (los demás siguen en
 #  orden alfabético): medidos con -v (2026-12-01: el primero es lo que tarda
 #  la suite entera)
@@ -61,10 +62,17 @@ def run(path: Path, work: Path, env: dict) -> tuple[Path, int, str, float]:
     env = {**env, "HOME": str(own / "home"), "TMPDIR": str(own / "tmp")}
     start = time.time()
     #  Como "unittest discover -s tests", pero con solo este archivo
-    done = subprocess.run([sys.executable, "-m", "unittest", "discover",
-                           "-s", str(TESTS), "-p", path.name],
-                          cwd=ROOT, env=env, stdout=subprocess.PIPE,
-                          stderr=subprocess.STDOUT, text=True, errors="replace")
+    try:
+        done = subprocess.run([sys.executable, "-m", "unittest", "discover",
+                               "-s", str(TESTS), "-p", path.name],
+                              cwd=ROOT, env=env, stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT, text=True, errors="replace",
+                              timeout=FILE_TIMEOUT)
+    except subprocess.TimeoutExpired as e:
+        # a test that hangs (a Qt dialog, D-Bus) must not hang the release or Copr's build
+        out = e.stdout.decode(errors="replace") if isinstance(e.stdout, bytes) else (e.stdout or "")
+        return (path, 1, out + f"\n{path.name}: still running after {FILE_TIMEOUT} s, stopped\n",
+                time.time() - start)
     return path, done.returncode, done.stdout, time.time() - start
 
 

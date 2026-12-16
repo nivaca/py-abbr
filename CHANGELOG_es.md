@@ -42,6 +42,28 @@ Las versiones publicadas están en
 - `build_rpm.py --mock` firma los paquetes que mock reconstruye antes de
   copiarlos a `dist/`; y todos los paquetes (también el ZIP y el Flatpak,
   no solo el tarball) se niegan a llevar un archivo con una clave privada.
+- El historial del portapapeles cierra sus conexiones a la base de datos,
+  añade sus columnas nuevas una vez por proceso (dos procesos a la vez ya
+  no chocan) y, al arrancar, borra las imágenes que ninguna entrada usa
+  (las que dejó un guardado interrumpido). En X11 su ayudante no manda
+  imágenes mayores que `max_size_mb`.
+- La ventana libera cada menú del clic derecho, guarda a lo sumo 300 iconos
+  y descarta los resultados de órdenes ya caducados; el diálogo de
+  configuración mide una vez el nombre más ancho, así que una lista larga
+  de abreviaturas vuelve a dibujarse rápido.
+- Menos trabajo con cada tecla: el archivo de usos se mira una vez por
+  consulta, y lo que usa cada plantilla (órdenes, preguntas, Claude) se
+  calcula una vez hasta que cambian las abreviaturas.
+- Abrir la ayuda ya no rehace la página de la lista (que corre cada
+  `{cmd:…}`), salvo que falte; la ayuda toma del propio programa los
+  rangos de las opciones, y dice que `clip` muestra el historial propio de
+  py-abbr (o el de Klipper).
+- `tools/release.py`: antes de compilar revisa que GitHub no tenga nada
+  que falte en esta copia; a Copr le manda el RPM de código ya hecho y
+  firmado; el depósito de Zenodo se reúne y se comprueba antes de subir
+  nada, y `main` y la etiqueta suben juntas (`--atomic`). `tools/test.py`
+  detiene un archivo de pruebas que tarde más de diez minutos. Las pruebas
+  del motor esperan lo que esperan, no un tiempo fijo.
 
 ## 4.10.0 — 2026-12-12
 

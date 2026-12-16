@@ -26,7 +26,7 @@ from py_abbr_config import (CONFIG_FILE, DEFAULT_PREFIX, HISTORY_KEYS, WINDOW_DE
                             SETTINGS_TAB_FILE, WINDOW_KEYS, Config, Searches, Usage,
                             ensure_config)
 from py_abbr_desktop import notify, set_clipboard, set_clipboard_image
-from py_abbr_engine import Engine, Result, kwin_script, kwin_unload
+from py_abbr_engine import CMD_CACHE_S, Engine, Result, kwin_script, kwin_unload
 from py_abbr_filters import deaccent, markdown_to_html, one_line
 from py_abbr_i18n import install_qt_translations, language, tr
 from py_abbr_match import (BUILTIN_ID, CASE_ID, CASE_WORD, CHAR_ID, CHAR_WORD, CLIP_ID,
@@ -101,6 +101,7 @@ EMPTY_ID = "\x1eempty"  # the line that says nothing matches
 HINT_IDS = {CASE_ID, CLIP_ID, FILTER_ID, CHAR_ID, EMPTY_ID}
 ROW_ROLE = Qt.ItemDataRole.UserRole  # el número del resultado en Launcher.results
 TRAY_RECENT = 10  # entries of the history in the tray menu
+ICON_CACHE_MAX = 300  # icons kept in memory; the oldest go first
 GROUP_MARK = "#"  # "#lat foo": search only the groups whose name starts with "lat"
 
 
@@ -391,6 +392,8 @@ class Delegate(QStyledItemDelegate):
         character drawn (an emoji)."""
         key = glyph or image or name
         if key not in self.icons:
+            if len(self.icons) >= ICON_CACHE_MAX:  # pictures of the history are big
+                self.icons.pop(next(iter(self.icons)))  # el más viejo primero
             icon = glyph_icon(glyph) if glyph else QIcon()
             self.icons[key] = icon if not icon.isNull() else \
                 QIcon(QPixmap(image)) if image else \
@@ -598,11 +601,11 @@ class Launcher(QWidget):
         self.list.viewport().installEventFilter(self)
         # Alt+clic y arrastrar mueve la ventana, desde cualquier parte de ella
         self.drag_from = None  # where a move by hand started (when the system can't move it)
+        # (también la línea: cada tecla de la ventana pasa por ese filtro)
         for widget in (self.line, self.preview.viewport(), self.hint, self.box):
             widget.installEventFilter(self)
         self.list.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.list.customContextMenuRequested.connect(self.result_menu)
-        self.line.installEventFilter(self)  # every key of the window goes through it
         self.flash_timer = QTimer(self, singleShot=True, interval=FLASH_MS)
         self.flash_timer.timeout.connect(self.show_keys)
 
@@ -951,9 +954,14 @@ class Launcher(QWidget):
     def commands_done(self) -> None:
         """Keep what the commands gave, and search again to show it (same row)."""
         done = [k for k, f in self.running.items() if f.done()]
+        now = time.monotonic()
+        cache = self.engine.cmd_cache
+        # lo que ya caducó se va: la clave lleva el portapapeles entero, que puede ser largo
+        for key in [k for k, v in cache.items() if now - v[0] > CMD_CACHE_S]:
+            del cache[key]
         for key in done:
             ok, text = self.running.pop(key).result()
-            self.engine.cmd_cache[key] = (time.monotonic(), ok, text)
+            cache[key] = (now, ok, text)
         if not self.running:
             self.cmd_timer.stop()
         # solo si la fila sigue a la vista: si se escribió otra cosa, queda para luego
@@ -1366,8 +1374,10 @@ class Launcher(QWidget):
                 action.setEnabled(self.engine.history_item(result.id) is not None)
             action.setData(name)
         chosen = self.menu_exec(menu, self.list.viewport().mapToGlobal(pos))
-        if chosen is not None:
-            self.do(chosen.data(), row)
+        name = chosen.data() if chosen is not None else None
+        menu.deleteLater()  # the window lives all session: one menu per right-click would pile up
+        if name:
+            self.do(name, row)
 
     def menu_exec(self, menu: QMenu, where):
         """Open menu and wait for the choice (a method of its own, so tests can answer)."""
@@ -1671,13 +1681,13 @@ def make_tray(window: Launcher) -> QSystemTrayIcon:
         action.triggered.connect(lambda _=False, m=minutes: window.pause_history(m))
         tray.texts.append((action, text))
     menu.insertMenu(tray.resume_action, pause)
-    tray.pause_menu = pause
+    tray.pause_menu = pause  # (las pruebas lo miran)
     # las últimas copias: un clic copia otra vez
     recent = QMenu(tr("Recent Copies"), menu)
     recent.setIcon(QIcon.fromTheme("edit-paste"))
     tray.texts.append((recent.menuAction(), "Recent Copies"))
     menu.insertMenu(pause.menuAction(), recent)
-    tray.recent_menu = recent
+    tray.recent_menu = recent  # (las pruebas lo miran)
 
     def update_history_entries():  # solo con el historial propio en marcha
         watching = window.clip_watcher is not None

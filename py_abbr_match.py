@@ -343,12 +343,12 @@ def _find_matches(cfg: Config, query: str, clipboard: str | None,
     if exact and (not arg or uses_arg(exact["text"])):
         matches.append((exact, arg, HIGHEST))
     if not arg and cfg.min_prefix_chars and len(key) >= cfg.min_prefix_chars:
-        for k, abbr in sorted(cfg.abbrs.items()):
+        for _, abbr in sorted(cfg.abbrs.items()):
             if abbr is not exact and any(n.startswith(key) for n in names_of(abbr)):
                 matches.append((abbr, "", LOW))
         # then names one typo away: "ex sgi" finds sig; 4+ letters
         if len(key) >= TYPO_MIN_CHARS:
-            for k, abbr in sorted(cfg.abbrs.items()):
+            for _, abbr in sorted(cfg.abbrs.items()):
                 listed = any(a is abbr for a, _, _ in matches)
                 if not listed and any(one_edit_apart(key, n) for n in names_of(abbr)):
                     matches.append((abbr, "", LOWEST))
@@ -374,7 +374,7 @@ def _find_matches(cfg: Config, query: str, clipboard: str | None,
     if cfg.min_prefix_chars and sum(len(w) for w in words) >= max(3, cfg.min_prefix_chars):
         listed = {id(a) for a, _, _ in matches}
         for where in (about_text, plain_text):
-            for k, abbr in sorted(cfg.abbrs.items()):
+            for _, abbr in sorted(cfg.abbrs.items()):
                 if id(abbr) not in listed and has_words(where(abbr), words):
                     matches.append((abbr, "", LOWEST))
                     listed.add(id(abbr))

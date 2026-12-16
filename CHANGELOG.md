@@ -39,6 +39,27 @@ since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 - `build_rpm.py --mock` signs the packages that mock rebuilds before they
   go to `dist/`; and every package (the ZIP and the Flatpak too, not only
   the tarball) refuses to include a file with a private key.
+- The clipboard history closes its database connections, adds its new
+  columns once per process (two processes at once no longer clash), and
+  deletes the picture files no entry uses any more (left by a save cut
+  short) when it starts. On X11 its helper doesn't send pictures bigger
+  than `max_size_mb`.
+- The window frees each right-click menu, keeps at most 300 icons, and
+  drops expired command results; the settings dialog measures the widest
+  name once, so a long list of abbreviations draws quickly again.
+- Less work on every key: the usage file is looked at once per query, and
+  what each template uses (commands, prompts, Claude) is worked out once
+  until the abbreviations change.
+- Opening the help no longer rebuilds the list page (which runs every
+  `{cmd:…}`), unless it is missing; the help gives the ranges of the
+  options from the program itself, and says that `clip` lists py-abbr's
+  own history (or Klipper's).
+- `tools/release.py`: before building it checks that GitHub has nothing
+  this copy lacks; Copr gets the source RPM already built and signed; the
+  deposit for Zenodo is gathered and checked before anything is pushed;
+  and `main` and the tag are pushed together (`--atomic`).
+  `tools/test.py` stops a test file that runs more than ten minutes. The
+  engine's tests wait for what they expect instead of a fixed time.
 
 ## 4.10.0 — 2026-12-12
 
