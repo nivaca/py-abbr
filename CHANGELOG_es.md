@@ -64,6 +64,13 @@ Las versiones publicadas están en
   nada, y `main` y la etiqueta suben juntas (`--atomic`). `tools/test.py`
   detiene un archivo de pruebas que tarde más de diez minutos. Las pruebas
   del motor esperan lo que esperan, no un tiempo fijo.
+- Al copiar con `wl-copy` o `xclip` se les espera a lo sumo tres segundos
+  para que tomen el texto: un programa colgado ya no congela py-abbr.
+- Código compartido en lugar de repetido: el campo del atajo de los
+  diálogos de bienvenida y de configuración (`py_abbr_widgets.py`), la
+  carga de los scripts de KWin, la lectura y la escritura con `wl-copy` y
+  `xclip`, la prueba de lo que manda texto a Claude y la copia de los RPM a
+  `dist/`.
 
 ## 4.10.0 — 2026-12-12
 

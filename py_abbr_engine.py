@@ -39,7 +39,7 @@ from py_abbr_match import (BUILTIN_ID, BUILTINS, CASE_ID, CASE_WORD, CHAR_ID, CH
 from py_abbr_i18n import language, tr
 from py_abbr_host import host_cmd, which
 from py_abbr_ai import AI_ICON, ask
-from py_abbr_template import (asks_ai, collect_answers, expand, is_lazy, needs_input,
+from py_abbr_template import (sends_to_ai, collect_answers, expand, is_lazy, needs_input,
                               runs_command, split_cursor)
 
 # buttons on each match: id -> (text, icon)
@@ -82,6 +82,16 @@ class Result(NamedTuple):
     category: int
     relevance: float
     props: dict
+
+
+def kwin_running() -> bool:
+    """Whether KWin is on the session bus (Plasma), so that it can run scripts."""
+    try:
+        import dbus
+
+        return bool(dbus.SessionBus().name_has_owner("org.kde.KWin"))
+    except Exception:
+        return False
 
 
 def kwin_script(name: str, source: str) -> bool:
@@ -178,7 +188,6 @@ class Engine:
         self._clipboard: str | None = None  # leído una sola vez por consulta
         # un nombre por interfaz, para que el runner y la aplicación no se pisen
         self.window_script_name = f"py-abbr-active-window-{path.strip('/') or 'x'}"
-        self.window_script = WINDOW_CACHE / f"{self.window_script_name}.js"
         # the program where one writes (for `apps`), as the focus script says; None: unknown
         self.focus_apps: list[str] | None = None
         self.focus_script = ""  # its name, once loaded
@@ -490,13 +499,15 @@ class Engine:
             ))
             if len(results) == CLIP_MAX:
                 break
-        if not results:
-            results.append((CLIP_ID, tr("No clipboard history matches" if search
-                                        else "The clipboard history is empty"),
-                            "klipper", HIGHEST, 1.0,
-                            {"subtext": "clip [search]", "category": tr("Clipboard history"),
-                             "actions": []}))
-        return results
+        return results or [self.no_clip_result(search, "klipper")]
+
+    @staticmethod
+    def no_clip_result(search: str, icon: str) -> tuple:
+        """The one row shown when the history is empty, or nothing in it matches."""
+        return (CLIP_ID, tr("No clipboard history matches" if search
+                            else "The clipboard history is empty"),
+                icon, HIGHEST, 1.0,
+                {"subtext": "clip [search]", "category": tr("Clipboard history"), "actions": []})
 
     @staticmethod
     def when_where(item: dict) -> str:
@@ -541,13 +552,7 @@ class Engine:
             notes.append(self.when_where(item))
             props["subtext"] = " · ".join(notes)
             results.append((match_id, title, icon, HIGHEST, 1.0 - pos * 0.001, props))
-        if not results:
-            results.append((CLIP_ID, tr("No clipboard history matches" if search
-                                        else "The clipboard history is empty"),
-                            "edit-paste", HIGHEST, 1.0,
-                            {"subtext": "clip [search]", "category": tr("Clipboard history"),
-                             "actions": []}))
-        return results
+        return results or [self.no_clip_result(search, "edit-paste")]
 
     def history_item(self, match_id: str) -> dict | None:
         """The entry of py-abbr's history that match_id shows (None for other results)."""
@@ -815,26 +820,13 @@ class Engine:
         self.window_callbacks.append(callback)
         if asked:  # KWin was asked already: its answer will do for this one too
             return False
-        try:
-            import dbus
-
-            bus = dbus.SessionBus()
-            # sin KWin no hay a quién preguntar: X11 o nada
-            if not bus.name_has_owner("org.kde.KWin"):
-                finish(x11_window())
-                return False
-            self.window_script.parent.mkdir(parents=True, exist_ok=True)
-            self.window_script.write_text(WINDOW_JS.format(service=self.service, path=self.path, iface=self.iface))
-            scripting = dbus.Interface(bus.get_object("org.kde.KWin", "/Scripting"),
-                                       "org.kde.kwin.Scripting")
-            scripting.unloadScript(self.window_script_name)
-            script_id = scripting.loadScript(str(self.window_script), self.window_script_name,
-                                             signature="ss")
-            dbus.Interface(bus.get_object("org.kde.KWin", f"/Scripting/Script{script_id}"),
-                           "org.kde.kwin.Script").run()
+        # sin KWin no hay a quién preguntar: X11 o nada
+        if not kwin_running():
+            finish(x11_window())
+        elif kwin_script(self.window_script_name,
+                         WINDOW_JS.format(service=self.service, path=self.path, iface=self.iface)):
             GLib.timeout_add(500, finish, [])  # no answer: paste with Ctrl+V
-        except Exception as e:  # not KWin: paste with Ctrl+V
-            print(f"active window unknown: {e}", file=sys.stderr)
+        else:  # the script failed (kwin_script said why): Ctrl+V
             finish([])
         return False
 
@@ -863,13 +855,7 @@ class Engine:
 
     def report_window(self, ids: str) -> None:
         """What the front end's ReportWindow gets from the KWin script: "class|desktop"."""
-        try:
-            import dbus
-
-            dbus.Interface(dbus.SessionBus().get_object("org.kde.KWin", "/Scripting"),
-                           "org.kde.kwin.Scripting").unloadScript(self.window_script_name)
-        except Exception:
-            pass
+        kwin_unload(self.window_script_name)
         self.answer_window([i.lower() for i in str(ids).split("|") if i])
 
     def answer_window(self, apps: list[str]) -> None:
@@ -909,7 +895,7 @@ class Engine:
         """Expand in a thread so slow commands don't block the queries."""
         clipboard = get_clipboard()  # D-Bus calls stay on the main thread
         self.busy += 1  # until finish()
-        if abbr.get("ai") or asks_ai(abbr["text"]):  # it can take a while: say so
+        if sends_to_ai(abbr):  # it can take a while: say so
             notify(tr("Asking Claude…"), abbr.get("description") or abbr["key"], AI_ICON)
 
         def work():

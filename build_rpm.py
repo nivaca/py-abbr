@@ -128,16 +128,20 @@ def sign_rpms(rpms: list[Path], fingerprint: str, out: Path) -> Path:
     return public
 
 
-def keep_in_dist(made: Path, pattern: str, root: Path = HERE) -> Path:
-    """Copy MADE to dist/, deleting the older files of PATTERN there."""
+def keep_in_dist(made: Path | list[Path], pattern: str, root: Path = HERE) -> Path:
+    """Copy MADE (a file, or several of one kind) to dist/, deleting the other files of
+    PATTERN there. The path in dist/ of the first one."""
     # dist/ guarda solo lo más reciente de cada clase: el .rpm, el .tar.gz y el .zip.
+    made = [made] if isinstance(made, Path) else list(made)
     dist = root / "dist"
     dist.mkdir(exist_ok=True)
+    names = {m.name for m in made}
     for old in dist.glob(pattern):
-        if old.name != made.name:
+        if old.name not in names:
             old.unlink()
-    shutil.copy2(made, dist / made.name)
-    return dist / made.name
+    for m in made:
+        shutil.copy2(m, dist / m.name)
+    return dist / made[0].name
 
 
 def make_spec(ver: str, release: str, dest: Path) -> Path:
@@ -207,14 +211,9 @@ def main() -> None:
         print("Copied to dist/:", keep_in_dist(tarball, f"{NAME}-*.tar.gz").name)
     binary = sorted(r for r in out.glob("*.rpm") if not r.name.endswith(".src.rpm"))
     if binary:
-        dist = HERE / "dist"
-        dist.mkdir(exist_ok=True)
-        for old in dist.glob(f"{NAME}-*.rpm"):
-            if not old.name.endswith(".src.rpm"):
-                old.unlink()
-        for rpm in binary:
-            shutil.copy2(rpm, dist)
-        print("Copied to", dist, ":", " ".join(r.name for r in binary))
+        # (un .src.rpm en dist/ también se va: allí no se guarda)
+        keep_in_dist(binary, f"{NAME}-*.rpm")
+        print("Copied to dist/:", " ".join(r.name for r in binary))
 
     print("\nPackages in", out)
     for rpm in sorted(out.glob("*.rpm")):

@@ -7,14 +7,15 @@ marca queda en ~/.local/state/py-abbr), y no les sale a quienes ya usaban py-abb
 para verlo de nuevo, `py-abbr app --welcome` o el menú del icono.
 """
 
-from py_abbr_qt.QtGui import QIcon, QKeySequence
+from py_abbr_qt.QtGui import QIcon
 from py_abbr_qt.QtWidgets import (
-    QCheckBox, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QKeySequenceEdit, QLabel,
-    QMessageBox, QPushButton, QVBoxLayout, QWidget,
+    QCheckBox, QDialog, QDialogButtonBox, QFormLayout, QLabel,
+    QMessageBox, QVBoxLayout,
 )
 
 from py_abbr_config import STATE_DIR, USAGE_FILE
 from py_abbr_i18n import tr, translate_widgets
+from py_abbr_widgets import ShortcutField
 
 DEFAULT_KEY = 0x10000000 | 0x08000000 | 0x20  # Meta+Alt+Space (Qt META | ALT | Key_Space)
 SHOWN = STATE_DIR / "welcome-shown"  # once shown (or skipped), never again by itself
@@ -28,12 +29,6 @@ def first_start() -> bool:
 def mark_shown() -> None:
     SHOWN.parent.mkdir(parents=True, exist_ok=True)
     SHOWN.touch()
-
-
-def hint(html: str) -> QLabel:
-    label = QLabel(html, wordWrap=True)
-    label.setEnabled(False)  # gris, como las notas del diálogo de configuración
-    return label
 
 
 class WelcomeDialog(QDialog):
@@ -58,9 +53,11 @@ class WelcomeDialog(QDialog):
         layout.addLayout(form)
 
         # 1. la combinación de teclas (solo en Plasma: fuera, una nota con la orden)
-        self.key_edit = QKeySequenceEdit()
-        if hasattr(self.key_edit, "setMaximumSequenceLength"):  # Qt 6.5
-            self.key_edit.setMaximumSequenceLength(1)
+        self.shortcut = ShortcutField(
+            "Outside Plasma, give the command <code>py-abbr app</code> a shortcut in the "
+            "keyboard settings of your desktop.",
+            tip="Press the keys that will open the window.")
+        self.key_edit = self.shortcut.edit
         self.loaded_key = 0
         if self.plasma is not None:
             try:
@@ -68,27 +65,11 @@ class WelcomeDialog(QDialog):
             except Exception:  # kglobalaccel no contesta
                 self.plasma = None
         if self.loaded_key:
-            self.key_edit.setKeySequence(QKeySequence(self.loaded_key))
+            self.shortcut.set_key(self.loaded_key)
         elif self.plasma is not None:  # sin atajo aún: el de siempre, que Done pone
-            self.key_edit.setKeySequence(QKeySequence(DEFAULT_KEY))
-        key_box = QWidget()
-        key_layout = QVBoxLayout(key_box)
-        key_layout.setContentsMargins(0, 0, 0, 0)
-        row = QHBoxLayout()
-        clear = QPushButton(QIcon.fromTheme("edit-clear"), "Clear")
-        clear.clicked.connect(self.key_edit.clear)
-        row.addWidget(self.key_edit, 1)
-        row.addWidget(clear)
-        key_layout.addLayout(row)
-        if self.plasma is None:
-            for widget in (self.key_edit, clear):
-                widget.setEnabled(False)
-            key_layout.addWidget(hint(
-                "Outside Plasma, give the command <code>py-abbr app</code> a shortcut in the "
-                "keyboard settings of your desktop."))
-        else:
-            key_layout.addWidget(hint("Press the keys that will open the window."))
-        form.addRow("Shortcut:", key_box)
+            self.shortcut.set_key(DEFAULT_KEY)
+        self.shortcut.set_available(self.plasma is not None)
+        form.addRow("Shortcut:", self.shortcut)
 
         # 2. arrancar con la sesión (lo necesita el historial del portapapeles)
         self.autostart_check = QCheckBox("Start py-abbr with the session")
@@ -115,8 +96,7 @@ class WelcomeDialog(QDialog):
         self.setWindowTitle(tr("Welcome to py-abbr"))
 
     def key(self) -> int:
-        sequence = self.key_edit.keySequence()
-        return sequence[0].toCombined() if sequence.count() else 0
+        return self.shortcut.key()
 
     def apply(self) -> list[str]:
         """Do what was chosen; what went wrong, a line each."""
@@ -130,8 +110,7 @@ class WelcomeDialog(QDialog):
                 if others:
                     problems.append(tr(
                         "{} is already used by {}. Choose another key, or free it in System "
-                        "Settings, Shortcuts.").format(self.key_edit.keySequence().toString(
-                            QKeySequence.SequenceFormat.NativeText), ", ".join(others)))
+                        "Settings, Shortcuts.").format(self.shortcut.text(), ", ".join(others)))
             except Exception as e:  # D-Bus
                 problems.append(str(e))
         try:

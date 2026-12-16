@@ -429,9 +429,9 @@ class Settings(unittest.TestCase):
         from py_abbr_qt.QtGui import QKeySequence
 
         dialog = settings.SettingsDialog()  # without Plasma (the tests): fields off
-        edit, clear, note = dialog.shortcut_fields[False]
-        self.assertFalse(edit.isEnabled())
-        self.assertFalse(note.isHidden())
+        field = dialog.shortcut_fields[False]
+        self.assertFalse(field.edit.isEnabled())
+        self.assertFalse(field.note.isHidden())
         calls = []
 
         class Plasma:  # only what the dialog asks
@@ -443,8 +443,8 @@ class Settings(unittest.TestCase):
             ["org.kde.krunner.desktop/_launch"] if key == 0x04000000 | 0x20 else [])
         try:
             dialog = settings.SettingsDialog()
-            edit, _, note = dialog.shortcut_fields[False]
-            clip_edit = dialog.shortcut_fields[True][0]
+            edit, note = dialog.shortcut_fields[False].edit, dialog.shortcut_fields[False].note
+            clip_edit = dialog.shortcut_fields[True].edit
             self.assertTrue(edit.isEnabled())
             self.assertTrue(note.isHidden())
             self.assertEqual(clip_edit.keySequence(), QKeySequence(k.META_V))

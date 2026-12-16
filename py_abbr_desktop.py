@@ -43,31 +43,48 @@ def klipper_running(bus=None) -> bool:
         return False
 
 
+PIPE_TIMEOUT = 3  # s for wl-copy or xclip to take what is copied
+
+
+def _read_with(*cmds: list[str]) -> str:
+    """What the first of cmds that is installed prints (wl-paste or xclip -o); "" if none."""
+    for cmd in cmds:
+        if which(cmd[0]):
+            try:
+                return subprocess.run(host_cmd(cmd, watch=True), capture_output=True, text=True,
+                                      timeout=1).stdout
+            except Exception:
+                pass
+    return ""
+
+
+def _write_with(text: str, *cmds: list[str]) -> bool:
+    """Give text to the first of cmds that is installed (wl-copy or xclip); False if none.
+    They go on in the background, serving it, so only the handing over is waited for."""
+    for cmd in cmds:
+        if which(cmd[0]):
+            proc = subprocess.Popen(host_cmd(cmd), stdin=subprocess.PIPE, text=True,
+                                    start_new_session=True)
+            try:
+                proc.communicate(text, timeout=PIPE_TIMEOUT)
+            except subprocess.TimeoutExpired:  # (no debería: se queda colgado, lo dejamos)
+                print(f"{cmd[0]} did not take the text in {PIPE_TIMEOUT} s", file=sys.stderr)
+            return True
+    return False
+
+
 def get_clipboard() -> str:
     try:
         return str(_dbus_klipper().getClipboardContents())
     except Exception:
         pass
-    for cmd in (["wl-paste", "--no-newline"], ["xclip", "-o", "-selection", "clipboard"]):
-        if which(cmd[0]):
-            try:
-                return subprocess.run(host_cmd(cmd, watch=True), capture_output=True, text=True,
-                                      timeout=1).stdout
-            except Exception:
-                pass
-    return ""
+    return _read_with(["wl-paste", "--no-newline"], ["xclip", "-o", "-selection", "clipboard"])
 
 
 def get_selection() -> str:
     """The selected (highlighted) text: the primary selection."""
-    for cmd in (["wl-paste", "--primary", "--no-newline"], ["xclip", "-o", "-selection", "primary"]):
-        if which(cmd[0]):
-            try:
-                return subprocess.run(host_cmd(cmd, watch=True), capture_output=True, text=True,
-                                      timeout=1).stdout
-            except Exception:
-                pass
-    return ""
+    return _read_with(["wl-paste", "--primary", "--no-newline"],
+                      ["xclip", "-o", "-selection", "primary"])
 
 
 def get_clipboard_entry(pos: int) -> str:
@@ -89,33 +106,23 @@ def get_clipboard_history() -> list[str]:
 
 def set_clipboard(text: str, html_text: str | None = None) -> None:
     """Copy text; with html_text, copy that as text/html instead (rich-text targets)."""
-    if html_text is not None:
-        for cmd in (["wl-copy", "--type", "text/html"],
-                    ["xclip", "-selection", "clipboard", "-t", "text/html"]):
-            if which(cmd[0]):
-                subprocess.Popen(host_cmd(cmd), stdin=subprocess.PIPE, text=True,
-                                 start_new_session=True).communicate(html_text)
-                return
+    if html_text is not None and _write_with(
+            html_text, ["wl-copy", "--type", "text/html"],
+            ["xclip", "-selection", "clipboard", "-t", "text/html"]):
+        return
     try:
         _dbus_klipper().setClipboardContents(text)
         return
     except Exception:
         pass
-    for cmd in (["wl-copy"], ["xclip", "-selection", "clipboard"]):
-        if which(cmd[0]):
-            subprocess.Popen(host_cmd(cmd), stdin=subprocess.PIPE, text=True,
-                             start_new_session=True).communicate(text)
-            return
+    if _write_with(text, ["wl-copy"], ["xclip", "-selection", "clipboard"]):
+        return
     raise RuntimeError("no clipboard backend available (Klipper, wl-copy, xclip)")
 
 
 def set_primary(text: str) -> None:
     """Put text in the primary selection (what the middle button pastes)."""
-    for cmd in (["wl-copy", "--primary"], ["xclip", "-selection", "primary"]):
-        if which(cmd[0]):
-            subprocess.Popen(host_cmd(cmd), stdin=subprocess.PIPE, text=True,
-                             start_new_session=True).communicate(text)
-            return
+    _write_with(text, ["wl-copy", "--primary"], ["xclip", "-selection", "primary"])
 
 
 def set_clipboard_image(path, mime: str) -> None:

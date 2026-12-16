@@ -60,6 +60,12 @@ since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
   and `main` and the tag are pushed together (`--atomic`).
   `tools/test.py` stops a test file that runs more than ten minutes. The
   engine's tests wait for what they expect instead of a fixed time.
+- Copying through `wl-copy` or `xclip` waits at most three seconds for them
+  to take the text, so a program that hangs can no longer freeze py-abbr.
+- Code shared instead of repeated: the shortcut field of the welcome and
+  settings dialogs (`py_abbr_widgets.py`), the loading of KWin scripts,
+  the reading and writing through `wl-copy` and `xclip`, the check of
+  what sends text to Claude, and the copy of the RPMs to `dist/`.
 
 ## 4.10.0 — 2026-12-12
 

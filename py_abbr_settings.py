@@ -26,8 +26,8 @@ from py_abbr_qt.QtGui import QAction, QFont, QIcon, QKeySequence, QPalette
 from py_abbr_qt.QtWidgets import (
     QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFileDialog,
     QFontComboBox,
-    QFormLayout, QGroupBox, QHBoxLayout, QInputDialog, QKeySequenceEdit, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMenu, QMessageBox,
-    QPlainTextEdit, QPushButton, QScrollArea, QSizePolicy, QSpinBox, QSplitter, QStyle, QStyledItemDelegate,
+    QFormLayout, QGroupBox, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMenu, QMessageBox,
+    QPlainTextEdit, QPushButton, QScrollArea, QSpinBox, QSplitter, QStyle, QStyledItemDelegate,
     QStyleOptionViewItem, QTabWidget, QToolButton, QVBoxLayout, QWidget,
 )
 
@@ -42,6 +42,7 @@ from py_abbr_match import LAZY_TIMEOUT
 from py_abbr_ai import AI_DEFAULTS, TIMEOUT_RANGE, ai_settings, ask
 from py_abbr_template import (ABBR_TEXTS, ask_prompts, asks_ai, CMD_TIMEOUT, expand, needs_input,
                                runs_command)
+from py_abbr_widgets import ShortcutField, expanding, hint, one_key_edit
 from py_abbr_app import autostart_enabled, set_autostart
 from py_abbr_form import apply_config_look, run_form
 from py_abbr_i18n import LANGUAGE_NAMES, LANGUAGES, tr, translate_widgets
@@ -369,18 +370,6 @@ def scrolled(page: QWidget) -> QScrollArea:
     return area
 
 
-def expanding(label: QLabel) -> QLabel:
-    """Let a word-wrapped label take the whole width of a form row.
-
-    Breeze's form layouts only widen fields that ask for it; a wrapped label left at its
-    narrow size hint gets too little height, and its text runs into the next row.
-    """
-    policy = label.sizePolicy()  # keeps heightForWidth, which wrapping needs
-    policy.setHorizontalPolicy(QSizePolicy.Policy.Expanding)
-    label.setSizePolicy(policy)
-    return label
-
-
 class EntryDelegate(QStyledItemDelegate):
     """List row: the abbreviation, then its description (Qt.ItemDataRole.UserRole) in muted text; or a
     group header, in bold muted text."""
@@ -480,7 +469,7 @@ class SettingsDialog(QDialog):
         self.dirty = False
         self.loading = False
         # los atajos globales: un campo para la ventana (False) y otro para el historial
-        self.shortcut_fields: dict[bool, tuple] = {}
+        self.shortcut_fields: dict[bool, ShortcutField] = {}
         self.loaded_keys: dict[bool, int] = {}
         self.plasma = None
 
@@ -873,9 +862,7 @@ class SettingsDialog(QDialog):
         ))
         self.key_edits = {}
         for name, label in KEY_LABELS.items():
-            edit = QKeySequenceEdit()
-            if hasattr(edit, "setMaximumSequenceLength"):  # Qt 6.5: one combination
-                edit.setMaximumSequenceLength(1)
+            edit = one_key_edit()
             if hasattr(edit, "setClearButtonEnabled"):
                 edit.setClearButtonEnabled(True)
             edit.keySequenceChanged.connect(self._general_changed)
@@ -988,46 +975,31 @@ class SettingsDialog(QDialog):
 
     def _shortcut_field(self, clip: bool) -> QWidget:
         """A global key for the window or the history; in Plasma, set when saving."""
-        box = QWidget()
-        layout = QVBoxLayout(box)
-        layout.setContentsMargins(0, 0, 0, 0)
-        row = QHBoxLayout()
-        edit = QKeySequenceEdit()
-        if hasattr(edit, "setMaximumSequenceLength"):  # Qt 6.5
-            edit.setMaximumSequenceLength(1)
-        edit.keySequenceChanged.connect(self._general_changed)
-        clear = QPushButton(QIcon.fromTheme("edit-clear"), "Clear")
-        clear.clicked.connect(edit.clear)
-        row.addWidget(edit, 1)
-        row.addWidget(clear)
-        layout.addLayout(row)
-        note = self._hint(
+        field = ShortcutField(
             "Outside Plasma, give the command <code>py-abbr app --clip</code> a shortcut in "
             "the keyboard settings of your desktop." if clip else
             "Outside Plasma, give the command <code>py-abbr app</code> a shortcut in the "
             "keyboard settings of your desktop.")
-        layout.addWidget(note)
-        # la tecla leída al abrir, para cambiarla solo si cambió
-        self.shortcut_fields[clip] = (edit, clear, note)
-        return box
+        field.changed.connect(self._general_changed)
+        self.shortcut_fields[clip] = field
+        return field
 
     def _load_shortcuts(self) -> None:
         """The keys set now in Plasma; without Plasma the fields are off, with a note."""
         from py_abbr_klipper import session_plasma, shortcut_of
 
         self.plasma = session_plasma()
-        for clip, (edit, clear, note) in self.shortcut_fields.items():
+        for clip, field in self.shortcut_fields.items():
             key = 0
             if self.plasma is not None:
                 try:
                     key = shortcut_of(self.plasma, clip)
                 except Exception:  # kglobalaccel sin responder: como sin Plasma
                     self.plasma = None
-            edit.setKeySequence(QKeySequence(key) if key else QKeySequence())
+            field.set_key(key)
+            # la tecla leída al abrir, para cambiarla solo si cambió
             self.loaded_keys[clip] = key
-            for widget in (edit, clear):
-                widget.setEnabled(self.plasma is not None)
-            note.setVisible(self.plasma is None)
+            field.set_available(self.plasma is not None)
 
     def _save_shortcuts(self) -> None:
         """Set the keys that changed; tell which program has a key already."""
@@ -1035,9 +1007,8 @@ class SettingsDialog(QDialog):
 
         if self.plasma is None:
             return
-        for clip, (edit, _, _) in self.shortcut_fields.items():
-            sequence = edit.keySequence()
-            key = sequence[0].toCombined() if sequence.count() else 0
+        for clip, field in self.shortcut_fields.items():
+            key = field.key()
             if key == self.loaded_keys.get(clip):
                 continue
             try:
@@ -1048,8 +1019,7 @@ class SettingsDialog(QDialog):
             if others:
                 QMessageBox.warning(self, tr("Shortcut"), tr(
                     "{} is already used by {}. Choose another key, or free it in System "
-                    "Settings, Shortcuts.").format(sequence.toString(
-                        QKeySequence.SequenceFormat.NativeText), ", ".join(others)))
+                    "Settings, Shortcuts.").format(field.text(), ", ".join(others)))
                 continue
             self.loaded_keys[clip] = key
 
@@ -1386,9 +1356,7 @@ class SettingsDialog(QDialog):
 
     @staticmethod
     def _hint(html: str) -> QLabel:
-        label = QLabel(html, wordWrap=True)
-        label.setEnabled(False)  # renders in the theme's dimmed text colour
-        return expanding(label)
+        return hint(html)
 
     # ---- load / save
 

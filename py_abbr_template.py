@@ -89,8 +89,8 @@ class Texts(dict):
 
 # every abbreviation's template by lowercase key, for {abbr:key}; kept current by Config
 ABBR_TEXTS: Texts = Texts()
-# what placeholders() found, by (template, version of ABBR_TEXTS)
-_SCANNED: dict[tuple[str, int], tuple[re.Match, ...]] = {}
+# what placeholders() and with_includes() found, by (template, version of ABBR_TEXTS)
+_SCANNED: dict[tuple, tuple[re.Match, ...] | str] = {}
 SCANNED_MAX = 4000
 
 
@@ -126,6 +126,18 @@ def placeholder_spec(m: re.Match) -> str | None:
 
 def with_includes(template: str, depth: int = 0) -> str:
     """template followed by the templates it includes with {abbr:key}, for scanning."""
+    if depth == 0:
+        # la llamada de arriba se guarda hasta que cambien las abreviaturas
+        key = ("+", template, ABBR_TEXTS.version)
+        if (found := _SCANNED.get(key)) is None:
+            if len(_SCANNED) >= SCANNED_MAX:
+                _SCANNED.clear()
+            found = _SCANNED[key] = _with_includes(template, 0)
+        return found
+    return _with_includes(template, depth)
+
+
+def _with_includes(template: str, depth: int) -> str:
     parts = [template]
     if depth < MAX_INCLUDE_DEPTH:
         for m in PLACEHOLDER_RE.finditer(template):
@@ -383,10 +395,14 @@ def asks_ai(template: str) -> bool:
     return bool(re.search(r"\|ai\(", with_includes(template)))
 
 
+def sends_to_ai(abbr: dict) -> bool:
+    """Whether the abbreviation sends text to Claude: an `ai` field, or the filter ai."""
+    return bool(abbr.get("ai")) or asks_ai(abbr["text"])
+
+
 def is_lazy(abbr: dict) -> bool:
     """Computed only when Enter is pressed: marked lazy, prompts for input, or asks Claude."""
-    return (bool(abbr.get("lazy")) or bool(abbr.get("ai")) or needs_input(abbr["text"])
-            or asks_ai(abbr["text"]))
+    return bool(abbr.get("lazy")) or sends_to_ai(abbr) or needs_input(abbr["text"])
 
 
 def runs_command(template: str) -> bool:

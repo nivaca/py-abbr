@@ -36,6 +36,23 @@ class KeepInDist(unittest.TestCase):
                               "py-abbr-2.0.zip"])
             self.assertEqual((dist / "py-abbr-2.0.zip").read_text(), "new")
 
+    def test_several_rpms_at_once(self):
+        """The RPMs of one build replace the older ones together (and no .src.rpm stays)."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            dist = root / "dist"
+            dist.mkdir()
+            for name in ("py-abbr-1.0-1.fc45.noarch.rpm", "py-abbr-1.0-1.fc45.src.rpm",
+                         "py-abbr-1.0.zip"):
+                (dist / name).write_text("old")
+            made = [root / "py-abbr-2.0-1.fc45.noarch.rpm", root / "py-abbr-doc-2.0-1.noarch.rpm"]
+            for f in made:
+                f.write_text("new")
+            build_rpm.keep_in_dist(made, "py-abbr-*.rpm", root)
+            self.assertEqual(sorted(p.name for p in dist.iterdir()),
+                             ["py-abbr-1.0.zip", "py-abbr-2.0-1.fc45.noarch.rpm",
+                              "py-abbr-doc-2.0-1.noarch.rpm"])
+
 
 @unittest.skipUnless(shutil.which("git"), "needs git")
 class SourceFiles(unittest.TestCase):

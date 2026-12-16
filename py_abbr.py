@@ -23,7 +23,7 @@ from py_abbr_filters import one_line  # noqa: E402
 from py_abbr_match import (BUILTINS, HIGHEST, LAZY_TIMEOUT, builtin_matches,  # noqa: E402
                                 find_matches)
 from py_abbr_ai import ask  # noqa: E402
-from py_abbr_template import (asks_ai, ask_prompts, collect_answers, expand, is_lazy,  # noqa: E402
+from py_abbr_template import (sends_to_ai, ask_prompts, collect_answers, expand, is_lazy,  # noqa: E402
                                    needs_input, terminal_prompt)
 
 __version__ = "4.10.0"
@@ -77,7 +77,7 @@ def main() -> None:
                     labels = ", ".join(label for _, label, _ in ask_prompts(abbr["text"]))
                     print(f"{abbr['key']:<12} (asks for: {labels})")
                     continue
-                if abbr.get("ai") or asks_ai(abbr["text"]):
+                if sends_to_ai(abbr):
                     print(f"{abbr['key']:<12} (asks Claude)")  # nada sale del equipo al listar
                     continue
                 try:
@@ -98,8 +98,7 @@ def main() -> None:
                     print(f"[{tag}] {abbr['key']}: (asks for input)")
                     continue
                 answers = collect_answers(abbr["text"], terminal_prompt)
-            sends = bool(abbr.get("ai")) or asks_ai(abbr["text"])
-            if sends and category != HIGHEST:  # only the one named exactly goes to Claude
+            if sends_to_ai(abbr) and category != HIGHEST:  # only the one named exactly goes to Claude
                 print(f"[{tag}] {abbr['key']}: (asks Claude)")
                 continue
             try:

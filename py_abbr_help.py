@@ -22,7 +22,7 @@ from py_abbr_match import CLIP_MAX, clipboard_matches, LAZY_TIMEOUT, run_chain
 from py_abbr_ai import API_MODEL, TIMEOUT_RANGE
 from py_abbr_themes import THEMES
 from py_abbr_template import (
-    ABBR_TEXTS, ask_prompts, asks_ai, choices, CURSOR_MARK, expand, is_lazy, needs_input,
+    ABBR_TEXTS, ask_prompts, sends_to_ai, choices, CURSOR_MARK, expand, is_lazy, needs_input,
     PLACEHOLDER_RE, placeholder_spec, with_includes,
 )
 
@@ -915,7 +915,7 @@ def list_page(cfg) -> str:
             kinds.add("clip")
         if "cmd" in names or "|sh(" in template:
             kinds.add("shell")
-        if abbr.get("ai") or asks_ai(template):
+        if sends_to_ai(abbr):
             kinds.add("claude")
         if abbr.get("format"):
             kinds.add("fmt")
@@ -929,7 +929,7 @@ def list_page(cfg) -> str:
                                  and default else "") + ")</span>"
                               for name, label, default in ask_prompts(template))
             result = f'<span class="muted">asks for</span> {asked}'
-        elif abbr.get("ai") or asks_ai(template):  # nada sale del equipo para esta página
+        elif sends_to_ai(abbr):  # nada sale del equipo para esta página
             result = '<span class="muted">asks Claude when Enter is pressed</span>'
         elif abbr.get("lazy"):
             result = '<span class="muted">computed when Enter is pressed</span>'
