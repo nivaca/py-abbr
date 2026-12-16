@@ -16,6 +16,7 @@ from py_abbr_qt.QtWidgets import (QDialog, QDialogButtonBox, QLabel, QPlainTextE
                                   QVBoxLayout)
 
 from py_abbr_i18n import tr, translate_widgets
+from py_abbr_widgets import by_font
 
 NEW_ISSUE = "https://github.com/nivaca/py-abbr/issues/new"
 MAX_URL = 7000  # GitHub (and browsers) refuse much longer addresses
@@ -59,7 +60,7 @@ class SuggestDialog(QDialog):
     def __init__(self, key: str, toml: str, parent=None):
         super().__init__(parent)
         self.key = key
-        self.resize(620, 420)
+        self.resize(*by_font(self, 620, 420))  # con la letra: más grande si ella lo es
         layout = QVBoxLayout(self)
         intro = QLabel(
             "This abbreviation can go to the examples that py-abbr brings, for everyone. "

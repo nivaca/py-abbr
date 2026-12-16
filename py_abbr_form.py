@@ -24,10 +24,12 @@ def run_form(prompts: list, title: str = "py-abbr", parent=None) -> list[str] | 
         QPlainTextEdit,
     )
 
+    from py_abbr_widgets import by_font  # (Qt también: solo aquí)
+
     dlg = QDialog(parent)
     dlg.setWindowTitle(title)
     dlg.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint)
-    dlg.setMinimumWidth(420)
+    dlg.setMinimumWidth(*by_font(dlg, 420))  # (en proporción a la letra)
     form = QFormLayout(dlg)
     getters = []
     for name, label, default in prompts:

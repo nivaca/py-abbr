@@ -1410,6 +1410,8 @@ def run(hidden: bool, show: bool, token: str, no_tray: bool = False,
     window.watcher = watch_config(window)
     # al salir, los wl-paste que miran el portapapeles se van también
     app.aboutToQuit.connect(lambda: window.clip_watcher and window.clip_watcher.stop())
+    # las órdenes {cmd} que esperan ya no hacen falta: no se espera por ellas al salir
+    app.aboutToQuit.connect(lambda: window.pool.shutdown(wait=False, cancel_futures=True))
     # y el guion de KWin que esperaba la ventana (otro py-abbr lo carga de nuevo)
     if not no_tray:
         app.aboutToQuit.connect(lambda: kwin_unload(PLACE_WATCH))

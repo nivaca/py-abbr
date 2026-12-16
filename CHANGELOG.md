@@ -73,6 +73,12 @@ since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
   configuration file, without Qt, go to `py_abbr_settings_io.py`; the
   drawn icons to `py_abbr_icons.py`, the list of results to
   `py_abbr_results.py` and the tray icon to `py_abbr_tray.py`.
+- The settings dialog, the form of the prompts and the dialogs to edit an
+  entry and to suggest an example take their sizes in proportion to the
+  font, so a bigger font gives them more room.
+- The `wl-paste` processes that the history stops are waited for (no
+  zombies left until py-abbr ends), and commands still waiting in the
+  window are dropped when it quits.
 
 ## 4.10.0 — 2026-12-12
 

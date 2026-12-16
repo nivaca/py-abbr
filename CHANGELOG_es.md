@@ -78,6 +78,12 @@ Las versiones publicadas están en
   archivo de configuración, sin Qt, pasan a `py_abbr_settings_io.py`; los
   iconos dibujados a `py_abbr_icons.py`, la lista de resultados a
   `py_abbr_results.py` y el icono de la bandeja a `py_abbr_tray.py`.
+- El diálogo de configuración, el formulario de las preguntas y los
+  diálogos para editar una entrada y sugerir un ejemplo toman su tamaño en
+  proporción a la letra: con una letra más grande tienen más sitio.
+- Se espera a los procesos de `wl-paste` que el historial detiene (ya no
+  quedan zombis hasta que py-abbr termina), y las órdenes que aún esperan
+  en la ventana se descartan al salir.
 
 ## 4.10.0 — 2026-12-12
 

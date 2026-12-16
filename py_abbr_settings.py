@@ -40,7 +40,7 @@ from py_abbr_match import LAZY_TIMEOUT
 from py_abbr_ai import AI_DEFAULTS, TIMEOUT_RANGE, ai_settings, ask
 from py_abbr_template import (ABBR_TEXTS, ask_prompts, asks_ai, expand, needs_input,
                                runs_command)
-from py_abbr_widgets import ShortcutField, expanding, hint, one_key_edit
+from py_abbr_widgets import ShortcutField, by_font, expanding, hint, one_key_edit
 from py_abbr_app import autostart_enabled, set_autostart
 from py_abbr_form import apply_config_look, run_form
 from py_abbr_i18n import LANGUAGE_NAMES, LANGUAGES, tr, translate_widgets
@@ -306,7 +306,7 @@ class SettingsDialog(QDialog):
         super().__init__()
         self.setWindowTitle("py-abbr Settings")
         self.setWindowIcon(QIcon.fromTheme("edit-paste"))
-        self.resize(940, 600)
+        self.resize(*by_font(self, 940, 600))  # con la letra: más grande si ella lo es
         self.path = CONFIG_FILE
         self.entries: list[dict] = []
         self.removed: list[tuple[int, dict]] = []  # (index, entry), for Undo
@@ -1031,7 +1031,7 @@ class SettingsDialog(QDialog):
 
         self.arg_edit = QLineEdit(placeholderText="text typed after the abbreviation")
         self.preview = QPlainTextEdit(readOnly=True)
-        self.preview.setMaximumHeight(90)
+        self.preview.setMaximumHeight(*by_font(self.preview, 90))  # unas cinco líneas
 
         self.editor = QGroupBox("Abbreviation")
         form = QFormLayout(self.editor)

@@ -40,6 +40,16 @@ def hint(html: str) -> QLabel:
     return expanding(label)
 
 
+BASE_LINE_PX = 18  # the line height of Plasma's usual font (Noto Sans 10), at 96 dpi
+
+
+def by_font(widget: QWidget, *px: int) -> list[int]:
+    """Sizes given for the usual font, grown or shrunk with widget's font. (Qt itself
+    doubles them on a screen at scale 2: this is for a bigger or smaller font.)"""
+    ratio = max(1, widget.fontMetrics().height()) / BASE_LINE_PX
+    return [round(n * ratio) for n in px]
+
+
 def one_key_edit() -> QKeySequenceEdit:
     """A field for one key combination (not a sequence of several)."""
     edit = QKeySequenceEdit()

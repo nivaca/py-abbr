@@ -11,6 +11,7 @@ from py_abbr_qt.QtWidgets import (QDialog, QDialogButtonBox, QFormLayout, QLineE
                                   QPlainTextEdit, QVBoxLayout)
 
 from py_abbr_i18n import tr, translate_widgets
+from py_abbr_widgets import by_font
 
 
 class EntryDialog(QDialog):
@@ -19,7 +20,7 @@ class EntryDialog(QDialog):
     def __init__(self, item: dict, parent=None):
         super().__init__(parent)
         self.setWindowTitle("Edit the Entry")
-        self.resize(560, 360)
+        self.resize(*by_font(self, 560, 360))  # con la letra: más grande si ella lo es
         layout = QVBoxLayout(self)
         form = QFormLayout()
         layout.addLayout(form)

@@ -740,6 +740,11 @@ converting the new double quotes again.</p>
         ("effort", c(f'"{a["effort"]}"'), 'Only for the API: "low", "medium", "high", '
          '"xhigh" or "max". Empty: the default of the model.'),
     ]
+    def option_rows(rows) -> str:
+        """The rows of a table of options: the name, its value now, what it does."""
+        return "".join(f"<tr><td class=nowrap>{c(n)}</td><td class=nowrap>{v}</td>"
+                       f"<td>{escape(d)}</td></tr>" for n, v, d in rows)
+
     field_rows = [
         ("text", "The template, with placeholders. The only required field."),
         ("description", "Shown under the result in KRunner, and searched from 3 letters."),
@@ -774,24 +779,24 @@ by hand are lost.</p>
 <p>Under {c("[settings]")} (the second column is your value now):</p>
 <div class="scroll"><table>
 <tr><th>Setting</th><th>Now</th><th>Meaning</th></tr>
-{"".join(f"<tr><td class=nowrap>{c(n)}</td><td class=nowrap>{v}</td><td>{escape(d)}</td></tr>" for n, v, d in settings_rows)}
+{option_rows(settings_rows)}
 </table></div>
 <p>Under {c("[window]")}, the options of the window without KRunner (also in the tabs
 Window, Look and Keys of {b("settings")}); the window takes a change at once:</p>
 <div class="scroll"><table>
 <tr><th>Setting</th><th>Now</th><th>Meaning</th></tr>
-{"".join(f"<tr><td class=nowrap>{c(n)}</td><td class=nowrap>{v}</td><td>{escape(d)}</td></tr>" for n, v, d in window_rows)}
+{option_rows(window_rows)}
 </table></div>
 <p>Under {c("[clipboard]")}, py-abbr's clipboard history ({b("clip")}; also in the tab
 Clipboard of {b("settings")}):</p>
 <div class="scroll"><table>
 <tr><th>Setting</th><th>Now</th><th>Meaning</th></tr>
-{"".join(f"<tr><td class=nowrap>{c(n)}</td><td class=nowrap>{v}</td><td>{escape(d)}</td></tr>" for n, v, d in clipboard_rows)}
+{option_rows(clipboard_rows)}
 </table></div>
 <p>Under {c("[ai]")}, how the {c("ai")} field and the {c("|ai(…)")} filter ask Claude:</p>
 <div class="scroll"><table>
 <tr><th>Setting</th><th>Now</th><th>Meaning</th></tr>
-{"".join(f"<tr><td class=nowrap>{c(n)}</td><td class=nowrap>{v}</td><td>{escape(d)}</td></tr>" for n, v, d in ai_rows)}
+{option_rows(ai_rows)}
 </table></div>
 <p>Under {c("[abbr]")}, each abbreviation is a simple line, {c('em = "—"')}, or a table
 ({c("[abbr.name]")}) with these fields. The simple lines must come before the tables.

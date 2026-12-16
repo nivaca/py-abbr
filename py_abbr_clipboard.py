@@ -410,6 +410,17 @@ def read_wayland(source: str, state: str, max_bytes: int, images: bool,
     return event
 
 
+def end(process: subprocess.Popen, wait: float = 1.0) -> None:
+    """Stop process and collect it (otherwise it stays as a zombie until py-abbr ends);
+    killed if it doesn't stop in wait seconds."""
+    process.terminate()
+    try:
+        process.wait(wait)
+    except subprocess.TimeoutExpired:
+        process.kill()
+        process.wait()
+
+
 def wayland_can_watch() -> bool:
     """Whether the compositor lets wl-paste watch the clipboard (data control)."""
     if not os.environ.get("WAYLAND_DISPLAY") or not which("wl-paste"):
@@ -422,7 +433,7 @@ def wayland_can_watch() -> bool:
             probe.wait(0.5)
             return False
         except subprocess.TimeoutExpired:
-            probe.terminate()
+            end(probe)
             return True
     except OSError:
         return False
@@ -530,7 +541,7 @@ class Watcher:
 
     def stop(self) -> None:
         for process in self.processes:
-            process.terminate()
+            end(process)
         self.processes = []
 
     # ---- deciding (main loop)

@@ -473,6 +473,21 @@ class Settings(unittest.TestCase):
         self.assertEqual(support.CONFIG.read_text().split("[abbr]")[0].splitlines()[1:],
                          before.split("[abbr]")[0].splitlines()[1:])
 
+    def test_sizes_follow_the_font(self):
+        """A bigger font makes the dialogs bigger (on top of the scale of the screen,
+        which Qt applies itself)."""
+        from py_abbr_qt.QtWidgets import QWidget
+        from py_abbr_widgets import by_font
+
+        w = QWidget()
+        small = by_font(w, 940, 600)
+        font = w.font()
+        font.setPointSizeF(font.pointSizeF() * 2)
+        w.setFont(font)
+        big = by_font(w, 940, 600)
+        self.assertGreater(big[0], small[0] * 1.6)
+        self.assertGreater(big[1], small[1] * 1.6)
+
     def test_every_option_marks_a_change(self):
         """Changing any option of BOUND marks the dialog as changed (Apply, the question
         when closing)."""
