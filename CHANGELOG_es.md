@@ -5,6 +5,13 @@ Las versiones publicadas están en
 [GitHub](https://github.com/nivaca/py-abbr/releases) y, desde la 4.2.0, en
 [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
+## Sin publicar
+
+- **Acerca de py-abbr**, en el menú del icono de la bandeja: la versión,
+  el autor, la licencia y los enlaces (el código, el DOI de Zenodo, el
+  software de otros), con **Copiar las versiones** para avisar de un error
+  (`py_abbr_about.py`).
+
 ## 4.11.0 — 2026-12-16
 
 - **Un límite para las imágenes del historial.** `max_images_mb` en

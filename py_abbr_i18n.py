@@ -365,6 +365,20 @@ ES = {
     "a note, also found by clip": "una nota, que clip también encuentra",
     # first steps
     "Welcome to py-abbr": "Bienvenido a py-abbr", "First Steps…": "Primeros pasos…",
+    "About py-abbr": "Acerca de py-abbr",
+    "Abbreviations, filters and a clipboard history, in a window of its own and in KRunner.":
+        "Abreviaturas, filtros y un historial del portapapeles, en una ventana propia y en "
+        "KRunner.",
+    "Made by {}, Universidad de los Andes, Bogotá.":
+        "Hecho por {}, Universidad de los Andes, Bogotá.",
+    "Free software, under the GNU General Public License, version 3 or later.":
+        "Software libre, bajo la Licencia Pública General de GNU, versión 3 o posterior.",
+    "The code:": "El código:", "Every version, with its DOI:": "Cada versión, con su DOI:",
+    "Software of others that py-abbr uses or learnt from":
+        "El software de otros que py-abbr usa o del que aprendió",
+    "Copy Versions": "Copiar las versiones",
+    "Copied": "Copiado",
+    "For a bug report: py-abbr, Python and Qt": "Para avisar de un error: py-abbr, Python y Qt",
     "<p>py-abbr expands abbreviations. In its window, write the name of one (try "
     "<code>isod</code>, today's date) and press Enter: the result is copied. Ctrl+Enter "
     "pastes it where you were writing.</p><p>Write <code>help</code> in the window for "

@@ -442,6 +442,11 @@ again.
 
 ![The dialog First steps: the shortcut and the start with the session](docs/img/welcome_en.png)
 
+In the same menu, **About py-abbr** shows the version, the licence and the links of the
+project (the code, the releases on Zenodo, the software of others it uses). Its button
+**Copy Versions** puts on the clipboard the versions of py-abbr, Python and Qt, for a
+bug report.
+
 In the window you do not write the keyword: write `isod`, `sig Ana`, `|upper text`,
 `case text`, `clip word`, `settings` or `help` directly. Like KRunner, the window is only
 the search line while nothing is written, and the results open below it when you start

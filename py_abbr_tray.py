@@ -53,6 +53,7 @@ def make_tray(window: Launcher) -> QSystemTrayIcon:
         ("help-hint", "First Steps…", window.welcome),
         ("help-contents", "Help", lambda: run_builtin(cfg, "help")),
         ("view-list-details", "py-abbr List", lambda: run_builtin(cfg, "list")),
+        ("help-about", "About py-abbr", window.about),
         (None, None, None),
         ("media-playback-start", "Resume History", window.resume_history),
         (None, None, None),

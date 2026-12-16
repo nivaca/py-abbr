@@ -705,6 +705,23 @@ class Window(unittest.TestCase):
             tray.hide()
             self.window.clip_watcher = None
 
+    def test_about_in_the_tray(self):
+        # “About py-abbr” after the list, and it opens the dialog
+        import py_abbr_about
+        shown = []
+        saved = py_abbr_about.show_about
+        py_abbr_about.show_about = lambda parent=None: shown.append(True)
+        tray = W.make_tray(self.window)
+        try:
+            texts = [a.text() for a in tray.menu.actions()]
+            self.assertEqual(texts[texts.index("py-abbr List") + 1], "About py-abbr")
+            tray.menu.actions()[texts.index("About py-abbr")].trigger()
+            self.assertEqual(shown, [True])
+            self.assertFalse(self.window.isVisible())
+        finally:
+            tray.hide()
+            py_abbr_about.show_about = saved
+
     def test_tray_marks_a_password(self):
         tray = W.make_tray(self.window)
         self.window.tray = tray

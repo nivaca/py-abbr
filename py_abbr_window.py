@@ -1123,6 +1123,13 @@ class Launcher(QWidget):
         show_welcome()
         self.popup()
 
+    def about(self) -> None:
+        """Close the window and show who made py-abbr, and where it lives (tray menu)."""
+        from py_abbr_about import show_about  # (solo cuando se pide)
+
+        self.hide()
+        show_about()
+
     def open_settings(self) -> None:
         """Close the window and open the settings dialog (Ctrl+,)."""
         self.hide()

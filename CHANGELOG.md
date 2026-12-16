@@ -4,6 +4,13 @@ All notable changes to py-abbr, called krunner-abbr until 3.0.0. The
 releases are on [GitHub](https://github.com/nivaca/py-abbr/releases) and,
 since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
+## Unreleased
+
+- **About py-abbr**, in the menu of the tray icon: the version, the
+  author, the licence and the links (the code, the Zenodo DOI, the
+  software of others), with **Copy Versions** for a bug report
+  (`py_abbr_about.py`).
+
 ## 4.11.0 — 2026-12-16
 
 - **A limit for the pictures of the history.** `max_images_mb` in
