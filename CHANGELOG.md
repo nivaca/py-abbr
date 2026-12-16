@@ -4,7 +4,7 @@ All notable changes to py-abbr, called krunner-abbr until 3.0.0. The
 releases are on [GitHub](https://github.com/nivaca/py-abbr/releases) and,
 since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
-## Unreleased
+## 4.11.0 — 2026-12-16
 
 - **A limit for the pictures of the history.** `max_images_mb` in
   `[clipboard]` (tab Clipboard, "All pictures", 100 MB by default) caps

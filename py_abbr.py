@@ -24,7 +24,7 @@ from py_abbr_ai import ask  # noqa: E402
 from py_abbr_template import (sends_to_ai, ask_prompts, collect_answers, expand, is_lazy,  # noqa: E402
                                    needs_input, terminal_prompt)
 
-__version__ = "4.10.0"
+__version__ = "4.11.0"
 
 SUBTEXT_MAX = 80
 

@@ -5,7 +5,7 @@ Las versiones publicadas están en
 [GitHub](https://github.com/nivaca/py-abbr/releases) y, desde la 4.2.0, en
 [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
-## Sin publicar
+## 4.11.0 — 2026-12-16
 
 - **Un límite para las imágenes del historial.** `max_images_mb` en
   `[clipboard]` (pestaña Portapapeles, “Todas las imágenes”, 100 MB por
