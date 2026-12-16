@@ -10,7 +10,7 @@ small window of its own that works on other desktops.  Until the
 version 3.0.0 it was called krunner-abbr.  It came from a
 daily need: I write LaTeX, Latin and Spanish texts, and I was tired of
 typing the same dates, signatures, citation commands and quotation marks
-by hand.  Here I explain how it was made, in thirty-one stages.
+by hand.  Here I explain how it was made, in thirty-two stages.
 
 py-abbr is free software, under the GNU General Public License,
 version 3 or later.  It is written in Python, which is under the Python
@@ -921,10 +921,51 @@ says where the password is.  The dot is drawn on the same grid as the
 glyph, so it keeps its place at twice the size, and a test checks its
 colour at 22 and at 44 pixels.
 
+32. A review, and the code put in order
+---------------------------------------
+
+After 4.10.0 I went through the whole program, looking for what could be
+better, and made a list of thirty-one points, the bugs first.  Some were
+real.  A chain of filters was read by its letters, so `|shuffle` was
+taken for `|sh`, the shell filter, and waited for Enter.  A value of the
+wrong type in the configuration file, written by hand, left the settings
+half applied; now each value is checked and a wrong one gets its
+default.  Loading a file that had only some of the settings stopped the
+dialog with an error.  The packages that mock rebuilds came out
+unsigned.  On X11 the history could put back an old entry over
+something copied just after.  Each of these got its test.
+
+Then came smaller repairs.  The history closes its connections to the
+database, and at start it deletes the picture files that no entry uses.
+Every key in the window did less work: the usage file is read once per
+query, and what each template uses is kept until the abbreviations
+change.  The release script now checks first that GitHub has nothing
+this copy lacks, prepares the deposit for Zenodo before anything is
+pushed, and pushes `main` and the tag together, so that a failure cannot
+leave half a release.
+
+The two biggest files, the window and the settings dialog, had almost
+two thousand lines each.  I took out of them what stands alone: the
+reading and writing of the configuration, which needs no Qt, the drawn
+icons, the list of results and the tray icon, each in a module of its
+own.  The dialog had two long lists of lines, one to fill each option
+and one to read it back; now one table says which widget holds which
+option, and a test sets every option to something not its default and
+checks that it comes back the same.  Some code was written twice, like
+the field of a global shortcut in the welcome and settings dialogs, and
+now is written once.
+
+Two rules of mine were not kept everywhere: the Spanish texts used angle
+quotes, and some modules had their description in English.  Both were
+changed; the `quotes` filter still writes angle quotes when it is asked
+to, since that is its work.  Last, the history got a limit for all its
+pictures together, 100 MB by default (`max_images_mb`): past it the
+oldest go, but not the pinned ones nor the last one copied.
+
 Testing
 -------
 
-The program has 273 tests in `tests/`.  They check the filters, the
+The program has 297 tests in `tests/`.  They check the filters, the
 templates (arguments, clipboard, questions, cursor), the matching of a
 query, the engine (results, copying, pasting with the keys of a terminal,
 and that the clipboard is read only once), the options of the window
@@ -937,7 +978,10 @@ install script writes.
 They use a copy of the example configuration and a fake desktop, so they
 never touch the real clipboard.  `tools/test.py` runs them all at the
 same time, each file in a process of its own, in about one second, and
-the RPM runs them too when it is built.  So do the AppImage and the
+the RPM runs them too when it is built.  Some go round on purpose:
+every option and every field of an abbreviation is set in the settings
+dialog, saved and read again, and the steps of `tools/release.py` are
+checked to keep their order without publishing anything.  So do the AppImage and the
 Flatpak, each with its own Python and libraries, before they are packed;
 then each package is run once more with an empty home folder.
 
@@ -948,4 +992,4 @@ KRunner's queries by D-Bus after each change, the single copy of the
 window was tried through D-Bus without a screen, and the scripts
 `install.py` and `uninstall.py` were run in temporary folders, next to the
 old shell scripts, also as the AppImage runs them.  The program now has
-129 files, around 31,600 lines, 19,900 of them in Python (and the two manuals, 5,500 lines of LaTeX).
+135 files, around 32,700 lines, 20,900 of them in Python (and the two manuals, 5,600 lines of LaTeX).
