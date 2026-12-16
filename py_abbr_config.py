@@ -154,10 +154,12 @@ CLIPBOARD_DEFAULTS = {
     "exclude": [],           # programs (window classes) whose copies are not kept
     "ignore": [],            # regular expressions: texts that match are not kept
     "max_age_days": 0,       # entries older than this are forgotten (pinned ones stay); 0: never
+    "max_images_mb": 100,    # all the pictures together; past it the oldest go (pinned stay); 0: no limit
 }
 HISTORIES = ("own", "klipper")
 MAX_ITEMS_RANGE = (10, 5000)
 MAX_AGE_DAYS = 3650
+MAX_IMAGES_MB = 100_000  # (100 GB: lo que pase de ahí es un error)
 
 
 def clipboard_settings(table: dict) -> dict:
@@ -186,6 +188,7 @@ def clipboard_settings(table: dict) -> dict:
     out["max_items"] = min(max(out["max_items"], MAX_ITEMS_RANGE[0]), MAX_ITEMS_RANGE[1])
     out["max_size_mb"] = min(max(out["max_size_mb"], 0.1), 100.0)
     out["max_age_days"] = min(max(out["max_age_days"], 0), MAX_AGE_DAYS)
+    out["max_images_mb"] = min(max(out["max_images_mb"], 0), MAX_IMAGES_MB)
     return out
 
 

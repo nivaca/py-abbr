@@ -6,6 +6,10 @@ since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
 ## Unreleased
 
+- **A limit for the pictures of the history.** `max_images_mb` in
+  `[clipboard]` (tab Clipboard, "All pictures", 100 MB by default) caps
+  the size of all the pictures together; past it, the oldest go. The
+  pinned ones and the last one copied stay, and 0 means no limit.
 - **`ex |shuffle` shows its result again.** A chain was taken for a shell
   command (or a question to Claude) whenever its text had `|sh` (or `|ai`)
   in it, so `|shuffle` waited for Enter. The filters are now read by name.

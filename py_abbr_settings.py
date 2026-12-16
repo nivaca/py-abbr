@@ -33,7 +33,7 @@ from py_abbr_qt.QtWidgets import (
 
 from py_abbr_config import (
     COLOR_SCHEMES, CONFIG_FILE, DEFAULT_PREFIX, EXAMPLE_CONFIG,
-    MAX_AGE_DAYS, MAX_ITEMS_RANGE, OPACITY_RANGE, PASTE_DELAY_RANGE, PREVIEW_LINES_RANGE, RECENT_RANGE, ROWS_RANGE, SETTINGS_TAB_FILE, Added, clipboard_settings,
+    MAX_AGE_DAYS, MAX_IMAGES_MB, MAX_ITEMS_RANGE, OPACITY_RANGE, PASTE_DELAY_RANGE, PREVIEW_LINES_RANGE, RECENT_RANGE, ROWS_RANGE, SETTINGS_TAB_FILE, Added, clipboard_settings,
     WIDTH_RANGE, WINDOW_DEFAULTS, WINDOW_KEYS, as_list, atomic_write, migrate_old_folders, window_settings,
 )
 from py_abbr_filters import FILTERS, markdown_to_html, one_line
@@ -244,6 +244,7 @@ BOUND = (
     ("clipboard", "primary", "clip_primary_check"),
     ("clipboard", "sync_selection", "clip_sync_check"),
     ("clipboard", "max_age_days", "clip_age_spin"),
+    ("clipboard", "max_images_mb", "clip_images_spin"),
 )
 
 
@@ -512,6 +513,14 @@ class SettingsDialog(QDialog):
             "The pinned entries are always kept. Bigger copies are not kept.")
         self.clip_images_check = QCheckBox("Keep pictures too")
         form.addRow("Pictures:", self.clip_images_check)
+        self.clip_images_spin = QSpinBox(minimum=0, maximum=MAX_IMAGES_MB, singleStep=50,
+                                         suffix=" MB", specialValueText="No limit")
+        form.addRow("All pictures:", self.clip_images_spin)
+        # sin imágenes, su límite no cuenta
+        self.clip_images_check.toggled.connect(self.clip_images_spin.setEnabled)
+        self._tip(form,
+            "The size of all the pictures of the history together. Past it, the oldest "
+            "ones go; the pinned ones and the last one copied stay.")
         self.clip_keep_check = QCheckBox("Put the last entry back when the clipboard empties")
         form.addRow("Contents:", self.clip_keep_check)
         self._tip(form,
@@ -556,6 +565,7 @@ class SettingsDialog(QDialog):
 
     def _load_clipboard(self, clipboard: dict) -> None:
         self.put_bound("clipboard", clipboard)
+        self.clip_images_spin.setEnabled(clipboard["images"])
         # las listas: una por línea, o separadas por comas
         self.clip_exclude_edit.setText(", ".join(clipboard["exclude"]))
         self.clip_ignore_edit.setPlainText("\n".join(clipboard["ignore"]))

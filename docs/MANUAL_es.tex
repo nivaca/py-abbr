@@ -1164,6 +1164,11 @@ guardan nunca, o solo como se indique:
   (\texttt{max\_age\_days}), las entradas que no se usan en tantos días se
   borran; las fijadas se quedan. Con 0 (\menu{Nunca}, lo predeterminado)
   se guardan siempre.
+\item[Demasiadas imágenes.]\index{max_images_mb@\texttt{max\_images\_mb}}
+  Todas las imágenes del historial juntas ocupan a lo sumo 100~MB
+  (\menu{Todas las imágenes}, \texttt{max\_images\_mb}); si se pasa,
+  salen las más viejas. Las fijadas y la última copiada se quedan. Con 0
+  no hay límite.
 \item[Cualquier cosa, por un rato.] En el menú del icono de la bandeja,
   \menu{Pausar el historial} no guarda nada durante 5 minutos
   (\menu{Durante 5 minutos}), una hora (\menu{Durante una hora}) o hasta
@@ -1243,6 +1248,7 @@ sync_selection = false
 exclude = []
 ignore = []
 max_age_days = 0
+max_images_mb = 100
 \end{verbatim}
 
 \begin{longtable}{@{}>{\raggedright}p{0.25\textwidth}>{\raggedright}p{0.14\textwidth}p{0.53\textwidth}@{}}
@@ -1276,6 +1282,9 @@ texto copiado que coincida con alguna no se guarda, por ejemplo
 invertidas se queden.\\
 \texttt{max\_age\_days} & \texttt{0} & Las entradas que no se usan en
 tantos días se olvidan (las fijadas se quedan). \texttt{0}: nunca.\\
+\texttt{max\_images\_mb} & \texttt{100} & Todas las imágenes juntas
+ocupan a lo sumo tantos MB; si se pasa, salen las más viejas (las fijadas
+y la última copiada se quedan). \texttt{0}: sin límite.\\
 \bottomrule
 \end{longtable}
 
@@ -2311,7 +2320,7 @@ El historial del portapapeles (sección~\ref{sec:clipboard}) y el atajo
 que lo abre. \menu{Historial} elige entre \menu{El de py-abbr} y
 \menu{El de Klipper (Plasma)}; \menu{Guardar} y \menu{Como máximo} son
 \texttt{max\_items} y \texttt{max\_size\_mb}; \menu{Imágenes},
-\texttt{images}; \menu{Contenido}, \texttt{keep\_contents};
+\texttt{images}, y \menu{Todas las imágenes}, \texttt{max\_images\_mb}; \menu{Contenido}, \texttt{keep\_contents};
 \menu{Selección}, \texttt{primary} y \texttt{sync\_selection};
 \menu{Menos de}, \texttt{exclude} (separados por comas); \menu{No si
 coincide con}, \texttt{ignore} (una por línea); \menu{Olvidar tras},

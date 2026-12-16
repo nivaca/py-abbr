@@ -445,7 +445,8 @@ class Settings(unittest.TestCase):
             "clipboard": {"history": "klipper", "max_items": 300, "max_size_mb": 2.5,
                           "images": False, "keep_contents": False, "primary": True,
                           "sync_selection": True, "exclude": ["keepassxc", "kate"],
-                          "ignore": ["^secret", "x+"], "max_age_days": 30},
+                          "ignore": ["^secret", "x+"], "max_age_days": 30,
+                          "max_images_mb": 250},
             "ai": {"backend": "api", "model": "m1", "timeout": 90.0,
                    "command": "/opt/claude", "effort": "high"},
         }

@@ -7,6 +7,11 @@ Las versiones publicadas están en
 
 ## Sin publicar
 
+- **Un límite para las imágenes del historial.** `max_images_mb` en
+  `[clipboard]` (pestaña Portapapeles, “Todas las imágenes”, 100 MB por
+  omisión) limita lo que ocupan juntas todas las imágenes; si se pasa,
+  salen las más viejas. Las fijadas y la última copiada se quedan, y 0
+  quiere decir sin límite.
 - **`ex |shuffle` vuelve a mostrar su resultado.** Una cadena se tomaba por
   una orden de la terminal (o por una pregunta a Claude) siempre que su
   texto tuviera `|sh` (o `|ai`), así que `|shuffle` esperaba a Enter. Ahora

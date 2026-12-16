@@ -210,6 +210,11 @@ ES = {
     "The pinned entries are always kept. Bigger copies are not kept.":
         "Las entradas fijadas se guardan siempre. Lo copiado más grande no se guarda.",
     "Keep pictures too": "Guardar también imágenes", "Pictures:": "Imágenes:",
+    "All pictures:": "Todas las imágenes:", "No limit": "Sin límite",
+    "The size of all the pictures of the history together. Past it, the oldest "
+    "ones go; the pinned ones and the last one copied stay.":
+        "Lo que ocupan juntas todas las imágenes del historial. Si se pasa, salen las "
+        "más viejas; las fijadas y la última copiada se quedan.",
     "Put the last entry back when the clipboard empties":
         "Devolver la última entrada cuando el portapapeles se vacía",
     "Contents:": "Contenido:",

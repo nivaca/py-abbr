@@ -691,6 +691,9 @@ converting the new double quotes again.</p>
          "text that matches one is not kept."),
         ("max_age_days", c(str(k["max_age_days"])), "Entries not used for so many days are "
          "forgotten (the pinned ones stay). 0: never."),
+        ("max_images_mb", c(str(k["max_images_mb"])), "All the pictures together take at "
+         "most so many MB: past it, the oldest go (the pinned ones and the last one copied "
+         "stay). 0: no limit."),
     ]
     window_rows = [
         ("font", c(f'"{w["font"]}"'), 'A font family, like "Noto Serif". Empty: the font '

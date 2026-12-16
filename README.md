@@ -590,6 +590,9 @@ session (tab Window of the settings). It is saved in
   that some sites send, or `(?i)iban` for anything that names an IBAN.
 - **Old entries.** With "Forget after" (`max_age_days`), the entries that you did not use
   for so many days are deleted; the pinned ones stay. 0 (the default) keeps them.
+- **Too many pictures.** All the pictures of the history together take at most 100 MB
+  ("All pictures", `max_images_mb`); past it, the oldest go. The pinned ones and the last
+  one copied stay. 0 means no limit.
 - **Anything, for a while.** In the menu of the tray icon, **Pause History** keeps nothing
   for 5 minutes, an hour, or until you choose **Resume History**; the tooltip of the icon
   says it while it is paused. From a script, `py-abbr app --pause-history 10` (minutes;
@@ -820,6 +823,7 @@ sync_selection = false
 exclude = []
 ignore = []
 max_age_days = 0
+max_images_mb = 100
 ```
 
 | Setting | Default | Meaning |
@@ -834,6 +838,7 @@ max_age_days = 0
 | `exclude` | `[]` | Programs (window class or desktop file name) whose copies are not kept, for example `["org.keepassxc.keepassxc"]`. |
 | `ignore` | `[]` | Regular expressions (Python syntax): a copied text that matches one of them is not kept, for example `['^\d{6}$']`. Write them between single quotes, so the backslashes stay. |
 | `max_age_days` | `0` | The entries not used for so many days are forgotten (the pinned ones stay). `0`: never. |
+| `max_images_mb` | `100` | All the pictures together take at most so many MB; past it, the oldest go (the pinned ones and the last one copied stay). `0`: no limit. |
 
 ### `[ai]`
 

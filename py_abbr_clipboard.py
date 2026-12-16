@@ -221,6 +221,31 @@ class History:
                 self._forget_file(db, row["file"])
         return len(old)
 
+    def limit_images(self, max_mb: int, keep: int | None = None) -> int:
+        """Delete the oldest pictures (by last use) until all of them together take at
+        most max_mb MB; the pinned ones stay, and count, and so does the entry keep (the
+        picture just copied, even if it alone is bigger). 0: no limit. How many went."""
+        if max_mb <= 0 or not self.path.exists():
+            return 0
+        limit, gone = max_mb * 1_000_000, 0
+        with self._db() as db:
+            total = db.execute("SELECT COALESCE(SUM(size), 0) FROM items "
+                               "WHERE kind='image'").fetchone()[0]
+            if total <= limit:
+                return 0
+            # las más viejas primero, hasta bajar del límite
+            for row in db.execute("SELECT id, file, size FROM items WHERE kind='image' "
+                                  "AND pinned=0 ORDER BY used ASC").fetchall():
+                if total <= limit:
+                    break
+                if row["id"] == keep:
+                    continue
+                db.execute("DELETE FROM items WHERE id=?", (row["id"],))
+                self._forget_file(db, row["file"])
+                total -= row["size"] or 0
+                gone += 1
+        return gone
+
     def sweep_images(self, min_age: float = 3600) -> int:
         """Delete the picture files that no entry uses any more: left by a save that
         failed halfway, or by a history deleted as a file. Only those older than
@@ -481,6 +506,7 @@ class Watcher:
         """Start watching; returns how ("wayland", "xcb" or "" if it can't)."""
         self.stop()  # (the changes come to GLib's main loop, which Qt's runs too)
         self.history.forget_older(self.settings()["max_age_days"])
+        self.history.limit_images(self.settings()["max_images_mb"])  # if it was lowered
         self.history.sweep_images()  # los archivos que ninguna entrada usa ya
         if self.backend is None:
             if wayland_can_watch():
@@ -619,8 +645,11 @@ class Watcher:
         max_bytes = int(settings["max_size_mb"] * 1_000_000)
         source = event.get("source", "clipboard")
         if event.get("image") and settings["images"]:
-            return self.history.add_image(event["image"], event.get("mime", "image/png"),
+            kept = self.history.add_image(event["image"], event.get("mime", "image/png"),
                                           source, settings["max_items"], max_bytes, app)
+            # el total de las imágenes: la nueva cuenta, y salen las más viejas
+            self.history.limit_images(settings["max_images_mb"], keep=kept)
+            return kept
         if event.get("text") is not None:
             text = event["text"]
             # lo que py-abbr pega y luego quita, y lo que el usuario no quiere guardar

@@ -129,9 +129,10 @@ class Settings(unittest.TestCase):
 
     def test_patterns_keep_their_case_and_bad_ones_go(self):
         s = clipboard_settings({"ignore": [r"^\d{6}$", "(unclosed", "PIN \\w+", " "],
-                                "max_age_days": -3})
+                                "max_age_days": -3, "max_images_mb": -5})
         self.assertEqual(s["ignore"], [r"^\d{6}$", "PIN \\w+"])
-        self.assertEqual(s["max_age_days"], 0)
+        self.assertEqual((s["max_age_days"], s["max_images_mb"]), (0, 0))
+        self.assertEqual(clipboard_settings({})["max_images_mb"], 100)
 
 
 class ReadWayland(unittest.TestCase):
@@ -277,6 +278,32 @@ class WatcherTest(TempHistory):
         self.assertEqual(self.history.sweep_images(min_age=-1), 1)
         self.assertEqual([p.name for p in self.history.images.iterdir()],
                          [self.history.get(kept)["file"]])
+
+    def test_pictures_take_at_most_max_images_mb(self):
+        """Past the limit the oldest pictures go; the pinned one and the last one stay,
+        and so do the texts."""
+        big = [PNG + bytes([n]) * 600_000 for n in range(3)]  # 0.6 MB each
+        first = self.history.add_image(big[0], "image/png")
+        self.history.pin(first, True)
+        second = self.history.add_image(big[1], "image/png")
+        self.history.add_text("a text")
+        last = self.history.add_image(big[2], "image/png")
+        self.assertEqual(self.history.limit_images(0), 0)  # 0: no limit
+        self.assertEqual(self.history.limit_images(1, keep=last), 1)
+        self.assertIsNone(self.history.get(second))
+        self.assertEqual(sorted(i["id"] for i in self.history.items() if i["kind"] == "image"),
+                         sorted([first, last]))
+        self.assertIn("a text", [i["text"] for i in self.history.items()])
+        self.assertEqual(len(list(self.history.images.iterdir())), 2)  # its file went too
+
+    def test_the_watcher_keeps_the_pictures_in_their_limit(self):
+        w = self.watcher(max_images_mb=1)
+        for n in range(3):
+            w.keep({"source": "clipboard", "image": PNG + bytes([n]) * 600_000,
+                    "mime": "image/png"})
+        sizes = [i["size"] for i in self.history.items() if i["kind"] == "image"]
+        self.assertEqual(len(sizes), 1)  # 1.2 MB is too much: only the last one
+        self.assertEqual(self.history.items()[0]["kind"], "image")
 
     def test_connections_are_closed(self):
         import gc

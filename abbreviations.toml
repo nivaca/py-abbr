@@ -169,6 +169,7 @@ sync_selection = false # what is selected is copied, and what is copied is selec
 exclude = []           # programs whose copies are not kept, e.g. ["org.keepassxc.keepassxc"]
 ignore = []            # regular expressions: texts that match are not kept, e.g. ['^\d{6}$']
 max_age_days = 0       # forget entries not used for so many days (pinned stay); 0 = never
+max_images_mb = 100    # all the pictures together; past it the oldest go (pinned stay); 0 = no limit
 
 [abbr]
 # --- dates & times
