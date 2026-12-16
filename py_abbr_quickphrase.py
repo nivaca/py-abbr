@@ -23,9 +23,9 @@ espacio, y la frase, entre comillas y con escapes si tiene espacios o saltos de 
 
 import os
 import sys
-import tempfile
 from pathlib import Path
 
+from py_abbr_config import atomic_write
 from py_abbr_template import PLACEHOLDER_RE, expand, split_cursor, with_includes
 
 DATA_HOME = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
@@ -125,18 +125,8 @@ def write_if_changed(path: Path, text: str) -> bool:
     """Write text to path unless it has it already; whether it wrote."""
     if path.exists() and path.read_text() == text:
         return False
-    path.parent.mkdir(parents=True, exist_ok=True)
-    # un nombre propio: el diálogo y la ventana pueden escribirlo a la vez; y fcitx5
-    # nunca lee medio archivo
-    fd, tmp = tempfile.mkstemp(prefix=".py-abbr-", suffix=".tmp", dir=path.parent)
-    try:
-        with os.fdopen(fd, "w") as f:
-            f.write(text)
-        os.chmod(tmp, 0o644)
-        os.replace(tmp, path)
-    except BaseException:
-        Path(tmp).unlink(missing_ok=True)
-        raise
+    # el diálogo y la ventana pueden escribirlo a la vez; y fcitx5 nunca lee medio archivo
+    atomic_write(path, text)
     return True
 
 

@@ -403,6 +403,7 @@ ES = {
     "Copied the template of “{}”": "Copiada la plantilla de «{}»",
     "“{}” failed": "«{}» falló",
     "Copied, but could not paste": "Copiado, pero no se pudo pegar",
+    "Could not copy": "No se pudo copiar", "error": "error",
     "“{}” produced no output": "«{}» no dio ningún resultado",
     "Nothing was copied.": "No se copió nada.",
     # ---- themes

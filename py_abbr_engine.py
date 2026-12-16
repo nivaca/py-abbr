@@ -24,7 +24,7 @@ from py_abbr_config import Config, Usage
 from py_abbr_clipboard import History, describe, mark_pasting
 from py_abbr_desktop import (debug, get_clipboard, get_clipboard_history, notify, open_url,
                                   paste_clipboard, set_clipboard, set_clipboard_image)
-from py_abbr_filters import (FILTERS, deaccent, markdown_to_html, one_line,
+from py_abbr_filters import (FILTERS, slow_filters, deaccent, markdown_to_html, one_line,
                                   parse_filter_chain, preview)
 from py_abbr_match import (BUILTIN_ID, BUILTINS, CASE_ID, CASE_WORD, CHAR_ID, CHAR_WORD,
                            EMOJI_WORD,
@@ -275,7 +275,10 @@ class Engine:
             # descripción" ya se ve en negrita, y no se repite en cada fila
             parts = {"name": abbr["key"], "note": note.removesuffix(" · "),
                      "reason": "" if reason == tr("found in the description") else reason}
-            if is_lazy(abbr):  # computed in run: slow commands, or prompts for input
+            # KRunner has no rows that fill later: listing them all, a {cmd} would make it
+            # wait for every command, one after another, so these wait for Enter too
+            waits = listing and self.defer is None and runs_command(abbr["text"])
+            if is_lazy(abbr) or waits:  # computed in run: slow commands, or prompts
                 label = abbr.get("description") or one_line(abbr.get("ai") or abbr["text"], 200)
                 hint = tr("press Enter, then fill in the prompt" if needs_input(abbr["text"])
                           else "press Enter to open" if opens
@@ -441,9 +444,10 @@ class Engine:
             last = tr(FILTERS[names[-1]][3])
             subtext = f"{full} · {last}" + ("" if text else " · " + tr("from clipboard"))
             extra = {}
-            if "|sh" in full:  # never run shell commands while typing
+            slow = slow_filters(full)
+            if "sh" in slow:  # never run shell commands while typing
                 title, icon = tr("Press Enter to run the shell command"), "system-run"
-            elif "|ai" in full:  # nor send the text out
+            elif "ai" in slow:  # nor send the text out
                 title, icon = tr("Press Enter to ask Claude"), AI_ICON
             else:
                 try:
@@ -451,14 +455,15 @@ class Engine:
                 except Exception as e:
                     title, icon = str(e) or type(e).__name__, "dialog-error"
                     results.append((FILTER_ID, title, icon, HIGHEST, 0.9 - i * 0.001,
-                                    {"subtext": subtext, "category": "Filters", "actions": []}))
+                                    {"subtext": subtext, "category": tr("Filters"),
+                                     "actions": []}))
                     continue
                 self.shown[match_id] = result
                 title, extra = self.display(result)
                 title, icon = title or tr("(empty)"), FILTER_ICON
             result = (
                 match_id, title, icon, HIGHEST, 1.0 - i * 0.001,  # keep FILTERS order
-                {"subtext": subtext, "category": "Filters", "actions": [], **extra},
+                {"subtext": subtext, "category": tr("Filters"), "actions": [], **extra},
             )
             results.append(self.pasting(result) if chain_pastes(full) else result)
         return results
@@ -689,7 +694,8 @@ class Engine:
         text = self.shown.get(match_id)
         if abbr is None and text is None:
             return
-        if abbr is not None and is_lazy(abbr):
+        if abbr is not None and (is_lazy(abbr) or text is None and runs_command(abbr["text"])):
+            # (también una orden que no se corrió al listar: en un hilo, no en D-Bus)
             self.run_lazy(abbr, arg, paste, style)
             return
         if text is None:  # stale id: recompute
@@ -734,11 +740,16 @@ class Engine:
             keys = next((self.cfg.paste_keys[a] for a in apps if a in self.cfg.paste_keys), "ctrl+v")
             debug(f"paste: window {apps or 'unknown'} -> {keys}")
             rich = html_text is not None and keys == "ctrl+v"  # terminals get plain text
-            if restore:
-                before.update(self.clipboard_now())
-            if self.cfg.erase_after_paste:  # el historial propio no lo guarda
-                mark_pasting(text, html_text if rich else None)
-            set_clipboard(text, html_text if rich else None)
+            try:
+                if restore:
+                    before.update(self.clipboard_now())
+                if self.cfg.erase_after_paste:  # el historial propio no lo guarda
+                    mark_pasting(text, html_text if rich else None)
+                set_clipboard(text, html_text if rich else None)
+            except Exception as e:  # nothing to paste: done() won't come, so end here
+                self.busy -= 1
+                notify(tr("Could not copy"), str(e), "dialog-error")
+                return
             threading.Thread(target=work, args=(keys, 0 if rich else back),
                              daemon=True).start()
 
@@ -865,12 +876,15 @@ class Engine:
         """Give apps to everyone who asked for the active window."""
         callbacks, self.window_callbacks = self.window_callbacks, []
         for callback in callbacks:
-            callback(apps)
+            try:  # uno que falla no les quita la respuesta a los demás
+                callback(apps)
+            except Exception as e:
+                print(f"window callback failed: {e}", file=sys.stderr)
 
     def run_chain_lazy(self, chain: str, source: str, paste: bool):
         """Apply chain in a thread, so shell commands don't block the queries."""
         self.busy += 1  # until finish()
-        if "|ai" in chain:
+        if "ai" in slow_filters(chain):
             notify(tr("Asking Claude…"), chain, AI_ICON)
 
         def work():

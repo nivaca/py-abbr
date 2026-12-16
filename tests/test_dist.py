@@ -54,6 +54,18 @@ class SourceFiles(unittest.TestCase):
                              ["docs/DESCRIPCIÓN_es.md", "docs/DESCRIPTION.md", "py_abbr.py"])
 
 
+    def test_a_private_key_stops_every_package(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            (root / "py_abbr.py").write_text("x")
+            # (el encabezado se arma aquí: escrito entero, este archivo mismo no se empaquetaría)
+            (root / "key.asc").write_text("-----BEGIN PGP " + "PRIVATE KEY BLOCK-----\n")
+            with self.assertRaises(SystemExit) as stop:
+                build_rpm.source_files(root)
+            self.assertIn("key.asc", str(stop.exception))
+
+
 class Versions(unittest.TestCase):
     def test_pyproject_says_the_same_version(self):
         """pyproject.toml (for uv) and __version__ in py_abbr.py (for the RPM) agree."""

@@ -357,8 +357,10 @@ def is_lazy(abbr: dict) -> bool:
 
 
 def runs_command(template: str) -> bool:
-    """Whether the template (or one it includes) has a {cmd:…}, which may be slow."""
-    return any(m["name"] == "cmd" for m in PLACEHOLDER_RE.finditer(with_includes(template)))
+    """Whether the template (or one it includes) runs a command, which may be slow: a
+    {cmd:…}, or a placeholder piped through |sh(…)."""
+    return any(m["name"] == "cmd" or re.search(r"\|sh\(", m["rest"] or "")
+               for m in PLACEHOLDER_RE.finditer(with_includes(template)))
 
 
 def uses_arg(template: str) -> bool:

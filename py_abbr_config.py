@@ -6,6 +6,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 import time
 import tomllib
 from pathlib import Path
@@ -197,6 +198,39 @@ def valid_regex(pattern: str) -> bool:
 # ---------------------------------------------------------------- config
 
 
+def atomic_write(path: Path, data: str | bytes, mode: int = 0o644) -> None:
+    """Write path whole or not at all: a temporary file of its own in the same folder,
+    then renamed over it. Another process (the runner, the window, fcitx5) never reads
+    half a file, and two writers at once don't mix their bytes."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=path.parent)
+    try:
+        with os.fdopen(fd, "wb" if isinstance(data, bytes) else "w") as f:
+            f.write(data)
+        os.chmod(tmp, mode)  # mkstemp lo deja en 0600
+        os.replace(tmp, path)
+    except BaseException:
+        Path(tmp).unlink(missing_ok=True)
+        raise
+
+
+def setting(table, key: str, default):
+    """table[key] if it has the type of default (a whole number where an int goes, any
+    number where a float goes), else default: a wrong value in the file is ignored, it
+    doesn't stop the rest from loading."""
+    value = table.get(key, default) if isinstance(table, dict) else default
+    if isinstance(default, bool):
+        return value if isinstance(value, bool) else default
+    if isinstance(default, int):
+        if isinstance(value, float) and value.is_integer():
+            value = int(value)  # 2.0 vale como 2
+        return value if isinstance(value, int) and not isinstance(value, bool) else default
+    if isinstance(default, float):
+        ok = isinstance(value, (int, float)) and not isinstance(value, bool)
+        return float(value) if ok else default
+    return value if isinstance(value, type(default)) else default
+
+
 def as_list(value) -> list[str]:
     """A TOML list, or a string of words separated by spaces or commas."""
     if isinstance(value, list):
@@ -242,10 +276,7 @@ class Searches:
         # la más nueva arriba, sin repetirla
         items = [text] + [s for s in self.load() if s != text]
         try:
-            self.path.parent.mkdir(parents=True, exist_ok=True)
-            tmp = self.path.with_suffix(".tmp")
-            tmp.write_text(json.dumps(items[:self.kept], ensure_ascii=False, indent=0))
-            os.replace(tmp, self.path)
+            atomic_write(self.path, json.dumps(items[:self.kept], ensure_ascii=False, indent=0))
         except OSError as e:
             print(f"cannot save the searches: {e}", file=sys.stderr)
 
@@ -278,8 +309,8 @@ class Usage:
         if result is not None:
             entry["result"] = result[:RESULT_MAX]
         try:
-            self.path.parent.mkdir(parents=True, exist_ok=True)
-            self.path.write_text(json.dumps(self.data, indent=1))
+            # entero o nada: el servicio de KRunner y la ventana lo leen y lo escriben
+            atomic_write(self.path, json.dumps(self.data, indent=1))
             self.mtime = self.path.stat().st_mtime
         except OSError as e:
             print(f"cannot save usage: {e}", file=sys.stderr)
@@ -322,10 +353,7 @@ class Added:
             return
         known.update(new)
         try:
-            self.path.parent.mkdir(parents=True, exist_ok=True)
-            tmp = self.path.with_suffix(f".{os.getpid()}.tmp")  # dos procesos a la vez
-            tmp.write_text(json.dumps(known, indent=1))
-            os.replace(tmp, self.path)
+            atomic_write(self.path, json.dumps(known, indent=1))
         except OSError as e:
             print(f"cannot save the dates: {e}", file=sys.stderr)
 
@@ -388,31 +416,42 @@ class Config:
             self.error = f"config error: {e}"
             print(self.error, file=sys.stderr)
             return  # keep the last good config
-        settings = data.get("settings", {})
-        self.prefix = settings.get("prefix", DEFAULT_PREFIX)
-        self.min_prefix_chars = int(settings.get("min_prefix_chars", 2))
-        self.cmd_timeout = float(settings.get("cmd_timeout", CMD_TIMEOUT))
-        self.notify = bool(settings.get("notify", True))
+        try:
+            self.apply(data)
+        except Exception as e:  # (no debería pasar: cada valor se revisa en apply)
+            self.error = f"config error: {e}"
+            print(self.error, file=sys.stderr)
+
+    def apply(self, data: dict) -> None:
+        """Take the settings and the abbreviations of data (the parsed file). A value of
+        the wrong type falls back to its default, so the rest still loads."""
+        # cada tabla debe ser una tabla: si no, como si no estuviera
+        table = lambda name: data.get(name) if isinstance(data.get(name), dict) else {}  # noqa: E731
+        settings = table("settings")
+        self.prefix = setting(settings, "prefix", DEFAULT_PREFIX)
+        self.min_prefix_chars = max(0, setting(settings, "min_prefix_chars", 2))
+        self.cmd_timeout = setting(settings, "cmd_timeout", float(CMD_TIMEOUT))
+        self.notify = setting(settings, "notify", True)
         self.paste_keys = dict(TERMINAL_PASTE_KEYS)
         self.paste_keys.update({app.lower(): str(keys).lower()
-                                for app, keys in data.get("paste_keys", {}).items()})
-        self.rank_by_use = bool(settings.get("rank_by_use", True))
-        self.fuzzy = bool(settings.get("fuzzy", True))
-        self.restore_clipboard = bool(settings.get("restore_clipboard", True))
-        self.erase_after_paste = bool(settings.get("erase_after_paste", False))
-        self.quick_phrase = bool(settings.get("quick_phrase", False))
-        self.language = str(settings.get("language", "auto"))
+                                for app, keys in table("paste_keys").items()})
+        self.rank_by_use = setting(settings, "rank_by_use", True)
+        self.fuzzy = setting(settings, "fuzzy", True)
+        self.restore_clipboard = setting(settings, "restore_clipboard", True)
+        self.erase_after_paste = setting(settings, "erase_after_paste", False)
+        self.quick_phrase = setting(settings, "quick_phrase", False)
+        self.language = setting(settings, "language", "auto")
         set_language(self.language)  # the texts of this process follow it
         self.emoji_languages = [str(x).strip() for x in as_list(settings.get("emoji_languages"))
                                 if str(x).strip()]
-        self.window = window_settings(data.get("window", {}), settings)
-        self.clipboard = clipboard_settings(data.get("clipboard", {}))
-        self.ai = ai_settings(data.get("ai", {}))
+        self.window = window_settings(table("window"), settings)
+        self.clipboard = clipboard_settings(table("clipboard"))
+        self.ai = ai_settings(table("ai"))
         py_abbr_ai.SETTINGS.update(self.ai)  # el filtro ai() los lee de ahí
-        self.disabled_groups = [str(g) for g in settings.get("disabled_groups", [])]
+        self.disabled_groups = as_list(settings.get("disabled_groups"))
         off = {g.lower() for g in self.disabled_groups}
         abbrs, disabled = {}, {}
-        for key, val in data.get("abbr", {}).items():
+        for key, val in table("abbr").items():
             if isinstance(val, str):
                 val = {"text": val}
             if isinstance(val, dict) and isinstance(val.get("ai"), str) and "text" not in val:
@@ -426,8 +465,12 @@ class Config:
                 if alias.lower() not in abbrs:  # a real name wins over an alias
                     aliases.setdefault(alias.lower(), key)
         self.abbrs, self.aliases, self.disabled, self.error = abbrs, aliases, disabled, ""
-        ABBR_TEXTS.clear()  # disabled groups can still be included with {abbr:key}
-        ABBR_TEXTS.update({key: abbr["text"] for key, abbr in (disabled | abbrs).items()})
+        # disabled groups can still be included with {abbr:key}; the dict is changed in
+        # place without emptying it first, since lazy threads may be reading it now
+        texts = {key: abbr["text"] for key, abbr in (disabled | abbrs).items()}
+        ABBR_TEXTS.update(texts)
+        for key in set(ABBR_TEXTS) - set(texts):
+            ABBR_TEXTS.pop(key, None)
 
 OLD_NAME = "krunner-abbr"  # el nombre del programa hasta la versión 3.0.0
 

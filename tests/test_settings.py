@@ -2,10 +2,13 @@
 # Copyright (C) 2026 Nicolas Vaughan
 """Pruebas del diálogo de configuración y del formulario, fuera de pantalla."""
 
+import subprocess
 import tomllib
 import unittest
 
 import support
+
+REAL_POPEN = subprocess.Popen  # setUp quita el de verdad (que no se reinicie KRunner)
 
 QT = support.has_qt()
 if QT:
@@ -30,6 +33,7 @@ class Settings(unittest.TestCase):
         settings.SETTINGS_TAB_FILE.unlink(missing_ok=True)  # each test opens on General
 
     def tearDown(self):
+        settings.subprocess.Popen = REAL_POPEN  # (it is the subprocess of every module)
         support.CONFIG.write_text(self.original)
         # guardar aplica el tema elegido: que no pase a las otras pruebas
         from py_abbr_themes import apply_theme
@@ -284,6 +288,57 @@ class Settings(unittest.TestCase):
         finally:
             settings.QMessageBox.critical = critical
         self.assertEqual(list(folder.glob("py-abbr-*")), [])
+
+    def test_load_a_file_written_by_hand(self):
+        """A file with only some abbreviations (no [settings]) loads with the defaults."""
+        import shutil
+        import tempfile
+        from pathlib import Path
+
+        folder = Path(tempfile.mkdtemp(prefix="py-abbr-import-"))
+        self.addCleanup(shutil.rmtree, folder)
+        (folder / "few.toml").write_text('[abbr]\nem = "—"\n[settings]\nprefix = 3\n')
+        dialog = settings.SettingsDialog()
+        self.assertTrue(dialog.import_config(folder / "few.toml", "all"))
+        self.assertEqual([e["key"] for e in dialog.entries], ["em"])
+        self.assertEqual(dialog.prefix_edit.text(), settings.DEFAULT_PREFIX)  # 3: wrong type
+        text = settings.dump_config(dialog.current_settings(), dialog.entries)
+        self.assertEqual(tomllib.loads(text)["abbr"]["em"], "—")
+
+    def test_an_imported_prefix_restarts_krunner(self):
+        import shutil
+        import tempfile
+        from pathlib import Path
+
+        folder = Path(tempfile.mkdtemp(prefix="py-abbr-import-"))
+        self.addCleanup(shutil.rmtree, folder)
+        (folder / "other.toml").write_text('[settings]\nprefix = "zz"\n[abbr]\nem = "—"\n')
+        started = []
+        settings.subprocess.Popen = lambda *a, **k: started.append(a[0])
+        dialog = settings.SettingsDialog()
+        before = dialog.saved_prefix
+        self.assertTrue(dialog.import_config(folder / "other.toml", "settings"))
+        self.assertEqual(dialog.saved_prefix, before)  # still the prefix KRunner has
+        self.assertTrue(dialog.save())
+        self.assertTrue(any("krunner" in " ".join(cmd) for cmd in started))
+
+    def test_slow_preview_runs_aside(self):
+        import time
+
+        settings.subprocess.Popen = REAL_POPEN  # the command must really run
+        dialog = settings.SettingsDialog()
+        dialog.select_key("sig")
+        entry = dialog.current()
+        entry["text"] = "{cmd:sleep 0.5; echo done}"
+        start = time.monotonic()
+        dialog.update_preview()
+        self.assertLess(time.monotonic() - start, 0.3)  # the dialog did not wait
+        self.assertEqual(dialog.preview.toPlainText(), "Running…")
+        deadline = time.monotonic() + 5
+        while dialog.preview.toPlainText() == "Running…" and time.monotonic() < deadline:
+            APP.processEvents()
+            time.sleep(0.02)
+        self.assertEqual(dialog.preview.toPlainText(), "done")
 
     def test_window_options(self):
         import py_abbr_app as app

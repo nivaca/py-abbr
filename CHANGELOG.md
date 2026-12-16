@@ -4,6 +4,42 @@ All notable changes to py-abbr, called krunner-abbr until 3.0.0. The
 releases are on [GitHub](https://github.com/nivaca/py-abbr/releases) and,
 since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
+## Unreleased
+
+- **`ex |shuffle` shows its result again.** A chain was taken for a shell
+  command (or a question to Claude) whenever its text had `|sh` (or `|ai`)
+  in it, so `|shuffle` waited for Enter. The filters are now read by name.
+- **A wrong value in the configuration no longer stops it from loading.**
+  `min_prefix_chars = "a"`, a `disabled_groups` written as a string or a
+  `paste_keys` that is not a table fall back to their defaults, and the
+  rest of the file loads; before, the settings stayed half applied.
+- **Settings, "Load from a File"** no longer crashes on a file written by
+  hand that lacks `[settings]` or some of its values: they get their
+  defaults. A prefix brought by Import or Restore now restarts KRunner
+  when saved.
+- **The preview of the settings runs commands aside.** An abbreviation with
+  `{cmd:…}` (or one that asks Claude, with Run Now) says "Running…" while
+  it works, instead of freezing the dialog.
+- **KRunner does not wait for commands when it lists everything.** With
+  the keyword alone, an abbreviation with `{cmd:…}` says "press Enter to
+  run and copy", and runs in a thread on Enter. `{clipboard|sh(…)}` is
+  now treated as a command too: it no longer runs on every key.
+- On X11, the last entry is put back into an emptied clipboard only if
+  nothing was copied in the meantime.
+- If copying fails before a paste, py-abbr says so and stays responsive;
+  before, it waited for that paste forever.
+- `--replace-klipper` also changes `history = 'klipper'` written with
+  single quotes or bare.
+- The usage counts, the note of what is being pasted and the pictures of
+  the history are written whole or not at all (one helper,
+  `atomic_write`, for every such file), so another process never reads
+  half of one.
+- The "Filters" results are in one group in Spanish too, and an error in
+  the window says "error" in the language of the interface.
+- `build_rpm.py --mock` signs the packages that mock rebuilds before they
+  go to `dist/`; and every package (the ZIP and the Flatpak too, not only
+  the tarball) refuses to include a file with a private key.
+
 ## 4.10.0 — 2026-12-12
 
 - **A red dot on the tray icon while a password is copied.** When the

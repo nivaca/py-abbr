@@ -41,6 +41,42 @@ class WindowSettings(unittest.TestCase):
                       True)
 
 
+class ConfigValues(unittest.TestCase):
+    def test_wrong_types_fall_back_and_the_rest_loads(self):
+        import tempfile
+        from pathlib import Path
+
+        from py_abbr_config import Config
+
+        folder = Path(tempfile.mkdtemp(prefix="py-abbr-cfg-"))
+        self.addCleanup(__import__("shutil").rmtree, folder)
+        path = folder / "abbreviations.toml"
+        path.write_text('paste_keys = "konsole"\n[settings]\nmin_prefix_chars = "a"\n'
+                        'cmd_timeout = "slow"\nnotify = "yes"\ndisabled_groups = "LaTeX"\n'
+                        '[abbr]\nem = "—"\nbad = 3\n')
+        cfg = Config(path)
+        cfg.reload_if_changed()
+        self.assertEqual(cfg.error, "")
+        self.assertEqual((cfg.min_prefix_chars, cfg.cmd_timeout, cfg.notify), (2, 2.0, True))
+        self.assertEqual(cfg.disabled_groups, ["LaTeX"])
+        self.assertEqual(list(cfg.abbrs), ["em"])
+
+    def test_atomic_write(self):
+        import tempfile
+        from pathlib import Path
+
+        from py_abbr_config import atomic_write
+
+        folder = Path(tempfile.mkdtemp(prefix="py-abbr-aw-"))
+        self.addCleanup(__import__("shutil").rmtree, folder)
+        atomic_write(folder / "sub" / "a.json", "{}")
+        atomic_write(folder / "sub" / "b.png", b"\x89PNG", 0o600)
+        self.assertEqual((folder / "sub" / "a.json").read_text(), "{}")
+        self.assertEqual((folder / "sub" / "a.json").stat().st_mode & 0o777, 0o644)
+        self.assertEqual((folder / "sub" / "b.png").stat().st_mode & 0o777, 0o600)
+        self.assertEqual(sorted(p.name for p in (folder / "sub").iterdir()), ["a.json", "b.png"])
+
+
 class EngineTest(unittest.TestCase):
     def setUp(self):
         self.desk = support.desktop("hello world")
@@ -91,6 +127,48 @@ class EngineTest(unittest.TestCase):
         result = self.engine.match("ex |upper abc")[0]
         self.assertEqual((result.id, result.title), (FILTER_ID + "|upper\x1fabc", "ABC"))
         self.assertTrue(all(i.startswith(PASTE_ID) for i in self.ids("ex sig|paste")))
+
+    def test_shuffle_is_not_a_shell_command(self):
+        from py_abbr_filters import slow_filters
+
+        self.assertEqual(slow_filters("|shuffle"), set())
+        self.assertEqual(slow_filters('|replace("|sh", x)'), set())  # quoted: an argument
+        self.assertEqual(slow_filters("|upper|sh(sort)"), {"sh"})
+        self.assertEqual(slow_filters("|ai(Fix it)"), {"ai"})
+        result = self.engine.match("ex |shuffle a")[0]
+        self.assertEqual(result.title, "a")  # shown at once, not "Press Enter…"
+        self.assertEqual(result.props["category"], "Filters")
+        self.assertEqual(self.engine.match("ex |sh(cat) a")[0].title,
+                         "Press Enter to run the shell command")
+
+    def test_krunner_list_does_not_run_commands(self):
+        import time
+
+        self.engine.cfg.reload_if_changed = lambda: None  # keep the slow one below
+        self.engine.cfg.abbrs["slowcmd"] = {"key": "slowcmd", "text": "{cmd:sleep 1; echo hi}"}
+        start = time.monotonic()
+        listed = {r.id.split("\x1f")[0]: r for r in self.engine.match("ex")}
+        self.assertLess(time.monotonic() - start, 0.8)  # the list didn't wait for it
+        self.assertIn("press Enter to run and copy", listed["slowcmd"].props["subtext"])
+        self.engine.run(listed["slowcmd"].id)  # Enter runs it, in a thread
+        self.assertFalse(self.engine.idle())
+        deadline = time.monotonic() + 5
+        while not self.engine.idle() and time.monotonic() < deadline:
+            wait(0.05)
+        self.assertEqual(self.desk.copied[-1][0], "hi")
+
+    def test_paste_that_cannot_copy_ends(self):
+        def broken(*args):
+            raise RuntimeError("no clipboard backend")
+
+        import py_abbr_engine
+        self.addCleanup(setattr, py_abbr_engine, "set_clipboard", py_abbr_engine.set_clipboard)
+        py_abbr_engine.set_clipboard = broken
+        self.engine.match("ex sig|paste")
+        self.engine.run(PASTE_ID + "sig\x1f\x1f")
+        wait(0.6)
+        self.assertTrue(self.engine.idle())  # busy came down again
+        self.assertEqual(self.desk.pasted, [])
 
     def test_enter_copies(self):
         self.engine.match("ex sig")

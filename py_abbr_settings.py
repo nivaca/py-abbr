@@ -15,6 +15,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import tomllib
 from pathlib import Path
@@ -34,12 +35,13 @@ from py_abbr_config import (
     CLIPBOARD_DEFAULTS, COLOR_SCHEMES, CONFIG_FILE, DEFAULT_PREFIX, EXAMPLE_CONFIG,
     DENSITIES, MAX_AGE_DAYS, MAX_ITEMS_RANGE, OPACITY_RANGE, PASTE_DELAY_RANGE, PREVIEW_FONTS,
     PREVIEW_LINES_RANGE, RECENT_RANGE, ROWS_RANGE, SETTINGS_TAB_FILE, STATE_DIR, Added, DIALOG_FILE, Usage, clipboard_settings,
-    WIDTH_RANGE, WINDOW_DEFAULTS, WINDOW_KEYS, as_list, migrate_old_folders, toml_key, toml_str, window_settings,
+    WIDTH_RANGE, WINDOW_DEFAULTS, WINDOW_KEYS, as_list, atomic_write, setting, migrate_old_folders, toml_key, toml_str, window_settings,
 )
 from py_abbr_filters import FILTERS, deaccent, markdown_to_html, one_line
 from py_abbr_match import LAZY_TIMEOUT
 from py_abbr_ai import AI_DEFAULTS, TIMEOUT_RANGE, ai_settings, ask
-from py_abbr_template import ABBR_TEXTS, ask_prompts, asks_ai, CMD_TIMEOUT, expand, needs_input
+from py_abbr_template import (ABBR_TEXTS, ask_prompts, asks_ai, CMD_TIMEOUT, expand, needs_input,
+                               runs_command)
 from py_abbr_app import autostart_enabled, set_autostart
 from py_abbr_form import apply_config_look, run_form
 from py_abbr_i18n import LANGUAGE_NAMES, LANGUAGES, tr, translate_widgets
@@ -117,18 +119,36 @@ PLACEHOLDERS = [
 # ---------------------------------------------------------------- TOML I/O
 
 
+# [settings] with their defaults, as the program reads them (py_abbr_config.Config)
+SETTING_DEFAULTS = {
+    "prefix": DEFAULT_PREFIX, "min_prefix_chars": 2, "cmd_timeout": float(CMD_TIMEOUT), "notify": True,
+    "rank_by_use": True, "fuzzy": True, "restore_clipboard": True,
+    "erase_after_paste": False, "quick_phrase": False, "language": "auto",
+}
+
+
 def load_config(path) -> tuple[dict, list[dict]]:
+    """The settings and the abbreviations of path. A file written by hand may lack
+    any of them, or have a value of the wrong type: those get their defaults."""
     data = tomllib.loads(path.read_text())
-    settings = data.get("settings", {})
-    settings["paste_keys"] = data.get("paste_keys", {})
-    settings["window"] = window_settings(data.get("window", {}), settings)
-    settings["clipboard"] = clipboard_settings(data.get("clipboard", {}))
-    settings["ai"] = ai_settings(data.get("ai", {}))
+    table = lambda name: data.get(name) if isinstance(data.get(name), dict) else {}  # noqa: E731
+    raw = table("settings")
+    settings = dict(raw)  # (lo que no se conoce se conserva, como antes)
+    for key, default in SETTING_DEFAULTS.items():
+        settings[key] = setting(raw, key, default)
+    for key in ("disabled_groups", "emoji_languages"):
+        settings[key] = as_list(raw.get(key))
+    settings["paste_keys"] = table("paste_keys")
+    settings["window"] = window_settings(table("window"), raw)
+    settings["clipboard"] = clipboard_settings(table("clipboard"))
+    settings["ai"] = ai_settings(table("ai"))
     settings.pop("tray_icon", None)  # ahora está en [window]
     entries = []
-    for key, val in data.get("abbr", {}).items():
+    for key, val in table("abbr").items():
         if isinstance(val, str):
             val = {"text": val}
+        if not isinstance(val, dict):
+            continue  # ni texto ni tabla: el programa tampoco la lee
         entries.append({
             "key": key,
             "text": val.get("text", ""),
@@ -1370,7 +1390,10 @@ class SettingsDialog(QDialog):
         self.paste_keys = settings.get("paste_keys", {})  # no editor: kept as loaded
         self.loading = True
         self.prefix_edit.setText(settings.get("prefix", DEFAULT_PREFIX))
-        self.saved_prefix = self.prefix_edit.text()
+        # the prefix KRunner has now: only the file itself tells it, not an imported
+        # file or a backup (after those, saving must restart KRunner)
+        if src in (self.path, EXAMPLE_CONFIG) or not hasattr(self, "saved_prefix"):
+            self.saved_prefix = self.prefix_edit.text()
         self.min_prefix_spin.setValue(int(settings.get("min_prefix_chars", 2)))
         self.timeout_spin.setValue(float(settings.get("cmd_timeout", CMD_TIMEOUT)))
         self.ai_loaded = settings.get("ai") or ai_settings({})
@@ -1455,9 +1478,7 @@ class SettingsDialog(QDialog):
         if self.path.exists():
             shutil.copy2(self.path, self.path.with_suffix(".toml.bak"))
             back_up(self.path)  # y una copia con fecha, de las últimas BACKUPS_KEPT
-        tmp = self.path.with_suffix(".toml.tmp")
-        tmp.write_text(text)
-        os.replace(tmp, self.path)
+        atomic_write(self.path, text)
         self._save_shortcuts()  # not in the file either: Plasma keeps them
         Added().note(e["key"] for e in self.entries if e["key"].strip())
         self._sync_quick_phrase()
@@ -1836,22 +1857,60 @@ class SettingsDialog(QDialog):
         answers = self.ask(e) if asks else None
         if asks and answers is None:
             return  # cancelled
-        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
-        try:
-            timeout = LAZY_TIMEOUT if lazy else self.timeout_spin.value()
-            result = expand(e["text"] or "{input}", self.arg_edit.text().strip(), timeout,
-                            answers=answers)
-            if e.get("ai"):  # sends it now: Run Now was pressed
-                result = ask(e["ai"], result, self.ai_settings())
-            if e.get("format") == "markdown":
+        # what the work needs, read now: the thread must not touch the widgets
+        text, arg = e["text"] or "{input}", self.arg_edit.text().strip()
+        timeout = LAZY_TIMEOUT if lazy else self.timeout_spin.value()
+        prompt, ai_conf, fmt = e.get("ai"), self.ai_settings(), e.get("format")
+
+        def work() -> str:
+            result = expand(text, arg, timeout, answers=answers)
+            if prompt:  # sends it now: Run Now was pressed
+                result = ask(prompt, result, ai_conf)
+            if fmt == "markdown":
                 result += "\n\n" + tr("— copied as HTML —") + "\n" + markdown_to_html(result)
+            return result
+
+        # una vista previa nueva deja sin efecto la que aún corría
+        self.preview_token = getattr(self, "preview_token", 0) + 1
+        if not (runs_command(text) or prompt):  # nothing slow: at once, as always
+            self.show_preview(work)
+            return
+        # commands and Claude run aside: a slow one must not freeze the dialog
+        token, box = self.preview_token, {}
+
+        def aside():
+            try:
+                box["result"] = work()
+            except Exception as ex:
+                box["error"] = ex
+
+        threading.Thread(target=aside, daemon=True).start()
+        self.preview.setStyleSheet("")
+        self.preview.setPlainText(tr("Running…"))
+
+        def check():
+            if token != self.preview_token:
+                return  # otra vista previa la reemplazó
+            if not box:
+                QTimer.singleShot(50, check)
+                return
+            self.show_preview(lambda: box["result"] if "result" in box else _raise(box["error"]))
+
+        QTimer.singleShot(50, check)
+
+    def show_preview(self, work) -> None:
+        """The preview shows what work() gives, or its error."""
+        try:
+            result = work()
             self.preview.setStyleSheet("")
         except Exception as ex:
             result = tr("Error: {}").format(ex)
             self.preview.setStyleSheet("color: palette(link-visited);")
-        finally:
-            QApplication.restoreOverrideCursor()
         self.preview.setPlainText(result)
+
+
+def _raise(error: Exception):
+    raise error
 
 
 def main():

@@ -524,6 +524,15 @@ SLOW_FILTERS = ("sh", "ai")
 FILTER_NAME_RE = re.compile(r"\|([a-z][a-z0-9_]*)")
 
 
+def slow_filters(chain: str) -> set[str]:
+    """Which of SLOW_FILTERS the chain uses, by the names of its filters: |shuffle is
+    not |sh, and an |sh inside the quoted argument of another filter is not one."""
+    try:
+        return {name for name, _ in parse_filter_chain(chain)} & set(SLOW_FILTERS)
+    except ValueError:  # una cadena mal escrita no corre nada
+        return set()
+
+
 def parse_filter_args(raw: str) -> list[str]:
     """Comma-separated arguments; wrap one in double quotes to keep spaces or commas."""
     if not raw.strip():

@@ -62,21 +62,24 @@ def version() -> str:
 
 
 def source_files(root: Path = HERE) -> list[str]:
+    """The files of every package (the source, the RPM, the ZIP, the Flatpak). Stops
+    the build if one holds a private key."""
     # -z: los nombres tal cual; sin él, git cita los que no son ASCII
     # ("docs/DESCRIPCI\303\223N_es.md") y quedaban fuera de los paquetes
     out = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
                          cwd=root, capture_output=True, text=True, check=True).stdout
-    return sorted(f for f in out.split("\0")
-                  if f and not SKIP.search(f) and (root / f).is_file())
+    files = sorted(f for f in out.split("\0")
+                   if f and not SKIP.search(f) and (root / f).is_file())
+    # un archivo nuevo también se empaqueta: una clave secreta exportada en la carpeta
+    # quedaría en los paquetes, para cualquiera (aquí, para todos ellos a la vez)
+    secret = [f for f in files if PRIVATE_KEY_RE.search((root / f).read_bytes())]
+    if secret:
+        sys.exit(f"refusing to pack a private key: {' '.join(secret)}")
+    return files
 
 
 def make_tarball(ver: str, dest: Path) -> Path:
     files = source_files()
-    # un archivo nuevo también se empaqueta: una clave secreta exportada en la carpeta
-    # quedaría en el RPM de código, para cualquiera
-    secret = [f for f in files if PRIVATE_KEY_RE.search((HERE / f).read_bytes())]
-    if secret:
-        sys.exit(f"refusing to pack a private key: {' '.join(secret)}")
     tarball = dest / f"{NAME}-{ver}.tar.gz"
     with tarfile.open(tarball, "w:gz") as tar:
         for f in files:
@@ -191,6 +194,9 @@ def main() -> None:
 
     if args.mock:
         run(["mock", "-r", args.mock, "--rebuild", str(srpm), "--resultdir", str(out)])
+        # mock writes its own packages over ours, unsigned: they are signed as well,
+        # before any of them goes to dist/
+        sign_rpms(sorted(out.glob("*.rpm")), fingerprint, out)
     if args.copr:
         run(["copr-cli", "build", args.copr, str(srpm)])
 

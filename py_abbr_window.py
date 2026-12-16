@@ -1019,7 +1019,7 @@ class Launcher(QWidget):
             results = self.engine.match(query_for(groups[1] if groups else self.line.text()))
         except Exception as e:  # never leave the window empty without a reason
             results = [Result("", str(e) or type(e).__name__, "dialog-error", 0, 0.0,
-                              {"subtext": "error", "actions": []})]
+                              {"subtext": tr("error"), "actions": []})]
             groups = None
         # como KRunner: primero la categoría, luego la relevancia
         results = sorted(results, key=lambda r: (-r.category, -r.relevance))

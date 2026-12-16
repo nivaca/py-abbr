@@ -15,6 +15,14 @@ class Expand(unittest.TestCase):
         self.desk = support.desktop("hello world")
         support.config()  # fills the texts that {abbr:…} includes
 
+    def test_what_runs_a_command(self):
+        from py_abbr_template import runs_command
+
+        self.assertTrue(runs_command("{cmd:date}"))
+        self.assertTrue(runs_command("{clipboard|sh(sort -u)}"))  # a shell filter too
+        self.assertFalse(runs_command("{clipboard|shuffle}"))
+        self.assertFalse(runs_command("{date}"))
+
     def test_arguments(self):
         self.assertEqual(expand("{arg}", "x y"), "x y")
         self.assertEqual(expand("{arg1}-{arg2}", '"a b" c d'), "a b-c d")

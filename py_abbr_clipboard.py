@@ -27,7 +27,7 @@ import threading
 import time
 from pathlib import Path
 
-from py_abbr_config import STATE_DIR
+from py_abbr_config import STATE_DIR, atomic_write
 from py_abbr_filters import deaccent
 from py_abbr_host import host_cmd, which
 
@@ -58,9 +58,9 @@ def mark_pasting(*texts: str | None, path: Path | None = None) -> None:
     """Note that these texts go to the clipboard only to be pasted (for a few seconds)."""
     path = path or PASTING_FILE
     try:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps({"until": time.time() + PASTING_SECONDS,
-                                    "digests": [text_digest(t) for t in texts if t]}))
+        # entera o nada: el vigilante, en otro proceso, la lee en cualquier momento
+        atomic_write(path, json.dumps({"until": time.time() + PASTING_SECONDS,
+                                       "digests": [text_digest(t) for t in texts if t]}))
     except OSError:
         pass  # sin nota: se guarda, como antes
 
@@ -153,7 +153,8 @@ class History:
         self.images.mkdir(parents=True, exist_ok=True)
         name = digest[:32] + IMAGE_TYPES[mime]
         if not (self.images / name).exists():
-            (self.images / name).write_bytes(data)
+            # whole or not at all: a file cut short would be reused for this picture forever
+            atomic_write(self.images / name, data, 0o600)
         width, height = image_size(data, mime) or (None, None)
         with self._db() as db:
             return self._insert(db, "image", data, time.time(), file=name, mime=mime,
@@ -406,6 +407,9 @@ class Watcher:
         self.backend = backend  # "wayland", "xcb", or None (find it at start)
         self.processes: list[subprocess.Popen] = []
         self.paused_until = 0.0  # time.time() until which nothing is kept (inf: until resumed)
+        # cuenta los cambios del portapapeles: una devolución que llega tarde no pisa
+        # lo que se copió mientras tanto
+        self.changes = 0
 
     def pause(self, minutes: float = 0) -> None:
         """Keep nothing for minutes (0: until resume)."""
@@ -499,6 +503,8 @@ class Watcher:
     def handle(self, event: dict) -> bool:
         """Keep what event brought, or put the last entry back if it emptied it."""
         self.note_secret(event)
+        if event.get("source", "clipboard") == "clipboard":
+            self.changes += 1
         if self.paused():  # pausado desde la bandeja: nada se guarda, nada se devuelve
             return False
         settings = self.settings()
@@ -507,7 +513,7 @@ class Watcher:
             if event.get("source") == "clipboard" and settings["keep_contents"]:
                 from gi.repository import GLib
 
-                GLib.timeout_add(RESTORE_DELAY_MS, self.restore_if_empty)
+                GLib.timeout_add(RESTORE_DELAY_MS, self.restore_if_empty, self.changes)
             return False
         if event.get("secret"):
             return False  # a password: never kept
@@ -567,9 +573,12 @@ class Watcher:
             return kept
         return None
 
-    def restore_if_empty(self) -> bool:
+    def restore_if_empty(self, changes: int | None = None) -> bool:
         """Put the newest entry back, if the clipboard is still empty (Klipper may
-        have done it already)."""
+        have done it already). changes: the count when it emptied; if something was
+        copied since then (on X11 nothing else tells it), the clipboard is left alone."""
+        if changes is not None and changes != self.changes:
+            return False
         if self.backend == "wayland" and run_quiet(["wl-paste", "--list-types"]):
             return False
         item = self.history.newest()

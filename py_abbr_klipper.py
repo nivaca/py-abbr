@@ -19,7 +19,7 @@ import re
 import sys
 from pathlib import Path
 
-from py_abbr_config import CONFIG_FILE, STATE_DIR
+from py_abbr_config import CONFIG_FILE, STATE_DIR, atomic_write
 
 CLIPBOARD_APPLET = "org.kde.plasma.clipboard"  # Klipper's entry of the system tray
 APPLICATIONS = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share")) \
@@ -194,12 +194,13 @@ def set_history(value: str, path: Path | None = None) -> None:
     else:
         body = section[1]
         if re.search(r"^history\s*=", body, re.M):
-            body = re.sub(r'^history\s*=\s*"[^"\n]*"', line, body, count=1, flags=re.M)
+            # the value as TOML may write it: "own", 'own' or a bare word
+            body = re.sub(r"""^history\s*=\s*("[^"\n]*"|'[^'\n]*'|[^\s#]*)""", line, body,
+                          count=1, flags=re.M)
         else:
             body = line + "\n" + body
         text = text[:section.start(1)] + body + text[section.end(1):]
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text)
+    atomic_write(path, text)
 
 
 class Plasma:

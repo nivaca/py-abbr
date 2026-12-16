@@ -5,6 +5,44 @@ Las versiones publicadas están en
 [GitHub](https://github.com/nivaca/py-abbr/releases) y, desde la 4.2.0, en
 [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
+## Sin publicar
+
+- **`ex |shuffle` vuelve a mostrar su resultado.** Una cadena se tomaba por
+  una orden de la terminal (o por una pregunta a Claude) siempre que su
+  texto tuviera `|sh` (o `|ai`), así que `|shuffle` esperaba a Enter. Ahora
+  los filtros se leen por su nombre.
+- **Un valor equivocado en la configuración ya no impide cargarla.**
+  `min_prefix_chars = "a"`, un `disabled_groups` escrito como texto o un
+  `paste_keys` que no es tabla vuelven a su valor por omisión, y el resto
+  del archivo se carga; antes, los ajustes quedaban aplicados a medias.
+- **Configuración, “Cargar de un archivo”** ya no se cae con un archivo
+  escrito a mano al que le falta `[settings]` o alguno de sus valores:
+  toman los de omisión. Un prefijo que llega con Importar o Restaurar
+  ahora reinicia KRunner al guardar.
+- **La vista previa de la configuración corre las órdenes aparte.** Una
+  abreviatura con `{cmd:…}` (o una que le pregunta a Claude, con Probar
+  ahora) dice “Ejecutando…” mientras trabaja, en vez de congelar el
+  diálogo.
+- **KRunner no espera a las órdenes cuando lo lista todo.** Con la palabra
+  clave sola, una abreviatura con `{cmd:…}` dice que se pulse Enter, y
+  corre en un hilo al pulsarlo. `{clipboard|sh(…)}` también cuenta ya como
+  orden: no corre con cada tecla.
+- En X11, la última entrada vuelve a un portapapeles vacío solo si no se
+  copió nada entretanto.
+- Si copiar falla antes de pegar, py-abbr lo dice y sigue respondiendo;
+  antes esperaba ese pegado para siempre.
+- `--replace-klipper` también cambia `history = 'klipper'` escrito con
+  comillas simples o sin comillas.
+- Los conteos de uso, la nota de lo que se está pegando y las imágenes del
+  historial se escriben enteros o no se escriben (una sola función,
+  `atomic_write`, para todos esos archivos): otro proceso nunca lee medio
+  archivo.
+- Los resultados de “Filtros” quedan en un solo grupo también en español,
+  y un error en la ventana dice “error” en el idioma de la interfaz.
+- `build_rpm.py --mock` firma los paquetes que mock reconstruye antes de
+  copiarlos a `dist/`; y todos los paquetes (también el ZIP y el Flatpak,
+  no solo el tarball) se niegan a llevar un archivo con una clave privada.
+
 ## 4.10.0 — 2026-12-12
 
 - **Un punto rojo en el icono de la bandeja mientras hay una contraseña

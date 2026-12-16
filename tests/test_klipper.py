@@ -119,6 +119,10 @@ class KlipperTest(unittest.TestCase):
         k.set_history("own", self.config)
         self.assertEqual(tomllib.loads(self.config.read_text())["clipboard"],
                          {"history": "own", "images": False})
+        # written with single quotes, or bare: changed all the same
+        self.config.write_text("[clipboard]\nhistory = 'klipper'  # note\n")
+        k.set_history("own", self.config)
+        self.assertEqual(tomllib.loads(self.config.read_text())["clipboard"]["history"], "own")
 
     def test_shortcuts_set_from_the_settings(self):
         meta_enter = 0x10000000 | 0x01000005

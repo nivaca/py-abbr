@@ -306,6 +306,19 @@ class WatcherTest(TempHistory):
             clip.run_quiet = original
         self.assertEqual(self.restored, [])
 
+    def test_not_put_back_over_a_newer_copy(self):
+        """On X11 nothing says whether it is still empty: a copy made meanwhile wins."""
+        self.history.add_text("last one")
+        w = self.watcher()
+        w.backend = "xcb"
+        w.handle({"source": "clipboard", "state": "nil", "types": []})
+        emptied = w.changes
+        w.handle({"source": "clipboard", "state": "data", "types": ["t"], "text": "new"})
+        self.assertFalse(w.restore_if_empty(emptied))
+        self.assertEqual(self.restored, [])
+        w.restore_if_empty(w.changes)  # nothing since: put back
+        self.assertEqual([i["text"] for i in self.restored], ["new"])
+
 
 class EngineTest(TempHistory):
     def setUp(self):
