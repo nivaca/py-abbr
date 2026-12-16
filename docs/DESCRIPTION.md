@@ -10,7 +10,7 @@ small window of its own that works on other desktops.  Until the
 version 3.0.0 it was called krunner-abbr.  It came from a
 daily need: I write LaTeX, Latin and Spanish texts, and I was tired of
 typing the same dates, signatures, citation commands and quotation marks
-by hand.  Here I explain how it was made, in thirty-two stages.
+by hand.  Here I explain how it was made, in thirty-three stages.
 
 py-abbr is free software, under the GNU General Public License,
 version 3 or later.  It is written in Python, which is under the Python
@@ -962,10 +962,26 @@ to, since that is its work.  Last, the history got a limit for all its
 pictures together, 100 MB by default (`max_images_mb`): past it the
 oldest go, but not the pinned ones nor the last one copied.
 
+33. An About dialog
+-------------------
+
+The program had no place that said what it is and who made it, except
+the README.  In 4.12.0 the menu of the tray icon got **About py-abbr**,
+a small dialog of its own (`py_abbr_about.py`), loaded only when it is
+opened.  It gives the version, my name and address, the licence, and
+three links: the code on GitHub, the DOI of Zenodo that always leads to
+the newest version, and the list of the software of others, in English
+or in Spanish as the interface.  Below, in grey, are the versions of
+Python, Qt and its binding; a button copies them, since they are the
+first thing to ask in a bug report.  The version is read from
+`py_abbr.py` as text, not imported, so the dialog does not load the
+command line with it.  The icon and the width follow the font, and at a
+scale of 2 the dialog came out twice as big, with the icon still sharp.
+
 Testing
 -------
 
-The program has 297 tests in `tests/`.  They check the filters, the
+The program has 303 tests in `tests/`.  They check the filters, the
 templates (arguments, clipboard, questions, cursor), the matching of a
 query, the engine (results, copying, pasting with the keys of a terminal,
 and that the clipboard is read only once), the options of the window
@@ -992,4 +1008,4 @@ KRunner's queries by D-Bus after each change, the single copy of the
 window was tried through D-Bus without a screen, and the scripts
 `install.py` and `uninstall.py` were run in temporary folders, next to the
 old shell scripts, also as the AppImage runs them.  The program now has
-135 files, around 32,700 lines, 20,900 of them in Python (and the two manuals, 5,600 lines of LaTeX).
+137 files, around 33,100 lines, 21,200 of them in Python (and the two manuals, 5,600 lines of LaTeX).
