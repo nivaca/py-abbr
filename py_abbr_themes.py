@@ -6,7 +6,7 @@ Cada tema es una paleta entera de Qt, con todos los papeles: así el estilo del 
 (Breeze, Fusion…) no completa nada con los colores del tema contrario. Breeze y Breeze Dark
 son los esquemas de color de KDE (BreezeLight.colors y BreezeDark.colors, LGPL-2.0-or-later);
 Nord, Solarized, Sepia y el de alto contraste vienen de los temas de py-pdftools, y los
-«Doom …», de doom-themes, los temas de Doom Emacs (MIT). Las
+“Doom …”, de doom-themes, los temas de Doom Emacs (MIT). Las
 fuentes están en docs/THIRD-PARTY.md.
 
 El nombre del tema va en [window] color_scheme. Lo usan la ventana, el diálogo de

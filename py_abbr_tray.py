@@ -70,7 +70,7 @@ def make_tray(window: Launcher) -> QSystemTrayIcon:
             tray.texts.append((action, text))
         if icon == "media-playback-start":
             tray.resume_action = action
-    # pausar el historial: un submenú, antes de «Reanudar»
+    # pausar el historial: un submenú, antes de “Reanudar”
     pause = QMenu(tr("Pause History"), menu)
     pause.setIcon(QIcon.fromTheme("media-playback-pause"))
     tray.texts.append((pause.menuAction(), "Pause History"))

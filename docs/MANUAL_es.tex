@@ -602,7 +602,7 @@ Para dar los dos atajos de una vez en Plasma, el paquete de Fedora y
 \texttt{install.py} instalan un esquema de atajos. En Preferencias del
 sistema, \menu{Atajos\then Importar…}, elija en la lista
 \menu{py-abbr (Meta+Alt+Space, Meta+V)}. El esquema crea dos órdenes
-propias, «py-abbr window» y «py-abbr clipboard history», que corren
+propias, “py-abbr window” y “py-abbr clipboard history”, que corren
 \texttt{py-abbr app} y \texttt{py-abbr app -{}-clip} (con
 \texttt{install.py}, el \texttt{py\_abbr\_app.py} de la carpeta). Es el
 archivo \path{/usr/share/kcmkeys/py-abbr.kksrc} (con \texttt{install.py},
@@ -630,7 +630,7 @@ KRunner, con \texttt{ex} delante):
 \item \texttt{fecha}: desde tres letras, se buscan también las palabras de
   las descripciones y de las palabras clave de las abreviaturas, un poco
   más abajo en la lista, y al final las palabras de su texto:
-  \texttt{regards} encuentra la abreviatura que escribe «Best regards».
+  \texttt{regards} encuentra la abreviatura que escribe “Best regards”.
 \item \texttt{date iso}: con varias palabras, las abreviaturas que las
   tienen todas, en cualquier orden, en el nombre, la descripción, las
   palabras clave o el texto.
@@ -682,7 +682,7 @@ En la ventana no se escribe la palabra clave: \texttt{isod},
 Para ver todas las abreviaturas, escriba \texttt{list}. Las letras
 escritas aparecen en negrita en los resultados, para que se vea por qué
 está cada uno. Una abreviatura que pregunta algo antes de dar su resultado
-lleva «…» tras su título. Cuando nada coincide, una línea gris en la lista
+lleva “…” tras su título. Cuando nada coincide, una línea gris en la lista
 sugiere qué probar.
 
 \index{tab@\texttt{Tab}}%
@@ -702,8 +702,8 @@ su plantilla. Con \texttt{format = "markdown"} o \texttt{"html"}, la vista
 previa muestra el texto ya con formato, como se pegará.
 
 Más abajo, la línea de teclas da las del resultado elegido y lo que
-\key{Intro} hace con él («Intro copia», «Intro pregunta y copia»,
-«Intro abre», «Intro le pregunta a Claude»). \key{F1} muestra todas las
+\key{Intro} hace con él (“Intro copia”, “Intro pregunta y copia”,
+“Intro abre”, “Intro le pregunta a Claude”). \key{F1} muestra todas las
 teclas, y otra vez \key{F1} vuelve a las pocas del resultado. La tabla
 completa está en la sección~\ref{sec:keys}.
 
@@ -732,16 +732,16 @@ que se cierra también al hacer clic en otra.
 
 \index{grupos}\index{almohadilla@\texttt{\#} (grupos)}%
 \texttt{\#} sola lista todas las abreviaturas por grupo, cada grupo bajo su
-nombre; las que no tienen grupo van al final, bajo «General».
-\texttt{\#lat} lista solo los grupos cuyo nombre empieza por «lat», y
+nombre; las que no tienen grupo van al final, bajo “General”.
+\texttt{\#lat} lista solo los grupos cuyo nombre empieza por “lat”, y
 \texttt{\#lat sig} busca \texttt{sig} solo en ellos. En una búsqueda
 normal, cuando los resultados vienen de más de un grupo, también aparecen
 juntos bajo el nombre de su grupo, como en KRunner;
 \texttt{group\_headers = false} en \texttt{[window]} quita esos nombres.
 
-\shot{groups_es}{0.75}{\texttt{\#lookup}: solo el grupo «Lookup», con su
+\shot{groups_es}{0.75}{\texttt{\#lookup}: solo el grupo “Lookup”, con su
   nombre encima. La primera fila abre una carpeta, por eso la línea de
-  teclas dice «Intro abre».}
+  teclas dice “Intro abre”.}
 
 \subsection{Las búsquedas de antes y las recientes}
 \label{sec:window-recent}
@@ -802,7 +802,7 @@ rápido. Si el escritorio tiene bandeja del sistema, allí hay un icono con
 un menú: \menu{Abrir}, \menu{Configuración…}, \menu{Primeros pasos…},
 \menu{Ayuda}, \menu{Lista de py-abbr}, las \menu{Copias recientes} y
 \menu{Pausar el historial} (sección~\ref{sec:clipboard}) y \menu{Salir}.
-El icono es una pequeña tecla con «ab» y tres puntos, del color del texto
+El icono es una pequeña tecla con “ab” y tres puntos, del color del texto
 del tema. La entrada del menú de aplicaciones tiene la misma tecla, blanca
 con letras oscuras, para que se vea en menús claros y oscuros. En GNOME, la
 bandeja necesita la extensión AppIndicator. Sin el icono, el programa se
@@ -842,7 +842,7 @@ ex |upper|paste texto   ... o sobre un texto
 ex |paste               el portapapeles tal como está
 \end{verbatim}
 
-\noindent El resultado dice «Intro pega», así que se sabe antes de
+\noindent El resultado dice “Intro pega”, así que se sabe antes de
 pulsar \key{Intro}. Sin \texttt{|paste} no se pega nada, solo se copia.
 En la ventana, \key{Ctrl+Intro} hace lo mismo sin escribir nada más.
 
@@ -853,7 +853,7 @@ En la ventana, \key{Ctrl+Intro} hace lo mismo sin escribir nada más.
 Para pegar, el programa pulsa \key{Ctrl+V} en la ventana que se estaba
 usando antes de KRunner o de su propia ventana. En Wayland un programa no
 puede mandar teclas a otras ventanas por su cuenta; \texttt{py-abbr} usa
-el portal de «control remoto» de Plasma, así que no hace falta instalar
+el portal de “control remoto” de Plasma, así que no hace falta instalar
 nada. La primera vez que pega, Plasma pregunta si el programa puede
 controlar el teclado: diga que sí y elija recordarlo. El permiso se guarda
 en \path{~/.local/state/py-abbr/portal-token}; si borra ese archivo, se
@@ -1122,10 +1122,10 @@ dobladas, para que sigan siendo llaves y no se tomen por marcadores.
   entrada}: se le cambia el texto o se le pone una nota. La nota aparece
   bajo la entrada y \texttt{clip} la encuentra, así que una palabra en una
   nota sirve de etiqueta (\texttt{clip factura} encuentra las entradas con
-  «factura» en el texto o en la nota). De una imagen solo puede cambiarse
+  “factura” en el texto o en la nota). De una imagen solo puede cambiarse
   la nota.
 \item[Cuándo y dónde.] Bajo cada entrada se ve cuándo se copió por última
-  vez y desde qué programa («copiado hace 5 min en kate»), donde el
+  vez y desde qué programa (“copiado hace 5 min en kate”), donde el
   escritorio lo dice (KWin, X11).
 \item[Solo algunas.] \texttt{clip img} lista las imágenes,
   \texttt{clip pin} las entradas fijadas y \texttt{clip today} lo copiado
@@ -1181,9 +1181,9 @@ apagarse).
 \subsection{Cómo mira el portapapeles}
 \label{sec:clip-watch}
 
-\index{wl-paste@\texttt{wl-paste}}\index{data control@«data control»}\index{xwayland@XWayland}%
+\index{wl-paste@\texttt{wl-paste}}\index{data control@“data control”}\index{xwayland@XWayland}%
 En Wayland usa \texttt{wl-paste -{}-watch} (de \texttt{wl-clipboard}), que
-necesita el protocolo «data control» del escritorio: lo tienen KWin y los
+necesita el protocolo “data control” del escritorio: lo tienen KWin y los
 escritorios de wlroots (Sway, Hyprland…). GNOME no lo tiene, así que allí,
 y en X11, un pequeño ayudante mira el portapapeles de X11 (en GNOME, por
 XWayland). Las ideas vienen de CopyQ, cliphist, GPaste y otros gestores
@@ -1524,7 +1524,7 @@ Las órdenes de \texttt{\{cmd:…\}} corren con cada tecla, así que deben ser
 rápidas: tienen \texttt{cmd\_timeout} segundos mientras se escribe, y hasta
 veinte al pulsar \key{Intro} (en las abreviaturas \texttt{lazy} y en las
 que preguntan). En la ventana, una \texttt{\{cmd:…\}} corre aparte: la fila
-dice «Ejecutando…» y se llena cuando acaba, y lo que dio se guarda diez
+dice “Ejecutando…” y se llena cuando acaba, y lo que dio se guarda diez
 segundos mientras se sigue escribiendo. KRunner, en cambio, la espera.
 
 % ================================================================
@@ -1753,7 +1753,7 @@ apóstrofos.\\
 Filtro & Qué hace\\
 \midrule
 \endhead
-\texttt{stats} & «12 words · 70 characters · 2 lines».\\
+\texttt{stats} & “12 words · 70 characters · 2 lines”.\\
 \texttt{words}, \texttt{chars} & Solo el número de palabras, o de
 caracteres.\\
 \texttt{silent} & No da nada. Para un \texttt{\{ask\}} que solo usa un
@@ -1801,8 +1801,8 @@ filtros después de la respuesta.
 
 \index{privacidad}%
 El texto sale del equipo solo al pulsar \key{Intro}. Mientras se escribe,
-KRunner, la ventana y fcitx5 muestran solo la descripción (e «Intro para
-preguntarle a Claude»), y las páginas de ayuda y de la lista nunca mandan
+KRunner, la ventana y fcitx5 muestran solo la descripción (e “Intro para
+preguntarle a Claude”), y las páginas de ayuda y de la lista nunca mandan
 nada. No lo use con textos que no deban salir del equipo.
 
 \subsection{Las dos maneras de llegar a Claude}
@@ -1944,19 +1944,19 @@ Los resultados de una búsqueda llegan por niveles, en este orden:
   también las palabras de las descripciones y de \texttt{keywords}, sin
   distinguir tildes. Van después de los nombres.
 \item[El texto.] Luego las palabras del texto de cada abreviatura (sin
-  sus \texttt{\{…\}}): la fila dice «en el texto». Una palabra se
+  sus \texttt{\{…\}}): la fila dice “en el texto”. Una palabra se
   encuentra solo al principio de una palabra: \texttt{day} no encuentra
-  «today».
+  “today”.
 \item[Aproximada.] Con \texttt{fuzzy = true} (lo predeterminado), desde
   tres letras se encuentran también los nombres que tienen las letras
   escritas en el mismo orden, con otras en medio: \texttt{mcrns}
-  encuentra \texttt{macrons}, con «las letras de «mcrns»» debajo. La
+  encuentra \texttt{macrons}, con “las letras de ‘mcrns’” debajo. La
   primera letra debe ser la misma. Van al final, las más cercanas
   primero.
 \item[Cuando nada coincide.] Se ofrecen las abreviaturas con
   \texttt{fallback = true}, con todo lo escrito como su texto:
-  \texttt{lucidus sidera} ofrece buscar «lucidus sidera» en la web (el
-  ejemplo \texttt{web}). La fila dice «nada más coincide».
+  \texttt{lucidus sidera} ofrece buscar “lucidus sidera” en la web (el
+  ejemplo \texttt{web}). La fila dice “nada más coincide”.
 \end{description}
 
 \index{rank_by_use@\texttt{rank\_by\_use}}\index{usos}\index{usage.json@\texttt{usage.json}}\index{grupos}\index{disabled_groups@\texttt{disabled\_groups}}%
@@ -1973,7 +1973,7 @@ Los resultados de una búsqueda llegan por niveles, en este orden:
   \path{~/.local/state/py-abbr/usage.json}.
 \item[El portapapeles.] Cuando se escribe solo la palabra clave, las
   abreviaturas cuyo \texttt{when} coincide con el portapapeles van
-  primero, con «coincide con el portapapeles» debajo. Por ejemplo, con un
+  primero, con “coincide con el portapapeles” debajo. Por ejemplo, con un
   DOI copiado, \texttt{ex} muestra arriba \texttt{bib} y \texttt{doi}.
 \item[Los grupos.] \texttt{group = "LaTeX"} pone la abreviatura bajo ese
   encabezado en KRunner, en la ventana y en la página de la lista.
@@ -2266,7 +2266,7 @@ Las teclas de la ventana. Haga clic en un campo y pulse la combinación
 nueva; el botoncito que aparece al final del campo la borra, y un campo
 vacío es la tecla de siempre. \menu{Teclas de siempre} las devuelve
 todas. Los campos muestran las teclas con los nombres de Qt
-(«Retorno» es \key{Intro}).
+(“Retorno” es \key{Intro}).
 
 \shot{settings_keys_es}{0.95}{La pestaña \menu{Teclas}, con las teclas de
   siempre.}

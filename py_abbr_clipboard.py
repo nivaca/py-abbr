@@ -7,7 +7,7 @@ Hay dos partes. History guarda lo copiado en una base SQLite (texto) y en archiv
 mira el portapapeles y le pasa a History lo nuevo; corre en la aplicación residente.
 
 Cómo se mira el portapapeles, aprendido de cliphist, CopyQ y wl-clipboard: en Wayland,
-con `wl-paste --watch`, que usa el protocolo «data control» del compositor (KWin lo tiene)
+con `wl-paste --watch`, que usa el protocolo “data control” del compositor (KWin lo tiene)
 y ve cada cambio sin tener el foco; donde el compositor no lo tiene (GNOME), y en X11, con
 un ayudante que lee el portapapeles de X11 (XWayland, en GNOME), como hace CopyQ. Lo que
 un gestor de contraseñas marca (x-kde-passwordManagerHint) no se guarda. Las ideas

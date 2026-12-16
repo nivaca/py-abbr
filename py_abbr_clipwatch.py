@@ -4,7 +4,7 @@
 """Ayudante que mira el portapapeles de X11 y escribe cada cambio como una línea JSON.
 
 Lo arranca py_abbr_clipboard.Watcher donde no sirve `wl-paste --watch`: en X11, y en
-Wayland sin el protocolo «data control» (GNOME), donde se lee por XWayland, como hace
+Wayland sin el protocolo “data control” (GNOME), donde se lee por XWayland, como hace
 CopyQ (corre con QT_QPA_PLATFORM=xcb). Los argumentos dicen qué mirar: clipboard,
 primary o los dos; --max-bytes N, el tamaño máximo de una imagen que se manda (las
 mayores no se codifican ni se escriben). No guarda nada: eso lo decide quien lo lee.

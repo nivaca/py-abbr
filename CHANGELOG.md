@@ -81,6 +81,9 @@ since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
   window are dropped when it quits.
 - New tests for `tools/release.py` (`tests/test_release.py`): the order of
   publishing, the atomic push and the notes taken from the changelog.
+- The Spanish interface, the Spanish manual and the other texts quote with
+  “ ” (and ‘ ’ inside) instead of angle quotes; the `quotes` filter and
+  its examples still write them where they are asked to.
 
 ## 4.10.0 — 2026-12-12
 

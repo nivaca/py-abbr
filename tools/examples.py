@@ -8,8 +8,8 @@
     python3 tools/examples.py add N [N…] [--replace]
     python3 tools/examples.py close N [N…] [--commit HASH]
 
-Las propuestas llegan como incidencias de GitHub tituladas «Example: NOMBRE», que abre
-«Suggest for the Examples…» del diálogo de configuración, con la abreviatura en un bloque
+Las propuestas llegan como incidencias de GitHub tituladas “Example: NOMBRE”, que abre
+“Suggest for the Examples…” del diálogo de configuración, con la abreviatura en un bloque
 ```toml. list las muestra con lo que conviene mirar (órdenes, nombres ya usados), show
 enseña una entera, add la escribe al final de abbreviations.toml (sin confirmar nada en
 git) y close cierra la incidencia con un agradecimiento, cuando ya está publicada. Usa la
@@ -66,7 +66,7 @@ def parse(body: str) -> tuple[dict, str]:
     if not m:
         return {}, "no ```toml block (perhaps too long for the address: pasted by hand?)"
     text = m.group(1)
-    # una sola línea «clave = …» viene sin tabla: se le pone [abbr]
+    # una sola línea “clave = …” viene sin tabla: se le pone [abbr]
     if not re.search(r"(?m)^\s*\[", text):
         text = "[abbr]\n" + text
     try:

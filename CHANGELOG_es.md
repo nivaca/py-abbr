@@ -87,6 +87,9 @@ Las versiones publicadas están en
 - Pruebas nuevas de `tools/release.py` (`tests/test_release.py`): el orden
   de la publicación, el envío atómico y las notas sacadas del registro de
   cambios.
+- La interfaz en español, el manual en español y los demás textos citan
+  con “ ” (y ‘ ’ por dentro) en lugar de comillas angulares; el filtro
+  `quotes` y sus ejemplos las siguen escribiendo cuando se les piden.
 
 ## 4.10.0 — 2026-12-12
 
@@ -102,8 +105,8 @@ Las versiones publicadas están en
 - **La abreviatura pegada se queda en el historial del portapapeles.**
   Hasta ahora, con `restore_clipboard` activo, el historial propio de
   py-abbr la dejaba fuera. Ahora la guarda, y un ajuste nuevo,
-  `erase_after_paste` («Borrar del historial del portapapeles después de
-  pegar», pestaña General, `false` por omisión), la deja fuera como
+  `erase_after_paste` (“Borrar del historial del portapapeles después de
+  pegar”, pestaña General, `false` por omisión), la deja fuera como
   antes.
 
 ## 4.8.1 — 2026-12-09
@@ -174,7 +177,7 @@ Las versiones publicadas están en
 
 - **Una búsqueda más amplia.** También se buscan las palabras del texto
   de cada abreviatura, después del nombre, la descripción y las palabras
-  clave (`regards` encuentra la que escribe «Best regards»), y una
+  clave (`regards` encuentra la que escribe “Best regards”), y una
   búsqueda de varias palabras encuentra las abreviaturas que las tienen
   todas, en cualquier orden. También en KRunner.
 - **Una ventana más suave.** Aparece con un fundido al abrirse y
@@ -201,15 +204,15 @@ Las versiones publicadas están en
   contiene lo que hay en la línea. Se guardan las 100 últimas en
   `~/.local/state/py-abbr/searches.json`.
 - **Las órdenes no detienen la ventana.** En la ventana, una abreviatura
-  con `{cmd:…}` se calcula en otro hilo: su fila dice «Ejecutando…» y se
+  con `{cmd:…}` se calcula en otro hilo: su fila dice “Ejecutando…” y se
   llena cuando la orden termina, y se puede seguir escribiendo. KRunner
   la calcula como antes.
 - **Tres ejemplos más:** `GPL` (el identificador SPDX de la GPL 3 o
   posterior), `gclone` (`git clone --depth=1` de la dirección que está en
-  el portapapeles) y `c&p` («commit and push»).
+  el portapapeles) y `c&p` (“commit and push”).
 - **Los atajos de siempre.** Los primeros pasos proponen Meta+Alt+Espacio
   para la ventana (Done lo pone). El paquete e `install.sh` instalan un
-  esquema de atajos de Plasma, «py-abbr (Meta+Alt+Espacio, Meta+V)», que
+  esquema de atajos de Plasma, “py-abbr (Meta+Alt+Espacio, Meta+V)”, que
   da las dos teclas de una vez: Preferencias del sistema → Atajos →
   Importar, y elegirlo en la lista.
 - **El diálogo de configuración abre en la última pestaña usada**
@@ -221,7 +224,7 @@ Las versiones publicadas están en
   portapapeles tiene un texto que no es una cuenta, como una orden con
   `\.`.
 - **`tools/examples.py`** muestra las abreviaturas propuestas en GitHub
-  para los ejemplos («Suggest for the Examples…»), dice qué mirar en cada
+  para los ejemplos (“Suggest for the Examples…”), dice qué mirar en cada
   una, añade las elegidas a `abbreviations.toml` y, una vez publicadas,
   cierra sus incidencias con un agradecimiento.
 
@@ -238,11 +241,11 @@ Las versiones publicadas están en
   sus resultados (hasta `rows`), y la vista previa la de su texto (hasta
   `preview_lines`).
 - **Una línea de teclas más corta.** Muestra las teclas del resultado
-  elegido y lo que hace Enter con él («Intro pregunta y copia», «Intro
-  abre»); F1 las muestra todas.
-- **Filas más limpias.** «found in the description» (ya lo dice la
-  negrita) y «press Enter, then fill in the prompt» ya no se repiten en
-  cada fila; la abreviatura que pregunta algo antes lleva «…» tras el
+  elegido y lo que hace Enter con él (“Intro pregunta y copia”, “Intro
+  abre”); F1 las muestra todas.
+- **Filas más limpias.** “found in the description” (ya lo dice la
+  negrita) y “press Enter, then fill in the prompt” ya no se repiten en
+  cada fila; la abreviatura que pregunta algo antes lleva “…” tras el
   título. La pista de la fila lo tiene todo. KRunner muestra lo mismo que
   antes.
 - **Cuando nada coincide**, una línea gris en la lista dice qué probar.
@@ -270,7 +273,7 @@ Las versiones publicadas están en
 - **El orden de la lista** del diálogo de configuración: por grupo, como
   en el archivo, por nombre, las más nuevas primero, las más usadas o las
   usadas por última vez, en un menú junto al filtro. Solo cambia la
-  lista; el archivo guarda su orden. Para «las más nuevas», py-abbr anota
+  lista; el archivo guarda su orden. Para “las más nuevas”, py-abbr anota
   ahora cuándo apareció cada abreviatura; las que ya estaban no tienen
   fecha y van al final.
 - **Cuántas recientes** muestra la ventana al abrirse (`recent_count` en
@@ -287,7 +290,7 @@ Las versiones publicadas están en
   binarios) rompía toda la respuesta a KRunner, y habría roto la de la
   Frase rápida. Ese byte se muestra ahora como ␀; Intro sigue copiando el
   texto tal cual.
-- Las líneas de cada pegado («paste: …»), que quedaban de la búsqueda de
+- Las líneas de cada pegado (“paste: …”), que quedaban de la búsqueda de
   un error, se escriben solo con `PY_ABBR_DEBUG=1`.
 - Las explicaciones de las opciones del diálogo de configuración son
   ahora sugerencias que aparecen al pasar el ratón sobre una opción, en
@@ -300,7 +303,7 @@ Las versiones publicadas están en
 - **Búsqueda aproximada.** Desde 3 letras se encuentran también los
   nombres que tienen las letras escritas en el mismo orden, con otras en
   medio: `mcrns` encuentra `macrons`. Van después de todas las demás
-  coincidencias, primero las más cercanas, con «las letras de …» debajo.
+  coincidencias, primero las más cercanas, con “las letras de …” debajo.
   `fuzzy = false` en `[settings]` (o la pestaña General) la apaga.
 - **Grupos en la ventana.** `#` lista todas las abreviaturas por grupo,
   cada una bajo su nombre; `#lat`, solo los grupos que empiezan así, y
@@ -333,9 +336,9 @@ Las versiones publicadas están en
   --pause-history [MINUTOS]` y `--resume-history`. La descripción
   emergente del icono dice que está en pausa.
 - **Textos que no se guardan, y entradas viejas olvidadas:** `ignore` en
-  `[clipboard]` (pestaña Portapapeles, «No si coincide con») recibe
+  `[clipboard]` (pestaña Portapapeles, “No si coincide con”) recibe
   expresiones regulares; un texto copiado que coincida con alguna no se
-  guarda. `max_age_days` («Olvidar tras») olvida las entradas que no se
+  guarda. `max_age_days` (“Olvidar tras”) olvida las entradas que no se
   usaron en tantos días; las fijadas se quedan.
 - **Ctrl+N sobre una entrada del historial** crea una abreviatura nueva
   con su texto (con las llaves dobladas, para que sigan siendo llaves).
@@ -343,7 +346,7 @@ Las versiones publicadas están en
   abreviatura solo cuando se escribe en esos programas, y la pone primero
   allí en la lista de la palabra clave sola. En Plasma lo dice un script
   de KWin, que se carga solo si alguna abreviatura tiene `apps`; en otros
-  escritorios se ofrecen en todas partes. Un campo «Solo en» en la
+  escritorios se ofrecen en todas partes. Un campo “Solo en” en la
   configuración.
 - **Más en el historial:** debajo de cada entrada, cuándo se copió y de
   qué programa; `clip img`, `clip pin` y `clip today` (o `imagen`,
@@ -370,8 +373,8 @@ Las versiones publicadas están en
   abreviatura con formato.
 - **Copias de seguridad con fecha.** Cada guardado del diálogo de
   configuración deja una copia del archivo en
-  `~/.local/state/py-abbr/backups/` (las últimas 20); «Restaurar una
-  copia de seguridad…», en la pestaña General, carga una, que se escribe
+  `~/.local/state/py-abbr/backups/` (las últimas 20); “Restaurar una
+  copia de seguridad…”, en la pestaña General, carga una, que se escribe
   al guardar.
 - **Corregido:** una abreviatura con un error no tenía grupo en la
   ventana.
@@ -492,11 +495,11 @@ GPaste (docs/TERCEROS_es.md).
 ## 4.1.0 — 2026-12-01
 
 - **El programa se llama py-abbr también en pantalla**, no
-  «Abbreviations»: en el menú de aplicaciones (su descripción,
-  «Abbreviation expander», lo sigue encontrando), la ventana, el icono de
+  “Abbreviations”: en el menú de aplicaciones (su descripción,
+  “Abbreviation expander”, lo sigue encontrando), la ventana, el icono de
   la bandeja, las notificaciones, el diálogo de configuración, las
-  preguntas, las páginas de ayuda y de la lista («py-abbr Help», «py-abbr
-  List»), la lista de complementos de KRunner y el grupo de sus
+  preguntas, las páginas de ayuda y de la lista (“py-abbr Help”, “py-abbr
+  List”), la lista de complementos de KRunner y el grupo de sus
   resultados. La pestaña Abbreviations del diálogo conserva su nombre,
   porque contiene las abreviaturas.
 - **Ctrl+,** en la ventana abre el diálogo de configuración (y cierra la
@@ -506,8 +509,8 @@ GPaste (docs/TERCEROS_es.md).
 ## 4.0.2 — 2026-12-01
 
 - La entrada de la ventana en el menú de aplicaciones se encuentra también
-  escribiendo «py-abbr» (o el nombre viejo, «krunner-abbr»); antes solo la
-  encontraban «Abbreviations» y algunas palabras como «snippet».
+  escribiendo “py-abbr” (o el nombre viejo, “krunner-abbr”); antes solo la
+  encontraban “Abbreviations” y algunas palabras como “snippet”.
 
 ## 4.0.1 — 2026-12-01
 
@@ -555,7 +558,7 @@ GPaste (docs/TERCEROS_es.md).
 - La ventana es solo la línea de búsqueda mientras no se escribe nada,
   como en KRunner; los resultados y la vista previa se abren debajo al
   escribir.
-- El icono de la bandeja es propio del programa: una tecla con «ab» y
+- El icono de la bandeja es propio del programa: una tecla con “ab” y
   tres puntos, dibujada con el color del texto del tema. El icono de
   portapapeles de antes lo hacía parecer un gestor del portapapeles. La
   entrada del menú de aplicaciones usa la misma tecla, como icono propio

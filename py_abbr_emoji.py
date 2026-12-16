@@ -64,7 +64,7 @@ def data_dirs() -> list[Path]:
 
 
 def fold(text: str) -> str:
-    """Lowercase without accents: «corazón» is found by «corazon»."""
+    """Lowercase without accents: “corazón” is found by “corazon”."""
     decomposed = unicodedata.normalize("NFD", text.lower())
     return "".join(c for c in decomposed if not unicodedata.combining(c))
 
@@ -182,7 +182,7 @@ def search(text: str, languages: tuple[str, ...] = ("en",),
     words = [w for w in fold(text).replace(":", " ").split() if w]
     if not words:
         return []
-    # «smile» también es el comienzo de «smiling»: sin la e final, desde cuatro letras
+    # “smile” también es el comienzo de “smiling”: sin la e final, desde cuatro letras
     stems = [w[:-1] if len(w) >= 4 and w.endswith("e") else w for w in words]
     tones = any(w in SKIN_WORDS for w in words)
     found = []

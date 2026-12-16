@@ -390,7 +390,7 @@ class SettingsDialog(QDialog):
             "Maximum run time for <code>{cmd:…}</code> placeholders. Commands run on "
             "every keystroke that matches, so keep them fast.")
 
-        # Claude: con qué se le pregunta (el campo «Ask Claude» de cada abreviatura)
+        # Claude: con qué se le pregunta (el campo “Ask Claude” de cada abreviatura)
         self.ai_loaded = dict(AI_DEFAULTS)  # command and effort have no editor: kept
         self.ai_backend_combo = QComboBox()
         self.ai_backend_combo.addItem("The claude command (Claude Code)", "claude-code")

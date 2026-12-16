@@ -177,7 +177,7 @@ ES = {
     "abbreviation error": "error en la abreviatura",
     "Enter pastes": "Intro pega",
     "Type some text after “case”, or copy some first":
-        "Escriba un texto después de «case», o copie uno antes",
+        "Escriba un texto después de “case”, o copie uno antes",
     "every case style of the text": "el texto en cada estilo de mayúsculas",
     "Change case": "Mayúsculas y minúsculas",
     "from clipboard": "del portapapeles",
@@ -229,7 +229,7 @@ ES = {
     "Delete the clipboard history? The pinned entries stay.":
         "¿Borrar el historial del portapapeles? Las entradas fijadas se quedan.",
     "Pin (history)": "Fijar (historial)", "Delete (history)": "Borrar (historial)",
-    "the letters of “{}”": "las letras de «{}»", "Fuzzy:": "Aproximada:",
+    "the letters of “{}”": "las letras de “{}”", "Fuzzy:": "Aproximada:",
     "Also find names with the letters in order (mcrns: macrons)":
         "Encontrar también nombres con las letras en orden (mcrns: macrons)",
     # Look tab
@@ -305,12 +305,12 @@ ES = {
         "para que cargue el complemento de py-abbr: entonces estarán todas las "
         "abreviaturas.",
     "Type the name of a character after “char”: alpha, e acute, em dash…":
-        "Escriba el nombre de un carácter después de «char», en inglés: alpha, e acute, "
+        "Escriba el nombre de un carácter después de “char”, en inglés: alpha, e acute, "
         "em dash…",
     "No character has that name": "Ningún carácter tiene ese nombre",
     "Emoji": "Emojis",
     "Type a word after “emoji”: star, heart, smile, flag…":
-        "Escriba una palabra después de «emoji»: estrella, corazón, sonrisa, bandera…",
+        "Escriba una palabra después de “emoji”: estrella, corazón, sonrisa, bandera…",
     "No emoji has that name": "Ningún emoji tiene ese nombre",
     "names and keywords of Unicode (CLDR)": "nombres y palabras clave de Unicode (CLDR)",
     "Emoji languages:": "Idiomas de los emojis:",
@@ -392,19 +392,19 @@ ES = {
     "No clipboard history matches": "Nada del historial coincide",
     "The clipboard history is empty": "El historial del portapapeles está vacío",
     "via alias {}": "por el alias {}",
-    "similar to “{}”": "parecida a «{}»",
-    "keyword “{}”": "palabra «{}»",
+    "similar to “{}”": "parecida a “{}”",
+    "keyword “{}”": "palabra “{}”",
     "found in the description": "hallada en la descripción",
     "Copy the template instead of the expansion": "Copiar la plantilla en vez de la expansión",
     "Edit this abbreviation": "Editar esta abreviatura",
     # notifications
-    "Copied “{}”": "Copiado «{}»",
-    "Pasted “{}”": "Pegado «{}»",
-    "Copied the template of “{}”": "Copiada la plantilla de «{}»",
-    "“{}” failed": "«{}» falló",
+    "Copied “{}”": "Copiado “{}”",
+    "Pasted “{}”": "Pegado “{}”",
+    "Copied the template of “{}”": "Copiada la plantilla de “{}”",
+    "“{}” failed": "“{}” falló",
     "Copied, but could not paste": "Copiado, pero no se pudo pegar",
     "Could not copy": "No se pudo copiar", "error": "error",
-    "“{}” produced no output": "«{}» no dio ningún resultado",
+    "“{}” produced no output": "“{}” no dio ningún resultado",
     "Nothing was copied.": "No se copió nada.",
     # ---- themes
     "As the system": "Como el sistema", "Solarized Light": "Solarized claro",
@@ -475,7 +475,7 @@ ES = {
     "Copy and keep the window": "Copiar y dejar la ventana",
     "New abbreviation": "Abreviatura nueva",
     "Open the settings": "Abrir la configuración",
-    "“{}” and “{}” have the same key, {}.": "«{}» y «{}» tienen la misma tecla, {}.",
+    "“{}” and “{}” have the same key, {}.": "“{}” y “{}” tienen la misma tecla, {}.",
     # Window
     "These options are only for the window without KRunner. It opens with the command "
     "<code>py-abbr app</code> (or <code>py_abbr_app.py</code> in the folder of the "
@@ -569,7 +569,7 @@ ES = {
     "Format:": "Formato:", "Enter:": "Intro:", "Suggest when:": "Sugerir cuando:",
     "Expansion:": "Expansión:", "Test argument:": "Argumento de prueba:",
     "No group": "Sin grupo", "(unnamed)": "(sin nombre)",
-    "Bring back “{}” (Ctrl+Z in the list)": "Recuperar «{}» (Ctrl+Z en la lista)",
+    "Bring back “{}” (Ctrl+Z in the list)": "Recuperar “{}” (Ctrl+Z en la lista)",
     "Nothing removed to bring back": "Nada quitado que recuperar",
     "Asks for input when Enter is pressed. Click Run Now to test it.":
         "Pregunta al pulsar Intro. Haga clic en Probar ahora para verlo.",
@@ -601,12 +601,12 @@ ES = {
     # problems and messages
     "An abbreviation has no name.": "Una abreviatura no tiene nombre.",
     "“{}” contains spaces; abbreviations must be one word.":
-        "«{}» tiene espacios; las abreviaturas deben ser una sola palabra.",
+        "“{}” tiene espacios; las abreviaturas deben ser una sola palabra.",
     "“{}” is defined twice (names are case-insensitive).":
-        "«{}» está dos veces (los nombres no distinguen mayúsculas).",
-    "“{}” has an empty expansion.": "«{}» tiene la expansión vacía.",
+        "“{}” está dos veces (los nombres no distinguen mayúsculas).",
+    "“{}” has an empty expansion.": "“{}” tiene la expansión vacía.",
     "“{}”: the “Suggest when” pattern is not valid: {}":
-        "«{}»: la expresión de «Sugerir cuando» no es válida: {}",
+        "“{}”: la expresión de “Sugerir cuando” no es válida: {}",
     "Cannot read configuration": "No se puede leer la configuración",
     "Cannot save": "No se puede guardar",
     "Unsaved changes": "Cambios sin guardar",

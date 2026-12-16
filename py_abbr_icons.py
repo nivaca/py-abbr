@@ -69,7 +69,7 @@ def glyph_icon(text: str) -> QIcon:
     return QIcon()
 
 
-SECRET_DOT = QColor("#da4453")  # el rojo «negativo» de Breeze, para la marca de la contraseña
+SECRET_DOT = QColor("#da4453")  # el rojo “negativo” de Breeze, para la marca de la contraseña
 
 
 def glyph(size: int, color: QColor, secret: bool = False) -> QPixmap:

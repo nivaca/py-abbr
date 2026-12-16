@@ -96,7 +96,7 @@ class Choice(unittest.TestCase):
 
     def test_tr(self):
         i18n.set_language("es")
-        self.assertEqual(i18n.tr("Copied “{}”").format("sig"), "Copiado «sig»")
+        self.assertEqual(i18n.tr("Copied “{}”").format("sig"), "Copiado “sig”")
         self.assertEqual(i18n.tr("not in the table"), "not in the table")
         i18n.set_language("en")
         self.assertEqual(i18n.tr("Copied “{}”"), "Copied “{}”")

@@ -2,8 +2,8 @@
 # Copyright (C) 2026 Nicolas Vaughan
 """Proponer una abreviatura para los ejemplos que trae py-abbr.
 
-Desde el diálogo de configuración (clic derecho en la lista, «Suggest for the
-Examples…»): se muestra la abreviatura como TOML, que se puede corregir, con un aviso si
+Desde el diálogo de configuración (clic derecho en la lista, “Suggest for the
+Examples…”): se muestra la abreviatura como TOML, que se puede corregir, con un aviso si
 parece tener datos personales, y el navegador abre una incidencia nueva en el repositorio
 de py-abbr con ese texto ya puesto. Nada se manda solo: quien la propone la lee en GitHub
 y la envía, o no. Sin cuenta de GitHub dentro de py-abbr, ni token.

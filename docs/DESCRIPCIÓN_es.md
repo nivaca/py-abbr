@@ -24,7 +24,7 @@ La decisión principal fue separar el motor de KRunner. Antes de la versión 3.0
 
 La ventana es solo la línea de búsqueda mientras no se escribe nada, como KRunner, y los resultados se abren debajo al escribir; la lista y la vista previa toman la altura de lo que muestran, y la línea de teclas da solo las del resultado elegido (F1, todas). Su icono en la bandeja lo dibuja el propio programa, para no confundirlo con un gestor del portapapeles. El diálogo de configuración sirve para las dos interfaces: además de las opciones comunes, tiene una pestaña para la ventana, guardada en una tabla propia, `[window]`, con la fuente, los colores (los del sistema o un tema: Breeze, Nord, Solarized, Sepia, Alto contraste o uno de Doom Emacs), el tamaño, la vista previa, el cierre al perder el foco, el icono de la bandeja y el arranque con la sesión. La ventana aplica los cambios del archivo en cuanto se guardan.
 
-En pantalla el programa se llama py-abbr: en el menú (con la descripción «Abbreviation expander»), la ventana, la bandeja, las notificaciones, el diálogo de configuración y la lista de complementos de KRunner. Intro copia y Ctrl+Intro copia, cierra la ventana y pega, al cabo de un tiempo que se puede fijar (medio segundo); estas teclas y las demás (Ctrl+, abre la configuración) se cambian en la pestaña Keys. La ventana abre arriba, como KRunner, o en el centro; en Plasma con Wayland la ubica un script de KWin. La palabra clave de KRunner está en la última pestaña, KRunner.
+En pantalla el programa se llama py-abbr: en el menú (con la descripción “Abbreviation expander”), la ventana, la bandeja, las notificaciones, el diálogo de configuración y la lista de complementos de KRunner. Intro copia y Ctrl+Intro copia, cierra la ventana y pega, al cabo de un tiempo que se puede fijar (medio segundo); estas teclas y las demás (Ctrl+, abre la configuración) se cambian en la pestaña Keys. La ventana abre arriba, como KRunner, o en el centro; en Plasma con Wayland la ubica un script de KWin. La palabra clave de KRunner está en la última pestaña, KRunner.
 
 ### Búsqueda, grupos y atajos
 
@@ -56,7 +56,7 @@ La interfaz habla inglés o español (`language` en `[settings]`; si no, el del 
 
 ### El historial del portapapeles
 
-py-abbr guarda su propio historial del portapapeles (texto e imágenes, y si se quiere la selección primaria), para no depender de Klipper. Lo guarda la ventana residente en una base SQLite, que KRunner también lee. En Wayland mira el portapapeles con `wl-paste --watch`, que usa el protocolo «data control» del compositor; en GNOME, que no lo tiene, y en X11, con un pequeño ayudante por XWayland, como CopyQ. No guarda lo que un gestor de contraseñas marca como secreto ni lo que copian los programas excluidos, y devuelve la última entrada cuando el portapapeles se vacía. Si hay una contraseña copiada, el icono de la bandeja lleva un punto rojo (idea del Portapapeles de Plasma).
+py-abbr guarda su propio historial del portapapeles (texto e imágenes, y si se quiere la selección primaria), para no depender de Klipper. Lo guarda la ventana residente en una base SQLite, que KRunner también lee. En Wayland mira el portapapeles con `wl-paste --watch`, que usa el protocolo “data control” del compositor; en GNOME, que no lo tiene, y en X11, con un pequeño ayudante por XWayland, como CopyQ. No guarda lo que un gestor de contraseñas marca como secreto ni lo que copian los programas excluidos, y devuelve la última entrada cuando el portapapeles se vacía. Si hay una contraseña copiada, el icono de la bandeja lleva un punto rojo (idea del Portapapeles de Plasma).
 
 ### Reemplazar a Klipper
 
@@ -68,7 +68,7 @@ La pestaña Apariencia junta la fuente, los colores y diez opciones de la lista 
 
 ### Rapidez
 
-La lista entera tardaba 14 ms, casi todo en leer 41 veces el portapapeles; leyéndolo una vez, 5. En la ventana, una `{cmd:…}` corre en otro hilo y la fila dice «Ejecutando…» hasta acabar; KRunner sí la espera. Varias ideas de la búsqueda (las abreviaturas de reserva, las erratas, el orden por cercanía, las búsquedas de antes con Ctrl+Arriba, ese cálculo aparte) vienen de Albert, cuyo código, que no es libre, se leyó sin copiar nada.
+La lista entera tardaba 14 ms, casi todo en leer 41 veces el portapapeles; leyéndolo una vez, 5. En la ventana, una `{cmd:…}` corre en otro hilo y la fila dice “Ejecutando…” hasta acabar; KRunner sí la espera. Varias ideas de la búsqueda (las abreviaturas de reserva, las erratas, el orden por cercanía, las búsquedas de antes con Ctrl+Arriba, ese cálculo aparte) vienen de Albert, cuyo código, que no es libre, se leyó sin copiar nada.
 
 ## Validación
 
