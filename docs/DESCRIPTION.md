@@ -10,7 +10,7 @@ small window of its own that works on other desktops.  Until the
 version 3.0.0 it was called krunner-abbr.  It came from a
 daily need: I write LaTeX, Latin and Spanish texts, and I was tired of
 typing the same dates, signatures, citation commands and quotation marks
-by hand.  Here I explain how it was made, in thirty-three stages.
+by hand.  Here I explain how it was made, in thirty-four stages.
 
 py-abbr is free software, under the GNU General Public License,
 version 3 or later.  It is written in Python, which is under the Python
@@ -978,10 +978,43 @@ first thing to ask in a bug report.  The version is read from
 command line with it.  The icon and the width follow the font, and at a
 scale of 2 the dialog came out twice as big, with the icon still sharp.
 
+34. The X11 libraries of the AppImage
+-------------------------------------
+
+When I tried the AppImage of 4.12.0 on a fresh Ubuntu 24.04, in a
+container with Xvfb, it ended at once, before any window: "From 6.5.0,
+xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform
+plugin".  Qt brings its own plugin for X11, but this plugin uses some
+small libraries of the system (`libxcb-cursor`, the others of xcb-util,
+`libxcb-xkb`, `libxkbcommon-x11`), and a desktop without other Qt
+programs may not have them.  On my Fedora they were all there, so I had
+never seen it.  The same failure was in the AppImages of my other
+programs with Qt, and the fix is the same in all of them.
+
+Since 4.12.1 the AppImage carries these libraries in `opt/x11-libs/`.
+They come from Debian 10, built for an old glibc, so that they work
+everywhere the AppImage works; `tools/bundle-appimage.py` downloads
+the ten packages from Debian's archive, checks each one against its
+SHA-256 sum written in the script, and takes out of each only the
+library, under its soname, and its copyright notice.  The package is
+read with the standard library (an `ar` archive with a tar inside), so
+the build needs nothing new.  I did not want `LD_LIBRARY_PATH`: it
+would pass to every program py-abbr starts, and these old copies would
+come before the newer ones of the system.  Instead AppRun only says
+where the folder is, and a few lines at the end of the
+`sitecustomize.py` of the bundled Python
+(`packaging/appimage/x11_libs.py`) load each library with `ctypes`
+before Qt is imported: the one of the system if there is one, and ours
+only if not.  `libxkbcommon` and `libxkbcommon-x11` go together, both
+of the system or both ours, because mixing two versions of them made Qt
+crash.  With this, the AppImage opened its window in the Ubuntu 24.04
+container and on Fedora 45.  New tests build the libraries from fake
+packages and check the sums and the hook.
+
 Testing
 -------
 
-The program has 303 tests in `tests/`.  They check the filters, the
+The program has 318 tests in `tests/`.  They check the filters, the
 templates (arguments, clipboard, questions, cursor), the matching of a
 query, the engine (results, copying, pasting with the keys of a terminal,
 and that the clipboard is read only once), the options of the window
@@ -999,7 +1032,9 @@ every option and every field of an abbreviation is set in the settings
 dialog, saved and read again, and the steps of `tools/release.py` are
 checked to keep their order without publishing anything.  So do the AppImage and the
 Flatpak, each with its own Python and libraries, before they are packed;
-then each package is run once more with an empty home folder.
+then each package is run once more with an empty home folder.  The
+AppImage was also run on a fresh Ubuntu 24.04, in a container, until
+its window opened.
 
 Other things were checked by hand or with small scripts: the old and the
 new runner gave the same answers for the same queries, the help pages
@@ -1008,4 +1043,4 @@ KRunner's queries by D-Bus after each change, the single copy of the
 window was tried through D-Bus without a screen, and the scripts
 `install.py` and `uninstall.py` were run in temporary folders, next to the
 old shell scripts, also as the AppImage runs them.  The program now has
-137 files, around 33,100 lines, 21,200 of them in Python (and the two manuals, 5,600 lines of LaTeX).
+139 files, around 33,600 lines, 21,700 of them in Python (and the two manuals, 5,600 lines of LaTeX).
