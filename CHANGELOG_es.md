@@ -5,7 +5,7 @@ Las versiones publicadas están en
 [GitHub](https://github.com/nivaca/py-abbr/releases) y, desde la 4.2.0, en
 [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
-## Sin publicar
+## 4.12.1 — 2026-12-17
 
 - La AppImage abre su ventana en sistemas sin las bibliotecas de X11 que
   Qt 6.5 y posteriores necesitan: un Ubuntu 24.04 o un Debian 13 recién
