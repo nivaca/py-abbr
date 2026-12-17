@@ -5,6 +5,16 @@ Las versiones publicadas están en
 [GitHub](https://github.com/nivaca/py-abbr/releases) y, desde la 4.2.0, en
 [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
+## Sin publicar
+
+- `tools/zenodo.py upload --resume [ID]` termina un borrador cuya subida
+  Zenodo cortó (un 500, 502 o 504 a medias): conserva los archivos que
+  llegaron enteros (por su MD5), borra los dañados o ajenos, sube solo los
+  que faltan y sigue con los metadatos y, con `--publish`, la publicación.
+  `upload` le da ahora el título al borrador antes de los archivos, para
+  que `--resume` lo encuentre, y una subida fallida dice la orden que la
+  termina. Seis pruebas nuevas (309 en total).
+
 ## 4.12.0 — 2026-12-16
 
 - **Acerca de py-abbr**, en el menú del icono de la bandeja: la versión,

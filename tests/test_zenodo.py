@@ -120,8 +120,12 @@ class FakeZenodo(BaseHTTPRequestHandler):
                 d["record"] = json.loads(body)
                 return self.reply(200, d["record"])
         if method == "PUT" and parts[0] == "files":
+            # Una subida que Zenodo corta, como en sus días malos
+            if parts[2] in state.get("fail", ()):
+                return self.reply(504, {"message": "Gateway Time-out"})
             d = deps[int(parts[1][1:])]
-            d["files"].append({"id": parts[2], "filename": parts[2]})
+            # El MD5 sin prefijo, como lo da la API de depósitos en la lista de archivos
+            d["files"].append({"id": parts[2], "filename": parts[2], "checksum": hashlib.md5(body).hexdigest()})
             state["uploaded"].setdefault(d["id"], {})[parts[2]] = body
             return self.reply(201, {"checksum": f"md5:{hashlib.md5(body).hexdigest()}"})
         return self.reply(404, {"message": f"unknown {method} {path}"})
@@ -373,6 +377,79 @@ class ZenodoTest(unittest.TestCase):
         with self.assertRaisesRegex(self.tool.Failed, "already a draft"):
             self.tool.upload(sandbox=True, new_version_of=None, dry_run=False)
         self.assertEqual([c for c in state["calls"] if c[0] != "GET"], [])
+
+    def file_puts(self, state) -> list[str]:
+        return [c[1].rsplit("/", 1)[1] for c in state["calls"] if c[0] == "PUT" and c[1].startswith("/files/")]
+
+    def test_a_cut_upload_leaves_a_titled_draft_and_says_resume(self):
+        self.tool.collect(None, packages=False)
+        state = self.serve({})
+        names = [p.name for p in self.tool.deposit_files()]
+        state["fail"] = {names[1]}
+        with self.assertRaisesRegex(self.tool.Failed, r"(?s)504.*upload --resume 101 --publish"):
+            self.tool.upload(sandbox=True, new_version_of=None, dry_run=False, publish=True)
+        draft = state["depositions"][101]
+        # El título llegó antes que los archivos: --resume lo encuentra por él
+        self.assertEqual(draft["metadata"]["title"], "demo")
+        self.assertEqual([f["filename"] for f in draft["files"]], names[:1])
+        self.assertFalse(state["published"])
+
+    def test_resume_uploads_only_what_is_missing_and_publishes(self):
+        self.tool.collect(None, packages=False)
+        state = self.serve({})
+        names = [p.name for p in self.tool.deposit_files()]
+        state["fail"] = {names[-1]}
+        with self.assertRaises(self.tool.Failed):
+            self.tool.upload(sandbox=True, new_version_of=None, dry_run=False)
+        state["fail"] = set()
+        state["calls"].clear()
+        said = self.tool.upload(sandbox=True, new_version_of=None, dry_run=False, publish=True, resume="")
+        self.assertEqual(self.file_puts(state), names[-1:])
+        draft = state["depositions"][101]
+        self.assertEqual(sorted(f["filename"] for f in draft["files"]), sorted(names))
+        self.assertEqual(draft["metadata"]["version"], "1.0")
+        self.assertIn("record", draft)
+        self.assertTrue(said.startswith("10.5072/zenodo.101 "))
+        # No hay depósito nuevo: se terminó el mismo borrador
+        self.assertEqual(list(state["depositions"]), [101])
+        self.assertNotIn(("POST", "/api/deposit/depositions"), state["calls"])
+
+    def test_resume_removes_damaged_and_foreign_files(self):
+        self.tool.collect(None, packages=False)
+        names = [p.name for p in self.tool.deposit_files()]
+        state = self.serve({9: {"id": 9, "submitted": False, "metadata": {"title": "demo"}, "conceptrecid": "c9",
+                                "files": [{"id": "f1", "filename": names[0], "checksum": "0" * 32},
+                                          {"id": "f2", "filename": "old.tar.gz", "checksum": "1" * 32}]}})
+        self.tool.upload(sandbox=True, new_version_of=None, dry_run=False, resume="")
+        self.assertIn(("DELETE", "/api/deposit/depositions/9/files/f1"), state["calls"])
+        self.assertIn(("DELETE", "/api/deposit/depositions/9/files/f2"), state["calls"])
+        self.assertEqual(sorted(self.file_puts(state)), sorted(names))
+        self.assertFalse(state["published"])
+
+    def test_resume_finds_the_untitled_draft_or_asks_which(self):
+        """A first deposit cut before its metadata (an older version of the tool) has no title yet."""
+        self.tool.collect(None, packages=False)
+        untitled = {"id": 5, "submitted": False, "metadata": {}, "files": [], "conceptrecid": "c5"}
+        state = self.serve({5: dict(untitled)})
+        self.tool.upload(sandbox=True, new_version_of=None, dry_run=False, resume="")
+        self.assertEqual(state["depositions"][5]["metadata"]["title"], "demo")
+        state = self.serve({5: dict(untitled), 6: dict(untitled, id=6)})
+        with self.assertRaisesRegex(self.tool.Failed, "5, 6; say which with --resume ID"):
+            self.tool.upload(sandbox=True, new_version_of=None, dry_run=False, resume="")
+        # Con el ID, sin dudas
+        self.tool.upload(sandbox=True, new_version_of=None, dry_run=False, resume="6")
+        self.assertEqual(state["depositions"][6]["metadata"]["title"], "demo")
+
+    def test_nothing_to_resume(self):
+        self.tool.collect(None, packages=False)
+        self.serve({7: {"id": 7, "submitted": True, "metadata": {"title": "demo"}, "files": [], "conceptrecid": "c7"}})
+        with self.assertRaisesRegex(self.tool.Failed, "no draft of demo on Zenodo to resume"):
+            self.tool.upload(sandbox=True, new_version_of=None, dry_run=False, resume="")
+        with self.assertRaisesRegex(self.tool.Failed, "already published"):
+            self.tool.upload(sandbox=True, new_version_of=None, dry_run=False, resume="7")
+
+    def test_resume_and_new_version_of_do_not_go_together(self):
+        self.assertEqual(self.tool.main(["upload", "--resume", "--new-version-of", "7", "--sandbox"]), 1)
 
     def test_a_token_that_is_not_one_stops_upload(self):
         """A placeholder copied from an example ("…") is refused before anything is sent."""

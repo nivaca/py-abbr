@@ -2,7 +2,7 @@
 """Prepara el depósito de una versión en Zenodo, lo sube y, si se pide, lo publica.
 
     python tools/zenodo.py collect [--tag vX.Y] [--packages]
-    python tools/zenodo.py upload [--sandbox] [--new-version-of ID] [--publish] [--dry-run]
+    python tools/zenodo.py upload [--sandbox] [--new-version-of ID | --resume [ID]] [--publish] [--dry-run]
     python tools/zenodo.py publish [--sandbox] [ID]
 
 collect reúne en build/zenodo/ lo que se deposita de la versión (la última etiqueta, o --tag):
@@ -26,6 +26,11 @@ autor), la dirección del repositorio en GitHub, el lenguaje de programación y 
 publicado con el mismo título, hace una versión nueva de él (el DOI de concepto se mantiene); si no, uno nuevo.
 Sin --publish deja un borrador y da su dirección, para revisarlo y publicarlo a mano; con --publish lo publica al
 final y da su DOI (publicar no se deshace: el DOI queda).
+
+Si la subida se corta a medias (Zenodo responde a veces 500, 502 o 504), el borrador queda, ya con su título, y
+upload --resume lo termina: conserva los archivos que llegaron enteros (los compara por su MD5), borra los dañados o
+ajenos, sube solo los que faltan y sigue con los metadatos y, con --publish, la publicación. Sin ID toma el borrador
+que espera con el título de .zenodo.json o, si no hay ninguno, el único borrador sin título.
 
 publish publica un borrador que ya está en Zenodo: el de ID, o el que espera con el título de .zenodo.json (por
 ejemplo uno que upload dejó sin publicar, que impide hacer la versión siguiente).
@@ -704,8 +709,8 @@ def prepare_draft(api: Zenodo, title: str, new_version_of: str | None) -> dict:
         mine = [d for d in api.depositions() if d.get("metadata", {}).get("title") == title or d.get("title") == title]
         waiting = [d for d in mine if not d.get("submitted")]
         if waiting:
-            raise Failed(f"there is already a draft of {title} on Zenodo; publish or delete it first: "
-                         f"{waiting[0]['links'].get('html')}")
+            raise Failed(f"there is already a draft of {title} on Zenodo; finish it with upload --resume, or "
+                         f"publish or delete it first: {waiting[0]['links'].get('html')}")
         concepts = {d.get("conceptrecid") for d in mine}
         if len(concepts) > 1:
             raise Failed(f"several deposits are titled {title} on Zenodo; say which with --new-version-of ID")
@@ -717,6 +722,37 @@ def prepare_draft(api: Zenodo, title: str, new_version_of: str | None) -> dict:
     for f in draft.get("files", []):
         # (una versión nueva puede traer los archivos de la anterior: se quitan)
         api.call("DELETE", f"deposit/depositions/{draft['id']}/files/{f['id']}")
+    return api.call("GET", f"deposit/depositions/{draft['id']}")
+
+
+def resume_draft(api: Zenodo, title: str, draft_id: str | None, files: list[Path]) -> dict:
+    """The unpublished draft to finish (DRAFT_ID, or the one waiting with TITLE, or else the one untitled), with the
+    files of FILES that arrived whole kept and any other file removed; upload() then sends the missing ones."""
+    if draft_id:
+        draft = api.call("GET", f"deposit/depositions/{draft_id}")
+        if draft.get("submitted"):
+            raise Failed(f"the deposit {draft_id} is already published; there is nothing to resume")
+    else:
+        waiting = [d for d in api.depositions() if not d.get("submitted")]
+        # Por el título; si no, el que dejó sin título una subida cortada antes de los metadatos
+        titled = [d for d in waiting if d.get("metadata", {}).get("title") == title or d.get("title") == title]
+        found = titled or [d for d in waiting if not (d.get("metadata", {}).get("title") or d.get("title"))]
+        if not found:
+            raise Failed(f"there is no draft of {title} on Zenodo to resume")
+        if len(found) > 1:
+            raise Failed(f"several drafts could be the one of {title}: "
+                         f"{', '.join(str(d['id']) for d in found)}; say which with --resume ID")
+        draft = api.call("GET", f"deposit/depositions/{found[0]['id']}")
+    local = {p.name: p for p in files}
+    for f in draft.get("files", []):
+        name = f.get("filename") or f.get("key")
+        # El de la API de depósitos es el MD5 sin prefijo; se aceptan los dos
+        checksum = (f.get("checksum") or "").removeprefix("md5:")
+        if name in local and checksum == md5(local[name]):
+            print(f"  already there: {name}", flush=True)
+        else:
+            print(f"  removing {name} (damaged, or not of this deposit)", flush=True)
+            api.call("DELETE", f"deposit/depositions/{draft['id']}/files/{f['id']}")
     return api.call("GET", f"deposit/depositions/{draft['id']}")
 
 
@@ -785,9 +821,11 @@ def token(sandbox: bool) -> str:
     return found
 
 
-def upload(sandbox: bool, new_version_of: str | None, dry_run: bool, publish: bool = False) -> str:
+def upload(sandbox: bool, new_version_of: str | None, dry_run: bool, publish: bool = False,
+           resume: str | None = None) -> str:
     """build/zenodo/ to a draft on Zenodo, published with PUBLISH; the draft's address, or the DOI and address of
-    what was published (with DRY_RUN, nothing sent and "")."""
+    what was published (with DRY_RUN, nothing sent and ""). With RESUME (a draft's ID, or "" for the one waiting),
+    an unpublished draft is finished instead of making a new one."""
     version, files = check_deposit()
     data, extra = metadata(version)
     base, _variable = SERVERS[sandbox]
@@ -800,12 +838,25 @@ def upload(sandbox: bool, new_version_of: str | None, dry_run: bool, publish: bo
     if dry_run:
         return ""
     api = Zenodo(base, token(sandbox))
-    draft = prepare_draft(api, data["title"], new_version_of)
-    for path in files:
-        print(f"  uploading {path.name}", flush=True)
-        api.upload(draft, path)
-    api.call("PUT", f"deposit/depositions/{draft['id']}", body={"metadata": data})
+    if resume is not None:
+        draft = resume_draft(api, data["title"], resume or None, files)
+    else:
+        draft = prepare_draft(api, data["title"], new_version_of)
+        # El título va desde ya: si la subida se corta, --resume encuentra el borrador por él
+        api.call("PUT", f"deposit/depositions/{draft['id']}", body={"metadata": data})
     url = draft["links"].get("html") or f"{base}/uploads/{draft['id']}"
+    # (al retomar, los que ya llegaron enteros no se vuelven a subir)
+    present = {f.get("filename") or f.get("key") for f in draft.get("files", [])} if resume is not None else set()
+    try:
+        for path in files:
+            if path.name in present:
+                continue
+            print(f"  uploading {path.name}", flush=True)
+            api.upload(draft, path)
+        api.call("PUT", f"deposit/depositions/{draft['id']}", body={"metadata": data})
+    except Failed as e:
+        raise Failed(f"{e}\nThe draft {draft['id']} is kept, with the files that arrived: finish it with "
+                     f"tools/zenodo.py upload --resume {draft['id']}{' --publish' if publish else ''}") from None
     if extra:
         try:
             record = api.call("GET", f"records/{draft['id']}/draft", accept=RDM_JSON)
@@ -813,8 +864,9 @@ def upload(sandbox: bool, new_version_of: str | None, dry_run: bool, publish: bo
             # Se vuelve a leer: lo que Zenodo no guardó se dice, en vez de darlo por hecho
             missing = missing_fields(api.call("GET", f"records/{draft['id']}/draft", accept=RDM_JSON), extra)
         except Failed as e:
-            raise Failed(f"{e}\nThe draft is there with its files, but without {', '.join(extra)}: add them by hand "
-                         f"at {url}") from None
+            raise Failed(f"{e}\nThe draft is there with its files, but without {', '.join(extra)}: run "
+                         f"tools/zenodo.py upload --resume {draft['id']}{' --publish' if publish else ''} again, "
+                         f"or add them by hand at {url}") from None
         if missing:
             errors = f" ({json.dumps(saved['errors'], ensure_ascii=False)})" if saved and saved.get("errors") else ""
             raise Failed(f"Zenodo did not keep {', '.join(missing)} in the draft{errors}; add them by hand at {url}")
@@ -838,6 +890,9 @@ def main(argv=None) -> int:
     u.add_argument("--sandbox", action="store_true", help="to sandbox.zenodo.org, to try it")
     u.add_argument("--new-version-of", metavar="ID", help="the deposit this is a new version of (default: the one "
                                                           "with the same title)")
+    u.add_argument("--resume", nargs="?", const="", metavar="ID",
+                   help="finish an unpublished draft whose upload was cut (ID, or the one waiting): keep the files "
+                        "that arrived whole, upload the rest")
     u.add_argument("--publish", action="store_true", help="publish it at the end (a DOI, which cannot be undone)")
     u.add_argument("-n", "--dry-run", action="store_true", help="only check build/zenodo/ and show what would go")
     p = commands.add_parser("publish", help="publish a draft already on Zenodo (ID, or the one waiting with the "
@@ -860,7 +915,9 @@ def main(argv=None) -> int:
         elif args.command == "publish":
             print(f"Published: {publish(args.sandbox, args.id)}")
         else:
-            url = upload(args.sandbox, args.new_version_of, args.dry_run, args.publish)
+            if args.resume is not None and args.new_version_of:
+                raise Failed("--resume finishes a draft that exists; it does not go with --new-version-of")
+            url = upload(args.sandbox, args.new_version_of, args.dry_run, args.publish, args.resume)
             if url and args.publish:
                 print(f"\nPublished: {url}")
             elif url:

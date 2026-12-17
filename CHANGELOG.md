@@ -4,6 +4,16 @@ All notable changes to py-abbr, called krunner-abbr until 3.0.0. The
 releases are on [GitHub](https://github.com/nivaca/py-abbr/releases) and,
 since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
+## Unreleased
+
+- `tools/zenodo.py upload --resume [ID]` finishes a draft whose upload
+  Zenodo cut (a 500, 502 or 504 in the middle): it keeps the files that
+  arrived whole (by their MD5), removes damaged or foreign ones, uploads
+  only the missing ones, and goes on with the metadata and, with
+  `--publish`, the publication. `upload` now gives the draft its title
+  before the files, so that `--resume` finds it, and a failed upload says
+  the command that finishes it. Six new tests (309 in all).
+
 ## 4.12.0 — 2026-12-16
 
 - **About py-abbr**, in the menu of the tray icon: the version, the
