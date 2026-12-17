@@ -37,8 +37,8 @@ Con --publish, después (nunca con --working-tree):
    se detiene antes de compilar nada, para que el envío no falle después de Copr);
 8. pone en HEAD la etiqueta vVERSIÓN firmada (git tag --sign) y la comprueba (git tag
    --verify); si la etiqueta ya está en otro commit, se detiene;
-9. reúne el depósito para Zenodo en build/zenodo/ (tools/zenodo.py collect --packages:
-   el árbol de la etiqueta y los archivos publicados, firmados y comprobados), salvo con
+9. reúne el depósito para Zenodo en build/zenodo/ (tools/zenodo.py collect: el árbol
+   de la etiqueta en un .zip, firmado y comprobado; los paquetes quedan en GitHub), salvo con
    --no-zenodo; antes de publicar nada, para que un fallo ahí no deje media versión;
 10. sube main y la etiqueta a origin (GitHub, la única forja) en un solo envío
    (--atomic): o llegan las dos o ninguna;
@@ -248,7 +248,7 @@ class Release:
         if not self.args.no_zenodo:
             # before anything is public: a signature or a tag that fails here stops it all
             self.step("Zenodo: collect the deposit in build/zenodo/, signed and checked",
-                      lambda: sh(*zenodo, "collect", "--tag", self.tag, "--packages"))
+                      lambda: sh(*zenodo, "collect", "--tag", self.tag))
         # main and the tag together: either both reach GitHub, or neither does
         self.step(f"Push main and {self.tag} to origin (GitHub)",
                   lambda: sh("git", "push", "--atomic", "origin", "main", self.tag))

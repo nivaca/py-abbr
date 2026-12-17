@@ -7,6 +7,12 @@ Las versiones publicadas están en
 
 ## Sin publicar
 
+- El depósito de Zenodo lleva el código de la etiqueta en un `.zip`
+  (`py-abbr-VERSIÓN-source.zip`, hecho con `git archive`, con los manuales),
+  con su firma, un `SHA256SUMS` firmado y la clave pública; antes era un
+  `.tar.gz`, y llevaba al lado los paquetes de la versión, que ahora quedan
+  solo en GitHub. `tools/zenodo.py` sigue aceptando un depósito con
+  `.tar.gz`, como los borradores de antes.
 - `tools/zenodo.py upload --resume [ID]` termina un borrador cuya subida
   Zenodo cortó (un 500, 502 o 504 a medias): conserva los archivos que
   llegaron enteros (por su MD5), borra los dañados o ajenos, sube solo los

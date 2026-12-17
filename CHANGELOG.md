@@ -6,6 +6,12 @@ since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
 ## Unreleased
 
+- The Zenodo deposit holds the source of the tag as a `.zip`
+  (`py-abbr-VERSION-source.zip`, made by `git archive`, manuals included),
+  with its signature, a signed `SHA256SUMS` and the public key; before, it
+  was a `.tar.gz`, with the packages of the release beside it, which now
+  stay on GitHub only. `tools/zenodo.py` still takes a deposit with a
+  `.tar.gz`, as older drafts have.
 - `tools/zenodo.py upload --resume [ID]` finishes a draft whose upload
   Zenodo cut (a 500, 502 or 504 in the middle): it keeps the files that
   arrived whole (by their MD5), removes damaged or foreign ones, uploads
