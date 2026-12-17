@@ -6,6 +6,17 @@ since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
 ## Unreleased
 
+- The AppImage opens its window on systems without the X11 libraries that
+  Qt 6.5 and later needs: a new Ubuntu 24.04 or Debian 13 has no
+  `libxcb-cursor`, and the AppImage ended at once with "no Qt platform
+  plugin could be initialized". It carries them now (`libxcb-cursor`,
+  `-icccm`, `-image`, `-keysyms`, `-render-util`, `-util`, `-xkb`,
+  `libxkbcommon` and `libxkbcommon-x11`, from Debian 10, pinned by SHA-256,
+  with their copyright notices) in `opt/x11-libs/`, and
+  `packaging/appimage/x11_libs.py`, at the end of its Python's
+  `sitecustomize.py`, loads each one only when the system lacks it
+  (`libxkbcommon` and its x11 library together). `docs/THIRD-PARTY.md`
+  lists them.
 - The Zenodo deposit holds the source of the tag as a `.zip`
   (`py-abbr-VERSION-source.zip`, made by `git archive`, manuals included),
   with its signature, a signed `SHA256SUMS` and the public key; before, it
