@@ -7,9 +7,8 @@ Las versiones publicadas están en
 
 ## Sin publicar
 
-- La clave pública, `packaging/RPM-GPG-KEY-py-abbr`, y las
-  etiquetas de las versiones llevan solo nicolasvaughan@proton.me. La clave
-  es la misma, y las firmas anteriores siguen siendo válidas.
+- `build_rpm.py` pone junto al RPM la clave pública de `packaging/`, la que
+  se publica, y ya no la exporta del llavero.
 
 ## 4.12.1 — 2026-12-17
 

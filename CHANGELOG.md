@@ -6,9 +6,8 @@ since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
 ## Unreleased
 
-- The public key, `packaging/RPM-GPG-KEY-py-abbr`, and the
-  tags of the releases carry only nicolasvaughan@proton.me. The key is the
-  same one, and the earlier signatures are still valid.
+- `build_rpm.py` puts beside the RPM the public key in `packaging/`, the one
+  that is published, and no longer exports it from the keyring.
 
 ## 4.12.1 — 2026-12-17
 

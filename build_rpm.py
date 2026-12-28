@@ -95,11 +95,16 @@ def signing_fingerprint(key: str) -> str:
 
 
 def sign_rpms(rpms: list[Path], fingerprint: str, out: Path) -> Path:
-    """Sign rpms, export the public key to out, and check every package with only it."""
+    """Sign rpms, put the public key in out, and check every package with only it."""
     run(["rpmsign", "--define", f"_gpg_name {fingerprint}", "--addsign", *map(str, rpms)])
     public = out / PUBLIC_KEY.name
-    public.write_bytes(subprocess.run(["gpg", "--batch", "--armor", "--export", fingerprint],
-                                      capture_output=True, check=True).stdout)
+    # La clave del proyecto se copia de packaging/, con solo la dirección
+    # pública; otra (una de prueba, o la de un fork) sale del llavero
+    if fingerprint == SIGNING_KEY and PUBLIC_KEY.exists():
+        shutil.copyfile(PUBLIC_KEY, public)
+    else:
+        public.write_bytes(subprocess.run(["gpg", "--batch", "--armor", "--export", fingerprint],
+                                          capture_output=True, check=True).stdout)
     # la clave que se publica es la del proyecto, la de packaging/
     if fingerprint == SIGNING_KEY and PUBLIC_KEY.exists():
         shipped = subprocess.run(["gpg", "--batch", "--with-colons", "--show-keys",
