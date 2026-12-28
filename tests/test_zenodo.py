@@ -230,14 +230,14 @@ class ZenodoTest(unittest.TestCase):
         """A deposit collected before the .zip, with its source as a .tar.gz, still checks and goes first."""
         self.tool.collect(None, packages=False)
         out = self.tool.OUT
-        (out / "demo-1.0-source.zip").rename(out / "demo-1.0-source.zip")
-        (out / "demo-1.0-source.zip.asc").rename(out / "demo-1.0-source.zip.asc")
+        (out / "demo-1.0-source.zip").rename(out / "demo-1.0-source.tar.gz")
+        (out / "demo-1.0-source.zip.asc").rename(out / "demo-1.0-source.tar.gz.asc")
         sums = out / "SHA256SUMS"
-        sums.write_text(sums.read_text().replace("demo-1.0-source.zip", "demo-1.0-source.zip"))
+        sums.write_text(sums.read_text().replace("demo-1.0-source.zip", "demo-1.0-source.tar.gz"))
         (out / "SHA256SUMS.asc").unlink()
         self.tool.sign(sums, self.fpr)
         version, files = self.tool.check_deposit()
-        self.assertEqual((version, files[0].name), ("1.0", "demo-1.0-source.zip"))
+        self.assertEqual((version, files[0].name), ("1.0", "demo-1.0-source.tar.gz"))
 
     def test_the_signing_key_is_that_of_the_public_key(self):
         """Without $SIGNING_KEY, the key that signs is the one of the published public key, by its fingerprint."""
