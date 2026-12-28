@@ -5,6 +5,12 @@ Las versiones publicadas están en
 [GitHub](https://github.com/nivaca/py-abbr/releases) y, desde la 4.2.0, en
 [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
+## Sin publicar
+
+- La clave pública, `packaging/RPM-GPG-KEY-py-abbr`, y las
+  etiquetas de las versiones llevan solo nicolasvaughan@proton.me. La clave
+  es la misma, y las firmas anteriores siguen siendo válidas.
+
 ## 4.12.1 — 2026-12-17
 
 - La AppImage abre su ventana en sistemas sin las bibliotecas de X11 que

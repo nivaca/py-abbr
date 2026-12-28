@@ -4,6 +4,12 @@ All notable changes to py-abbr, called krunner-abbr until 3.0.0. The
 releases are on [GitHub](https://github.com/nivaca/py-abbr/releases) and,
 since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
+## Unreleased
+
+- The public key, `packaging/RPM-GPG-KEY-py-abbr`, and the
+  tags of the releases carry only nicolasvaughan@proton.me. The key is the
+  same one, and the earlier signatures are still valid.
+
 ## 4.12.1 — 2026-12-17
 
 - The AppImage opens its window on systems without the X11 libraries that
