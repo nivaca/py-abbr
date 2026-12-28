@@ -4,10 +4,13 @@ All notable changes to py-abbr, called krunner-abbr until 3.0.0. The
 releases are on [GitHub](https://github.com/nivaca/py-abbr/releases) and,
 since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
-## Unreleased
+## 4.12.2 — 2026-12-27
 
 - `build_rpm.py` puts beside the RPM the public key in `packaging/`, the one
   that is published, and no longer exports it from the keyring.
+- `tests/test_zenodo.py`: the test of a deposit of an older version checks
+  a `.tar.gz` again; it renamed the `.zip` to itself, so it checked
+  nothing.
 
 ## 4.12.1 — 2026-12-17
 

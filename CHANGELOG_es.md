@@ -5,10 +5,13 @@ Las versiones publicadas están en
 [GitHub](https://github.com/nivaca/py-abbr/releases) y, desde la 4.2.0, en
 [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
-## Sin publicar
+## 4.12.2 — 2026-12-27
 
 - `build_rpm.py` pone junto al RPM la clave pública de `packaging/`, la que
   se publica, y ya no la exporta del llavero.
+- `tests/test_zenodo.py`: la prueba de un depósito de una versión anterior
+  vuelve a revisar un `.tar.gz`; renombraba el `.zip` a sí mismo, así que no
+  revisaba nada.
 
 ## 4.12.1 — 2026-12-17
 
