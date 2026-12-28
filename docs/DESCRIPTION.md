@@ -1011,6 +1011,20 @@ crash.  With this, the AppImage opened its window in the Ubuntu 24.04
 container and on Fedora 45.  New tests build the libraries from fake
 packages and check the sums and the hook.
 
+35. The key published with the RPM
+---------------------------------
+
+`build_rpm.py` used to export the public key from the keyring of the
+machine that built, and put that beside the RPM.  In December the copy of
+the signing key on one of my machines turned out to be older than the
+others, with other identities, so what a release published depended on
+where I made it.  Since 4.12.2 the build copies the key in `packaging/`,
+the one that is in the repository and the same everywhere, and the
+keyring is used only for a key of another project or of a test.  The
+same release fixed a test of the Zenodo deposit: the one for a deposit
+of an older version renamed the `.zip` to itself, so it checked
+nothing, and it checks a `.tar.gz` again.
+
 Testing
 -------
 
