@@ -6,6 +6,15 @@ since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
 ## Unreleased
 
+- **D-Bus answers only those it is for.** The KRunner runner answers
+  only the owners of `org.kde.krunner`, `org.kde.plasmashell` and
+  `org.kde.KWin` (`py_abbr_caller.py`), and its `Run` runs only an id that
+  a recent `Match` offered (`offered_only`): any program on the session
+  bus could read the clipboard and its history with `Match`, and with a
+  made-up id `Run` ran any command (`\x1c|sh(…)`) or pasted any text. The
+  window's `QuickPhrase` and `QuickPhraseRun` answer only with
+  `quick_phrase` on and when called from fcitx5; `ReportWindow` and
+  `ReportFocus` only from KWin; `PauseHistory` takes 0 to a week.
 - **No more picture bombs.** A copied PNG or GIF whose header says more
   than 25 million pixels (`IMAGE_MAX_PIXELS`) is not kept; a few KB could
   say 20000 × 20000, 1.6 GB to draw. The pictures of the history are read

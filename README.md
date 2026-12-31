@@ -101,7 +101,9 @@ The script does this:
 1. It registers the runner in KRunner (`~/.local/share/krunner/dbusplugins/krunner-abbr.desktop`)
    and in D-Bus (`~/.local/share/dbus-1/services/io.github.nivaca.AbbrKRunner.service`).
    D-Bus starts the runner by itself the first time KRunner needs it, so there is nothing
-   to put in autostart.
+   to put in autostart. The runner answers only KRunner, Plasma and KWin (by the names
+   they have on the bus): another program could otherwise read your clipboard and its
+   history through it, or run your abbreviations.
 2. It creates your configuration, `~/.config/py-abbr/abbreviations.toml`, as a copy
    of the example file of the project. If the file exists already, it is never touched,
    also when it is a symbolic link (for example into Dropbox).
@@ -671,7 +673,8 @@ also a small add-on for fcitx5, in `~/.local/share/fcitx5/addon/pyabbr.conf` and
   after installing it, so it loads the add-on (log out and in, or run `fcitx5 -rd`);
   py-abbr tells you with a notification what is missing;
 - the window app running (`py-abbr app --hidden`, as it starts with the session), since
-  the add-on asks it, over D-Bus, what to offer for what you write.
+  the add-on asks it, over D-Bus, what to offer for what you write. The window answers
+  only when the setting is on and the question comes from fcitx5.
 
 Then, while you write in Quick Phrase, the list has the same results as the window,
 computed at that moment: `isod` gives today's date. What has to run first (a command

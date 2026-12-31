@@ -244,5 +244,5 @@ class Live:
         match_id = self.pending.get(str(token))
         if match_id is None:
             return False
-        self.engine.run(PASTE_ID + match_id)
+        self.engine.run(PASTE_ID + match_id, offered_only=True)
         return True

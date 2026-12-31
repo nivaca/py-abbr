@@ -134,9 +134,10 @@ class LiveEntries(unittest.TestCase):
         entry = next(e for e in self.live.phrases(lazy) if e[0].startswith(qp.MARK))
         token = entry[0].strip(qp.MARK).split(":")[1]
         ran = []
-        self.engine.run = ran.append
+        self.engine.run = lambda match_id, **kw: ran.append((match_id, kw))
         self.assertTrue(self.live.run(token))
-        self.assertTrue(ran[0].startswith("\x1a"))  # PASTE_ID: it is pasted
+        self.assertTrue(ran[0][0].startswith("\x1a"))  # PASTE_ID: it is pasted
+        self.assertEqual(ran[0][1], {"offered_only": True})  # from outside: only an offered id
         self.assertFalse(self.live.run("99"))
 
     def test_fixed_ones_are_in_the_file(self):

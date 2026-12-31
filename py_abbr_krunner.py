@@ -6,6 +6,7 @@ Es solo un adaptador: los resultados y lo que hace Intro vienen de py_abbr_engin
 """
 
 import os
+import sys
 import re
 
 import dbus
@@ -13,6 +14,7 @@ import dbus.service
 from dbus.mainloop.glib import DBusGMainLoop, threads_init
 from gi.repository import GLib
 
+from py_abbr_caller import RUNNER_HOSTS, owns_one_of
 from py_abbr_config import CONFIG_FILE, Config, Usage, ensure_config
 from py_abbr_engine import ACTIONS, Engine
 from py_abbr_host import IN_FLATPAK
@@ -53,37 +55,53 @@ class Runner(dbus.service.Object):
         DBusGMainLoop(set_as_default=True)
         # the Object keeps the BusName alive; storing it ourselves as self._name would be
         # clobbered by Object.__init__, releasing the name immediately
-        super().__init__(dbus.service.BusName(SERVICE, dbus.SessionBus()), OBJPATH)
+        self.bus = dbus.SessionBus()  # (to ask who a caller is)
+        super().__init__(dbus.service.BusName(SERVICE, self.bus), OBJPATH)
         self.engine = Engine(cfg, usage, SERVICE, OBJPATH)
         self.cfg = cfg
         cfg.reload_if_changed()
         self.engine.watch_focus()  # before the first query: KRunner has the focus then
 
-    @dbus.service.method(IFACE, in_signature="s", out_signature="a(sssida{sv})")
-    def Match(self, query: str):
+    def allowed(self, sender: str) -> bool:
+        """Whether the caller hosts runners (KRunner, Plasma, KWin): any other program
+        on the bus could read the clipboard and its history, or run abbreviations."""
+        if owns_one_of(self.bus, sender, RUNNER_HOSTS):
+            return True
+        print(f"py-abbr: a call from {sender}, which hosts no runners, ignored", file=sys.stderr)
+        return False
+
+    @dbus.service.method(IFACE, in_signature="s", out_signature="a(sssida{sv})",
+                         sender_keyword="sender")
+    def Match(self, query: str, sender: str = ""):
+        if not self.allowed(sender):
+            return dbus.Array([], signature="(sssida{sv})")
         return [to_dbus(r) for r in self.engine.match(query)]
 
     @dbus.service.method(IFACE, out_signature="a(sss)")
     def Actions(self):
         return [(action_id, tr(text), icon) for action_id, (text, icon) in ACTIONS.items()]
 
-    @dbus.service.method(IFACE, in_signature="ss")
-    def Run(self, match_id: str, action_id: str):
-        self.engine.run(match_id, action_id)
+    @dbus.service.method(IFACE, in_signature="ss", sender_keyword="sender")
+    def Run(self, match_id: str, action_id: str, sender: str = ""):
+        if self.allowed(sender):
+            self.engine.run(match_id, action_id, offered_only=True)
 
-    @dbus.service.method(SERVICE, in_signature="s")
-    def ReportFocus(self, ids: str):
+    @dbus.service.method(SERVICE, in_signature="s", sender_keyword="sender")
+    def ReportFocus(self, ids: str, sender: str = ""):
         """The focus script: the window that took the focus, "class|desktop"."""
-        self.engine.report_focus(ids)
+        if owns_one_of(self.bus, sender, ("org.kde.KWin",)):
+            self.engine.report_focus(ids)
 
-    @dbus.service.method(SERVICE, in_signature="s")
-    def ReportWindow(self, ids: str):
+    @dbus.service.method(SERVICE, in_signature="s", sender_keyword="sender")
+    def ReportWindow(self, ids: str, sender: str = ""):
         """Called back by the KWin script with "resourceClass|desktopFileName"."""
-        self.engine.report_window(ids)
+        if owns_one_of(self.bus, sender, ("org.kde.KWin",)):
+            self.engine.report_window(ids)
 
-    @dbus.service.method(IFACE)
-    def Teardown(self):
-        self.engine.shown = {}
+    @dbus.service.method(IFACE, sender_keyword="sender")
+    def Teardown(self, sender: str = ""):
+        if self.allowed(sender):
+            self.engine.shown = {}
 
     @dbus.service.method(IFACE, out_signature="a{sv}")
     def Config(self):
@@ -95,11 +113,12 @@ class Runner(dbus.service.Object):
         return dbus.Dictionary({"MatchRegex": "(?i)^" + re.escape(trigger),
                                 "MinLetterCount": dbus.Int32(len(trigger))}, signature="sv")
 
-    @dbus.service.method(IFACE, in_signature="s")
-    def SetActivationToken(self, token: str):
+    @dbus.service.method(IFACE, in_signature="s", sender_keyword="sender")
+    def SetActivationToken(self, token: str, sender: str = ""):
         """Called just before Run: the windows that Run opens (settings, help, forms,
         browser) take it from the environment, so they come to the front on Wayland."""
-        os.environ["XDG_ACTIVATION_TOKEN"] = token
+        if self.allowed(sender):
+            os.environ["XDG_ACTIVATION_TOKEN"] = token
 
 
 def run() -> None:

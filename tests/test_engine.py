@@ -105,6 +105,18 @@ class EngineTest(unittest.TestCase):
         until(self, lambda: self.desk.copied)
         self.assertEqual(self.desk.copied[-1][0], "A" * (LIVE_MAX + 1))
 
+    def test_outside_callers_run_only_what_was_offered(self):
+        # KRunner's Run and fcitx5 come from outside: an id they make up does nothing
+        # (before, "\x1c|sh(…)\x1f" ran any command, and "\x19text" pasted any text)
+        made_up = [FILTER_ID + "|sh(touch x)\x1f", "\x19typed by someone", "isod\x1f\x1f"]
+        for match_id in made_up:
+            self.engine.run(match_id, offered_only=True)
+        self.assertEqual(self.desk.copied, [])
+        # what a Match offered still runs
+        result = self.engine.match("ex |upper abc")[0]
+        self.engine.run(result.id, offered_only=True)
+        self.assertEqual(self.desk.copied[-1][0], "ABC")
+
     def test_clipboard_now(self):
         self.assertEqual(self.engine.clipboard_now(), {"text": "hello world"})
         # una contraseña no se devuelve después de pegar: perdería su marca y el

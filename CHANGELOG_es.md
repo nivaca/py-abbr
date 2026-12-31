@@ -7,6 +7,16 @@ Las versiones publicadas están en
 
 ## Sin publicar
 
+- **D-Bus responde solo a quien debe.** El servicio de KRunner responde
+  solo a los dueños de `org.kde.krunner`, `org.kde.plasmashell` y
+  `org.kde.KWin` (`py_abbr_caller.py`), y su `Run` corre solo un id que
+  un `Match` reciente ofreció (`offered_only`). Antes cualquier programa
+  del bus de la sesión podía leer con `Match` el portapapeles y su
+  historial, y con un id inventado `Run` corría cualquier orden
+  (`\x1c|sh(…)`) o pegaba cualquier texto. `QuickPhrase` y
+  `QuickPhraseRun`, los de la ventana, responden solo con `quick_phrase`
+  activo y si los llama fcitx5; `ReportWindow` y `ReportFocus`, solo a
+  KWin; `PauseHistory` acepta de 0 a una semana.
 - **Sin bombas de imágenes.** Un PNG o GIF copiado cuya cabecera dice más
   de 25 millones de píxeles (`IMAGE_MAX_PIXELS`) no se guarda: unos KB
   podían decir 20000 × 20000, 1,6 GB al dibujarlo. Las imágenes del

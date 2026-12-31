@@ -362,7 +362,11 @@ cuatro cosas:
   D-Bus
   (\path{~/.local/share/dbus-1/services/io.github.nivaca.AbbrKRunner.service}).
   D-Bus arranca el servicio por sí solo la primera vez que KRunner lo
-  necesita, así que no hay nada que poner en el inicio automático.
+  necesita, así que no hay nada que poner en el inicio automático. El
+  servicio responde solo a KRunner, Plasma y KWin (por los nombres que
+  tienen en el bus) y solo corre lo que les ofreció: si no, otro programa
+  podría leer por él el portapapeles y su historial, o correr las
+  abreviaturas.
 \item Crea la configuración, \path{~/.config/py-abbr/abbreviations.toml},
   como copia del archivo de ejemplos del proyecto. Si el archivo ya
   existe, no lo toca nunca, tampoco cuando es un enlace simbólico (por
@@ -2496,7 +2500,8 @@ Para todas las demás (fechas, portapapeles, filtros, órdenes, preguntas),
   que falte;
 \item la ventana corriendo (\texttt{py-abbr app -{}-hidden}, como arranca
   con la sesión), porque el complemento le pregunta por D-Bus qué ofrecer
-  para lo escrito.
+  para lo escrito. La ventana responde solo si la opción está activa y la
+  pregunta viene de fcitx5.
 \end{itemize}
 
 \noindent Así, mientras se escribe en la Frase rápida, la lista tiene los

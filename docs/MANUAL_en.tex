@@ -2358,7 +2358,10 @@ it.
 The plugin is a small program, \texttt{py\_abbr.py}, that D-Bus starts
 the first time KRunner needs it; it reads the configuration file again
 after each change. If you change its code, stop it with \texttt{pkill -f
-py\_abbr.py} and it starts again on the next query.
+py\_abbr.py} and it starts again on the next query. It answers only
+KRunner, Plasma and KWin (by the names they have on the bus), and runs
+only what it offered them: another program could otherwise read your
+clipboard and its history through it, or run your abbreviations.
 
 % ==================================================================
 \section{Writing abbreviations with fcitx5}
@@ -2403,7 +2406,8 @@ py-abbr installs also a small add-on for fcitx5, in
   tells you with a notification what is missing;
 \item the window running (\texttt{py-abbr app --hidden}, as it starts
   with the session), since the add-on asks it, over D-Bus, what to offer
-  for what you write.
+  for what you write. The window answers only when the setting is on and
+  the question comes from fcitx5.
 \end{itemize}
 
 Then, while you write in Quick Phrase, the list has the same results as

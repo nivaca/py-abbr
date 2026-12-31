@@ -55,6 +55,7 @@ RESTORE_AFTER_MS = 500  # after pasting, the program has read the clipboard: put
 WINDOW_CACHE = Path.home() / ".cache" / "py-abbr"
 # above this, filters on the clipboard wait for Enter: they run at every key otherwise
 LIVE_MAX = 100_000
+OFFERED_MAX = 5_000  # ids of recent answers that callers from outside may run
 # el script de KWin devuelve la ventana activa llamando a ReportWindow por D-Bus
 WINDOW_JS = """const w = workspace.activeWindow;
 callDBus("{service}", "{path}", "{iface}", "ReportWindow",
@@ -178,6 +179,8 @@ class Engine:
         self.history = History()  # py-abbr's clipboard history ([clipboard] history = "own")
         # expansions shown in the last query, so Run copies exactly what was displayed
         self.shown: dict[str, str] = {}
+        # los ids de las últimas respuestas: Run de fuera solo corre uno de ellos
+        self.offered: dict[str, None] = {}
         # la ventana pone aquí cómo calcular aparte lo que corre órdenes ({cmd:…}), para
         # no esperarlas mientras se escribe; KRunner no (cada consulta es una llamada)
         self.defer = None
@@ -349,7 +352,13 @@ class Engine:
             ))
         if paste:
             results = [self.pasting(r) for r in results]
-        return [Result(*r) for r in results]
+        answer = [Result(*r) for r in results]
+        for r in answer:  # (un dict guarda el orden: los más viejos salen primero)
+            self.offered.pop(r.id, None)
+            self.offered[r.id] = None
+        while len(self.offered) > OFFERED_MAX:
+            self.offered.pop(next(iter(self.offered)))
+        return answer
 
     def computer(self, abbr: dict, arg: str, style: str, clipboard: str):
         """What the window runs in another thread: the expansion, as (ok, text)."""
@@ -640,11 +649,17 @@ class Engine:
             payload["url"] = text.strip()
         return payload
 
-    def run(self, match_id: str, action_id: str = "", plain: bool = False) -> None:
+    def run(self, match_id: str, action_id: str = "", plain: bool = False,
+            offered_only: bool = False) -> None:
         """Enter copies; it also pastes when the query had |paste. plain: a formatted
-        abbreviation goes as plain text."""
+        abbreviation goes as plain text. offered_only: the id comes from outside (KRunner,
+        fcitx5), so it must be one that a recent match offered: any other id could run
+        any command (a chain with |sh) or paste any text."""
         paste = match_id.startswith(PASTE_ID)
         match_id = match_id.removeprefix(PASTE_ID)
+        if offered_only and match_id not in self.offered:
+            debug(f"run: {match_id[:40]!r} was not offered; ignored")
+            return
         if match_id.startswith(BUILTIN_ID):
             run_builtin(self.cfg, match_id[len(BUILTIN_ID):])
             return

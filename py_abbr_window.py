@@ -45,6 +45,8 @@ from py_abbr_template import split_cursor, uses_arg
 from py_abbr_themes import apply_theme
 from py_abbr_welcome import first_start, show_welcome
 from py_abbr_widgets import key_label  # noqa: F401 (also for the tests)
+from py_abbr_caller import minutes as checked_minutes
+from py_abbr_caller import owns_one_of, started_by
 from py_abbr_icons import app_icon, scaled_image, secret_text
 from py_abbr_results import (DEFAULT_GROUP, EMPTY_ID, NUMBERED, Delegate, ResultList,  # noqa: F401
                              details, mime_of, plain_title, row_height)
@@ -1336,7 +1338,11 @@ class AppBus(dbus.service.Object):
 
     @dbus.service.method(APP_SERVICE, in_signature="d", out_signature="b")
     def PauseHistory(self, minutes: float):
-        return self.window.pause_history(float(minutes))
+        try:
+            minutes = checked_minutes(minutes)  # (NaN o 1e12 rompían el temporizador)
+        except ValueError:
+            return False
+        return self.window.pause_history(minutes)
 
     @dbus.service.method(APP_SERVICE, out_signature="b")
     def ResumeHistory(self):
@@ -1354,25 +1360,40 @@ class AppBus(dbus.service.Object):
     def Quit(self):
         QApplication.quit()
 
-    @dbus.service.method(APP_SERVICE, in_signature="s", out_signature="s")
-    def QuickPhrase(self, typed: str):
+    def from_fcitx5(self, sender: str) -> bool:
+        """Whether Quick Phrase may answer: the setting is on, and the call comes from
+        fcitx5's add-on (busctl, started by fcitx5). Otherwise any program could read
+        the clipboard and its history, or run and paste abbreviations."""
+        return bool(self.window.engine.cfg.quick_phrase) and \
+            started_by(self.connection, sender, {"fcitx5"})
+
+    @dbus.service.method(APP_SERVICE, in_signature="s", out_signature="s",
+                         sender_keyword="sender")
+    def QuickPhrase(self, typed: str, sender: str = ""):
         """fcitx5's add-on asks what to offer for what was typed in Quick Phrase."""
+        if not self.from_fcitx5(sender):
+            return ""
         return self.window.quick_phrase().answer(str(typed))
 
-    @dbus.service.method(APP_SERVICE, in_signature="s", out_signature="b")
-    def QuickPhraseRun(self, token: str):
+    @dbus.service.method(APP_SERVICE, in_signature="s", out_signature="b",
+                         sender_keyword="sender")
+    def QuickPhraseRun(self, token: str, sender: str = ""):
         """fcitx5's add-on: the entry chosen has to run (a command, a prompt)."""
+        if not self.from_fcitx5(sender):
+            return False
         return self.window.quick_phrase().run(str(token))
 
-    @dbus.service.method(APP_SERVICE, in_signature="s")
-    def ReportFocus(self, ids: str):
+    @dbus.service.method(APP_SERVICE, in_signature="s", sender_keyword="sender")
+    def ReportFocus(self, ids: str, sender: str = ""):
         """The focus script: the window that took the focus, "class|desktop"."""
-        self.window.engine.report_focus(str(ids))
+        if owns_one_of(self.connection, sender, ("org.kde.KWin",)):
+            self.window.engine.report_focus(str(ids))
 
-    @dbus.service.method(APP_SERVICE, in_signature="s")
-    def ReportWindow(self, ids: str):
+    @dbus.service.method(APP_SERVICE, in_signature="s", sender_keyword="sender")
+    def ReportWindow(self, ids: str, sender: str = ""):
         """Called back by the KWin script with "resourceClass|desktopFileName"."""
-        self.window.engine.report_window(str(ids))
+        if owns_one_of(self.connection, sender, ("org.kde.KWin",)):
+            self.window.engine.report_window(str(ids))
 
 
 def quit_on_signals(app) -> None:
