@@ -10,7 +10,7 @@ small window of its own that works on other desktops.  Until the
 version 3.0.0 it was called krunner-abbr.  It came from a
 daily need: I write LaTeX, Latin and Spanish texts, and I was tired of
 typing the same dates, signatures, citation commands and quotation marks
-by hand.  Here I explain how it was made, in thirty-four stages.
+by hand.  Here I explain how it was made, in thirty-six stages.
 
 py-abbr is free software, under the GNU General Public License,
 version 3 or later.  It is written in Python, which is under the Python
@@ -1025,10 +1025,48 @@ same release fixed a test of the Zenodo deposit: the one for a deposit
 of an older version renamed the `.zip` to itself, so it checked
 nothing, and it checks a `.tar.gz` again.
 
+36. A security audit
+--------------------
+
+At the end of December I went through the whole program looking for what
+another person could do with it: through a copied text, a file to import,
+another program of the session, or the release itself.  I wrote down
+where untrusted data comes in, ran bandit and pip-audit, and checked each
+lead in the code, with small proofs in a separate home folder when they
+were cheap.  The most serious one was in the import from espanso: a
+value inside a placeholder could carry `|sh(…)`, so a shared file ran a
+command when its abbreviation was used.  The importer now refuses the
+`|` there, checks the names, and marks as lazy what runs a command.
+
+The D-Bus service was the second.  Any program of the session could call
+`Match` and read the clipboard and its history, and `Run` took any id, so
+a made-up chain with `|sh` ran a command; a small proof wrote the output
+of `id` to a file.  Now the runner answers only the owners of the names
+of KRunner, Plasma and KWin on the bus, and `Run` runs only what a recent
+`Match` offered; Quick Phrase answers only fcitx5, and only when it is
+turned on.  I tried the proof again on a private bus, and it got nothing.
+
+The rest were smaller, and each went in a commit of its own with a test
+that failed first.  The history and the other private files were readable
+by every user (0644, in folders of 0755): they are 0600 and 0700 now, and
+SQLite deletes for real.  A password restored after a paste lost its mark.
+Two regular expressions and `calc` could take minutes on a long text,
+and a PNG of a few KB could ask for gigabytes; they have limits now, and
+pictures are decoded at the size they are shown.  Text from the clipboard
+was read as HTML in tooltips, notifications and form labels; the clipboard
+was read whole before its size was checked; a `{cursor}` mark could come
+from outside; `open` abbreviations and Markdown links took any scheme;
+and in the Flatpak the answers to questions went on a command line that
+others can read.  On the side of the release, the AppImage now downloads
+its Python, appimagetool and the runtime at fixed versions checked by
+SHA-256, and the Ubuntu image by its digest; the builds run without
+tokens; and `tools/release.py` pushes the commit it built, not whatever
+`main` is at that moment.  This is release 4.13.0.
+
 Testing
 -------
 
-The program has 318 tests in `tests/`.  They check the filters, the
+The program has 363 tests in `tests/`.  They check the filters, the
 templates (arguments, clipboard, questions, cursor), the matching of a
 query, the engine (results, copying, pasting with the keys of a terminal,
 and that the clipboard is read only once), the options of the window
@@ -1037,7 +1075,9 @@ applied and undone), the move of the old folders, that the
 answers of the
 KRunner service can be sent by D-Bus, the window and the settings dialog
 and the form (without a screen), the command line and the help pages, and how commands go to the system from a Flatpak, and the files that the
-install script writes.
+install script writes, and since the audit the cases of stage 36: hostile
+imports, callers on D-Bus that are not KRunner, the modes of the private
+files, long texts and huge pictures, and the pins of the downloads.
 They use a copy of the example configuration and a fake desktop, so they
 never touch the real clipboard.  `tools/test.py` runs them all at the
 same time, each file in a process of its own, in about one second, and
@@ -1057,4 +1097,4 @@ KRunner's queries by D-Bus after each change, the single copy of the
 window was tried through D-Bus without a screen, and the scripts
 `install.py` and `uninstall.py` were run in temporary folders, next to the
 old shell scripts, also as the AppImage runs them.  The program now has
-139 files, around 33,600 lines, 21,700 of them in Python (and the two manuals, 5,600 lines of LaTeX).
+146 files, around 35,400 lines, 23,000 of them in Python (and the two manuals, 5,600 lines of LaTeX).
