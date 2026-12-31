@@ -2503,6 +2503,16 @@ is skipped, with the reason: regex triggers, images, the variable
 names that you have already. With \texttt{--write} the old configuration
 is kept as \texttt{abbreviations.toml.bak}.
 
+A shared file is somebody else's code, so the import is careful with it.
+A value that goes inside a placeholder (a date format, a default, a
+choice, the trigger of a \texttt{match}) may not contain \texttt{|},
+which would start filters there (\texttt{\%Y|sh(\ldots)} would run a
+command): such a match is skipped. Names of fields and variables must be
+plain names. And every abbreviation that runs a command gets
+\texttt{lazy = true}, so it runs only with Enter, never while you type;
+the notes say \enquote{runs a command:} with the command, so read them
+before \texttt{--write}.
+
 % ==================================================================
 \section{The command line}
 \label{sec:cli}

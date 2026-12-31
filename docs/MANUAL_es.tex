@@ -2597,6 +2597,16 @@ variable \texttt{random}, las variables globales, las órdenes que
 contienen llaves y los nombres que ya existen. Con \texttt{-{}-write}, la
 configuración anterior queda como \texttt{abbreviations.toml.bak}.
 
+Un archivo compartido es código de otra persona, y la importación lo trata
+con cuidado. Un valor que va dentro de un marcador (un formato de fecha, un
+valor por omisión, una opción, el disparador de un \texttt{match}) no puede
+llevar \texttt{|}, que allí empezaría filtros (\verb+%Y|sh(...)+ correría
+una orden): esa entrada se omite. Los nombres de campos y variables tienen
+que ser nombres simples. Y toda abreviatura que corre una orden queda con
+\texttt{lazy = true}: corre solo con Enter, nunca mientras se escribe. Las
+notas dicen “runs a command:” con la orden; conviene leerlas antes de
+\texttt{-{}-write}.
+
 % ================================================================
 \section{La línea de comandos}
 \label{sec:cli}

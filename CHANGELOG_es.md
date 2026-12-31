@@ -5,6 +5,17 @@ Las versiones publicadas están en
 [GitHub](https://github.com/nivaca/py-abbr/releases) y, desde la 4.2.0, en
 [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
+## Sin publicar
+
+- `--import-espanso`: un valor que va dentro de un marcador (un formato de
+  fecha, un valor por omisión, una opción, el disparador de un `match`) ya
+  no puede llevar `|`, que allí empezaba filtros: `%Y|sh(…)` en un archivo
+  compartido corría una orden. Esas entradas se omiten. Los nombres de
+  campos y variables tienen que ser nombres simples (el de una opción
+  entraba sin revisar). Las abreviaturas importadas que corren una orden
+  quedan con `lazy = true` (solo con Enter), y las notas las nombran. El
+  nombre del archivo queda en su línea de comentario.
+
 ## 4.12.2 — 2026-12-27
 
 - `build_rpm.py` pone junto al RPM la clave pública de `packaging/`, la que

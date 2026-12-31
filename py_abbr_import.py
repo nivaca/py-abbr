@@ -19,6 +19,11 @@ import sys
 from pathlib import Path
 
 from py_abbr_config import Config, CONFIG_FILE, toml_key, toml_str
+from py_abbr_template import runs_command
+
+# un nombre de campo o de variable: letras, cifras, _ . -, y no empieza con - (kdialog
+# lo leería como opción)
+NAME_RE = re.compile(r"\w[\w.-]*")
 
 
 class Skip(Exception):
@@ -32,14 +37,26 @@ def literal(text: str) -> str:
 def key_for(trigger: str) -> str:
     """':date' -> 'date'; KRunner keys are one word."""
     key = re.sub(r"^\W+", "", trigger)
-    if not key or re.search(r"\s", key):
+    # | también: dentro de {abbr:…} empezaría filtros (|sh…)
+    if not key or re.search(r"[\s{}|]", key):
         raise Skip(f"trigger “{trigger}” can't be an abbreviation name")
     return key
 
 
 def no_braces(text: str, what: str) -> str:
+    """text, to go inside a placeholder: no braces, and no | either, which would start
+    filters there (a date format '%Y|sh(…)' would run a command)."""
     if "{" in text or "}" in text:
         raise Skip(f"{what} contains {{ or }}, which placeholders can't hold")
+    if "|" in text:
+        raise Skip(f"{what} contains |, which would start filters in a placeholder")
+    return text
+
+
+def plain_name(text: str, what: str) -> str:
+    """A field or variable name, as it goes inside a placeholder."""
+    if not NAME_RE.fullmatch(text):
+        raise Skip(f"{what} “{text}” is not a plain name")
     return text
 
 
@@ -55,7 +72,7 @@ def option_list(values: list) -> str:
 
 def field(name: str, spec: dict) -> str:
     """A form field as a prompt placeholder."""
-    no_braces(name, "a form field name")
+    plain_name(name, "a form field name")
     spec = spec or {}
     if spec.get("type") in ("choice", "list"):
         return f"{{choose:{name}={option_list(spec.get('values', []))}}}"
@@ -90,7 +107,8 @@ def variable(var: dict) -> str | dict:
     if kind == "script":
         return f"{{cmd:{no_braces(shlex.join(map(str, params.get('args', []))), 'the script')}}}"
     if kind == "choice":
-        return f"{{choose:{var['name']}={option_list(params.get('values', []))}}}"
+        var_name = plain_name(str(var["name"]), "a variable name")
+        return f"{{choose:{var_name}={option_list(params.get('values', []))}}}"
     if kind == "match":
         return f"{{abbr:{key_for(str(params.get('trigger', '')))}}}"
     if kind == "form":
@@ -141,7 +159,34 @@ def convert(match: dict) -> tuple[str, dict]:
         text = "".join(out) + literal(body[pos:])
     abbr["text"] = text
     abbr["description"] = str(match.get("label") or f"espanso {triggers[0]}")
+    if runs_command(text):
+        # una orden de un archivo ajeno corre solo con Enter, nunca al escribir
+        abbr["lazy"] = True
     return key, abbr
+
+
+def convert_all(matches: list, existing: set[str]) -> tuple[dict[str, dict], list[str]]:
+    """The abbreviations of matches, and the notes: what was skipped, and what runs a
+    command (to be read before adding them)."""
+    abbrs, notes = {}, []
+    for match in matches:
+        trigger = match.get("trigger") or (match.get("triggers") or ["?"])[0]
+        try:
+            key, abbr = convert(match)
+            if key.lower() in existing or key.lower() in {a.lower() for a in abbrs}:
+                raise Skip(f"“{key}” already exists")
+        except Skip as e:
+            notes.append(f"skipped {trigger}: {e}")
+            continue
+        abbrs[key] = abbr
+        if abbr.get("lazy"):
+            notes.append(f"runs a command: {key}: {abbr['text']}")
+    return abbrs, notes
+
+
+def comment_line(file_name: str) -> str:
+    """The comment before the imported abbreviations, always one line."""
+    return "# imported from espanso: " + " ".join(file_name.split())
 
 
 def to_toml(abbrs: dict[str, dict]) -> str:
@@ -157,19 +202,9 @@ def import_espanso(path: Path, existing: set[str]) -> tuple[dict[str, dict], lis
     import yaml
 
     data = yaml.safe_load(path.read_text()) or {}
-    abbrs, notes = {}, []
+    abbrs, notes = convert_all(data.get("matches", []), existing)
     if data.get("global_vars"):
-        notes.append("global_vars are not imported; matches using them are skipped")
-    for match in data.get("matches", []):
-        trigger = match.get("trigger") or (match.get("triggers") or ["?"])[0]
-        try:
-            key, abbr = convert(match)
-            if key.lower() in existing or key.lower() in {a.lower() for a in abbrs}:
-                raise Skip(f"“{key}” already exists")
-        except Skip as e:
-            notes.append(f"skipped {trigger}: {e}")
-            continue
-        abbrs[key] = abbr
+        notes.insert(0, "global_vars are not imported; matches using them are skipped")
     return abbrs, notes
 
 
@@ -192,6 +227,6 @@ def main(path: str, write: bool) -> None:
         sys.exit("nothing to import")
     shutil.copy2(CONFIG_FILE, CONFIG_FILE.with_name(CONFIG_FILE.name + ".bak"))
     with CONFIG_FILE.open("a") as f:
-        f.write(f"\n# imported from espanso: {Path(path).name}{toml}")
+        f.write(f"\n{comment_line(Path(path).name)}{toml}")
     print(f"added {len(abbrs)} abbreviations to {CONFIG_FILE} "
           f"(previous version: {CONFIG_FILE.name}.bak)", file=sys.stderr)

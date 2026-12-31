@@ -1343,6 +1343,14 @@ regex triggers, images, the variable `random`, global variables, commands that c
 braces, and names that you have already. With `--write` the old configuration is kept
 as `abbreviations.toml.bak`.
 
+A shared file is somebody else's code, so the import is careful with it. A value that
+goes inside a placeholder (a date format, a default, a choice, the trigger of a `match`)
+may not contain `|`, which would start filters there (`%Y|sh(…)` would run a command):
+such a match is skipped. Names of fields and variables must be plain names. And every
+abbreviation that runs a command gets `lazy = true`, so it runs only with Enter, never
+while you type; the notes say "runs a command:" with the command, so read them before
+`--write`.
+
 
 ## Running from the source with uv
 

@@ -4,6 +4,16 @@ All notable changes to py-abbr, called krunner-abbr until 3.0.0. The
 releases are on [GitHub](https://github.com/nivaca/py-abbr/releases) and,
 since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
+## Unreleased
+
+- `--import-espanso`: a value that goes inside a placeholder (a date
+  format, a default, a choice, the trigger of a `match`) may not contain
+  `|`, which started filters there, so `%Y|sh(…)` in a shared file ran a
+  command; such matches are skipped. Field and variable names must be plain
+  names (a choice's name went in unchecked). Imported abbreviations that
+  run a command get `lazy = true` (Enter only), and the notes list them.
+  The file's name stays on its comment line.
+
 ## 4.12.2 — 2026-12-27
 
 - `build_rpm.py` puts beside the RPM the public key in `packaging/`, the one
