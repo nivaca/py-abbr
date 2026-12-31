@@ -10,13 +10,22 @@ devuelve la orden tal cual y which es shutil.which.
 
 import functools
 import os
+import re
+import shlex
 import shutil
 import subprocess
+import tempfile
 from pathlib import Path
 
 # /.flatpak-info solo existe dentro del sandbox
 IN_FLATPAK = Path("/.flatpak-info").is_file()
 FLATPAK_ID = os.environ.get("FLATPAK_ID", "io.github.nivaca.AbbrApp")
+# las variables para el sistema (ABBR_ARG, ABBR_INPUT…) van en un archivo de aquí, no en
+# la línea de comandos; la caché del sandbox (~/.var/app/ID/cache) tiene la misma ruta en
+# el sistema
+ENV_DIR = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "py-abbr" / "env"
+# the host's shell reads the file, deletes it, then runs the command
+SOURCE_AND_RUN = '. "$1"; rm -f -- "$1"; shift; exec "$@"'
 # the runtime of an AppImage sets APPIMAGE to the file's path
 APPIMAGE = os.environ.get("APPIMAGE", "")
 
@@ -29,9 +38,29 @@ def host_cmd(cmd: list[str], env: dict | None = None, watch: bool = False) -> li
     (a timeout kills flatpak-spawn, and so also what it started)."""
     if not IN_FLATPAK:
         return list(cmd)
+    spawn = ["flatpak-spawn", "--host", *(["--watch-bus"] if watch else [])]
     # solo las variables nuevas o cambiadas (ABBR_ARG, ABBR_ASK1…)
-    extra = [f"--env={k}={v}" for k, v in (env or {}).items() if os.environ.get(k) != v]
-    return ["flatpak-spawn", "--host", *(["--watch-bus"] if watch else []), *extra, *cmd]
+    changed = {k: v for k, v in (env or {}).items() if os.environ.get(k) != v}
+    if not changed:
+        return [*spawn, *cmd]
+    # not as --env=K=V: other users can read any command line in /proc, and these hold
+    # the clipboard and the answers to prompts
+    return [*spawn, "sh", "-c", SOURCE_AND_RUN, "sh", str(env_file(changed)), *cmd]
+
+
+def env_file(variables: dict[str, str]) -> Path:
+    """A file of 0600, in a folder of 0700, that exports variables for a POSIX shell."""
+    ENV_DIR.mkdir(parents=True, exist_ok=True, mode=0o700)
+    ENV_DIR.chmod(0o700)
+    lines = []
+    for key, value in variables.items():
+        if not re.fullmatch(r"[A-Za-z_]\w*", key):
+            raise ValueError(f"not a variable name: {key!r}")
+        lines.append(f"export {key}={shlex.quote(value)}\n")
+    fd, path = tempfile.mkstemp(prefix="env-", dir=ENV_DIR)  # (mkstemp: 0600)
+    with os.fdopen(fd, "w") as f:
+        f.writelines(lines)
+    return Path(path)
 
 
 def shell_cmd(command: str, env: dict | None = None, watch: bool = True) -> list[str]:

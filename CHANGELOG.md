@@ -6,6 +6,11 @@ since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
 ## Unreleased
 
+- In the Flatpak, the values for a host command (`ABBR_ARG`,
+  `ABBR_INPUT`, the answers to prompts) no longer go as `--env=` on
+  `flatpak-spawn`'s command line, which any user can read in `/proc`: they
+  go in a file of 0600 (`env_file` in `py_abbr_host.py`) that the host's
+  shell reads and deletes before the command runs.
 - **D-Bus answers only those it is for.** The KRunner runner answers
   only the owners of `org.kde.krunner`, `org.kde.plasmashell` and
   `org.kde.KWin` (`py_abbr_caller.py`), and its `Run` runs only an id that

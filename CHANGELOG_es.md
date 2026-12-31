@@ -7,6 +7,11 @@ Las versiones publicadas están en
 
 ## Sin publicar
 
+- En el Flatpak, los valores para una orden del sistema (`ABBR_ARG`,
+  `ABBR_INPUT`, las respuestas a las preguntas) ya no van como `--env=` en
+  la línea de comandos de `flatpak-spawn`, que cualquier usuario lee en
+  `/proc`: van en un archivo de 0600 (`env_file` en `py_abbr_host.py`) que
+  el intérprete del sistema lee y borra antes de correr la orden.
 - **D-Bus responde solo a quien debe.** El servicio de KRunner responde
   solo a los dueños de `org.kde.krunner`, `org.kde.plasmashell` y
   `org.kde.KWin` (`py_abbr_caller.py`), y su `Run` corre solo un id que

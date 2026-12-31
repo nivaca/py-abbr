@@ -6,6 +6,7 @@ import os
 import shutil
 import subprocess
 import unittest
+from pathlib import Path
 from types import SimpleNamespace
 
 import support
@@ -41,12 +42,19 @@ class HostCommands(Where):
 
     def test_only_changed_variables_go_to_the_host(self):
         self.place(flatpak=True)
-        env = dict(os.environ, ABBR_ARG="x y", ABBR_ASK1="hola")
-        cmd = host.shell_cmd("echo $ABBR_ARG", env)
+        env = dict(os.environ, ABBR_ARG="x y", ABBR_ASK1="it's a secret")
+        cmd = host.shell_cmd('echo "$ABBR_ARG/$ABBR_ASK1"', env)
         self.assertEqual(cmd[:3], ["flatpak-spawn", "--host", "--watch-bus"])
-        self.assertEqual(sorted(a for a in cmd if a.startswith("--env=")),
-                         ["--env=ABBR_ARG=x y", "--env=ABBR_ASK1=hola"])
-        self.assertEqual(cmd[-3:], ["sh", "-c", "echo $ABBR_ARG"])
+        self.assertEqual(cmd[-3:], ["sh", "-c", 'echo "$ABBR_ARG/$ABBR_ASK1"'])
+        # the values never go on the command line, where other users can read them
+        # (/proc/*/cmdline): a file of 0600 that the host's shell reads and deletes
+        self.assertFalse([a for a in cmd if "secret" in a or a.startswith("--env=")])
+        envfile = Path(next(a for a in cmd if a.startswith(str(host.ENV_DIR))))
+        self.assertEqual(envfile.stat().st_mode & 0o777, 0o600)
+        self.assertEqual(host.ENV_DIR.stat().st_mode & 0o777, 0o700)
+        out = subprocess.run(cmd[3:], capture_output=True, text=True).stdout  # as on the host
+        self.assertEqual(out, "x y/it's a secret\n")
+        self.assertFalse(envfile.exists())
 
     def test_which_asks_the_host_once(self):
         self.place(flatpak=True)
