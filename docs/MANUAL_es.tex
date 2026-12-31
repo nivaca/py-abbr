@@ -1178,6 +1178,10 @@ nunca, o solo como se indique:
   (\menu{Todas las imágenes}, \texttt{max\_images\_mb}); si se pasa,
   salen las más viejas. Las fijadas y la última copiada se quedan. Con 0
   no hay límite.
+\item[Imágenes enormes.] Una imagen de más de 25 millones de píxeles
+  (5000~\texttimes~5000) no se guarda: un PNG de pocos KB puede decir
+  20000~\texttimes~20000, que ocupa GB al dibujarlo. Y las imágenes se
+  dibujan siempre del tamaño en que se muestran, nunca enteras.
 \item[Cualquier cosa, por un rato.] En el menú del icono de la bandeja,
   \menu{Pausar el historial} no guarda nada durante 5 minutos
   (\menu{Durante 5 minutos}), una hora (\menu{Durante una hora}) o hasta

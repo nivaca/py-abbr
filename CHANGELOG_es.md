@@ -7,6 +7,14 @@ Las versiones publicadas están en
 
 ## Sin publicar
 
+- **Sin bombas de imágenes.** Un PNG o GIF copiado cuya cabecera dice más
+  de 25 millones de píxeles (`IMAGE_MAX_PIXELS`) no se guarda: unos KB
+  podían decir 20000 × 20000, 1,6 GB al dibujarlo. Las imágenes del
+  historial se leen con `QImageReader` y se decodifican del tamaño en que
+  se muestran (`scaled_image` en `py_abbr_icons.py`): los iconos a 128 px,
+  la vista previa a su altura y a la escala de la pantalla, el arrastre a
+  4096 px. Antes cada una se decodificaba entera, y la ventana guardaba
+  hasta 300.
 - **Un texto copiado ya no puede colgar la ventana.** Los filtros corren
   sobre el portapapeles mientras se escribe, y algunos tardaban minutos con
   un texto preparado: el patrón de `titulo` (40 000 líneas vacías, más de

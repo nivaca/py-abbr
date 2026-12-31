@@ -86,6 +86,11 @@ def ignored(text: str, patterns: list[str]) -> bool:
     return False
 
 
+# más píxeles que esto no se guardan ni se dibujan: unos KB de PNG pueden decir
+# 20000×20000, que son 1,6 GB al decodificarlos
+IMAGE_MAX_PIXELS = 25_000_000
+
+
 def image_size(data: bytes, mime: str) -> tuple[int, int] | None:
     """Width and height of a PNG or GIF from its header; None for other formats."""
     if mime == "image/png" and data[:8] == b"\x89PNG\r\n\x1a\n" and len(data) >= 24:
@@ -192,6 +197,9 @@ class History:
         """Keep a picture as a file; the id, or None if it was not kept."""
         if not data or len(data) > max_bytes or mime not in IMAGE_TYPES:
             return None
+        size = image_size(data, mime)
+        if size and size[0] * size[1] > IMAGE_MAX_PIXELS:
+            return None  # a picture that would take GB to draw
         digest = self._digest("image", data)
         private_dir(self.images)
         name = digest[:32] + IMAGE_TYPES[mime]

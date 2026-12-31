@@ -763,12 +763,10 @@ class Window(unittest.TestCase):
                 self.window.tray = None
 
     def test_picture_in_the_history(self):
-        import struct
+        from test_images import png  # a real one: it is decoded, scaled, to be shown
 
         history = self.own_history()
-        png = (b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR" + struct.pack(">II", 4, 3)
-               + b"\x08\x06\0\0\0rest")
-        history.add_image(png, "image/png")
+        history.add_image(png(4, 3), "image/png")
         self.type("clip")
         self.assertIn("<img", self.window.preview.toHtml())
         self.assertTrue(self.window.results[0].props["image"].endswith(".png"))

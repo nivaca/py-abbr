@@ -15,12 +15,14 @@ from py_abbr_qt.QtGui import (
     QGuiApplication,
     QIcon,
     QImage,
+    QImageReader,
     QPainter,
     QPalette,
     QPen,
     QPixmap,
 )
 
+from py_abbr_clipboard import IMAGE_MAX_PIXELS
 from py_abbr_i18n import tr
 
 GLYPH_PX = 64  # the side of the picture of an emoji, scaled down to the row
@@ -127,3 +129,17 @@ def secret_text(sources: set[str]) -> str:
     if "primary" in sources:
         return tr("The selection holds a password")
     return ""
+
+
+def scaled_image(path: str, side: int) -> QImage | None:
+    """The picture at path, at most side pixels wide and high, decoded at that size;
+    None if it can't be read or has more than IMAGE_MAX_PIXELS (pictures on the
+    clipboard come from anyone: never decoded whole)."""
+    reader = QImageReader(path)
+    size = reader.size()  # (de la cabecera, sin decodificar)
+    if not size.isValid() or size.width() * size.height() > IMAGE_MAX_PIXELS:
+        return None
+    if side and max(size.width(), size.height()) > side:
+        reader.setScaledSize(size.scaled(side, side, Qt.AspectRatioMode.KeepAspectRatio))
+    image = reader.read()
+    return None if image.isNull() else image

@@ -45,7 +45,9 @@ class Private(unittest.TestCase):
         history = clip.History(self.dir / "state" / "clipboard.sqlite3",
                                self.dir / "state" / "images")
         history.add_text("a secret copy")
-        history.add_image(b"\x89PNG\r\n\x1a\n" + b"0" * 40, "image/png")
+        from test_images import png
+
+        history.add_image(png(4, 3), "image/png")
         self.assertEqual(mode(history.path.parent), 0o700)
         self.assertEqual(mode(history.images), 0o700)
         for path in history.path.parent.glob("clipboard.sqlite3*"):

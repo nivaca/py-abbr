@@ -602,6 +602,9 @@ is overwritten, not only forgotten. Some things are never kept, or only as you s
 - **Too many pictures.** All the pictures of the history together take at most 100 MB
   ("All pictures", `max_images_mb`); past it, the oldest go. The pinned ones and the last
   one copied stay. 0 means no limit.
+- **Enormous pictures.** A picture of more than 25 million pixels (5000 × 5000) is not
+  kept: a PNG of a few KB can say 20000 × 20000, which takes GB to draw. And the pictures
+  are always drawn at the size they are shown, never whole.
 - **Anything, for a while.** In the menu of the tray icon, **Pause History** keeps nothing
   for 5 minutes, an hour, or until you choose **Resume History**; the tooltip of the icon
   says it while it is paused. From a script, `py-abbr app --pause-history 10` (minutes;

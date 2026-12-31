@@ -6,6 +6,13 @@ since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
 ## Unreleased
 
+- **No more picture bombs.** A copied PNG or GIF whose header says more
+  than 25 million pixels (`IMAGE_MAX_PIXELS`) is not kept; a few KB could
+  say 20000 × 20000, 1.6 GB to draw. The pictures of the history are read
+  with `QImageReader`, decoded at the size they are shown (`scaled_image`
+  in `py_abbr_icons.py`): the icons at 128 px, the preview at its height
+  and the screen's scale, a drag at 4096 px; before, each was decoded
+  whole, and the window kept up to 300 of them.
 - **Copied text can no longer hang the window.** Filters run on the
   clipboard while you type, and some took minutes on a crafted text: the
   `titulo` pattern (40,000 empty lines, over a minute), the italic and

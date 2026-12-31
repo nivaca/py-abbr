@@ -11,7 +11,7 @@ import html
 from typing import TYPE_CHECKING
 
 from py_abbr_qt.QtCore import QMimeData, QRect, QSize, Qt, QUrl
-from py_abbr_qt.QtGui import QFont, QFontMetrics, QIcon, QImage, QPalette, QPixmap
+from py_abbr_qt.QtGui import QFont, QFontMetrics, QIcon, QPalette, QPixmap
 from py_abbr_qt.QtWidgets import (
     QApplication,
     QListWidget,
@@ -22,7 +22,7 @@ from py_abbr_qt.QtWidgets import (
 
 from py_abbr_engine import Result
 from py_abbr_filters import deaccent
-from py_abbr_icons import glyph_icon
+from py_abbr_icons import glyph_icon, scaled_image
 
 if TYPE_CHECKING:  # solo para las anotaciones: importarla de verdad sería circular
     from py_abbr_window import Launcher
@@ -32,6 +32,8 @@ DEFAULT_GROUP = "py-abbr"
 # la línea que dice que nada coincide: Enter no hace nada con ella
 EMPTY_ID = "\x1eempty"
 ICON_CACHE_MAX = 300  # icons kept in memory; the oldest go first
+ICON_SIDE = 128  # the pictures of the history, as icons: scaled, never whole
+DRAG_SIDE = 4096  # and as what a drag carries
 
 
 def plain_title(result: Result) -> str:
@@ -82,8 +84,11 @@ class Delegate(QStyledItemDelegate):
             if len(self.icons) >= ICON_CACHE_MAX:  # pictures of the history are big
                 self.icons.pop(next(iter(self.icons)))  # el más viejo primero
             icon = glyph_icon(glyph) if glyph else QIcon()
+            if icon.isNull() and image:
+                picture = scaled_image(image, ICON_SIDE)
+                icon = QIcon(QPixmap.fromImage(picture)) if picture is not None else \
+                    QIcon.fromTheme("image-x-generic")
             self.icons[key] = icon if not icon.isNull() else \
-                QIcon(QPixmap(image)) if image else \
                 QIcon.fromTheme(name, QIcon.fromTheme("edit-paste"))
         return self.icons[key]
 
@@ -212,7 +217,9 @@ def mime_of(payload: dict) -> QMimeData:
     mime = QMimeData()
     if payload.get("image"):  # un fichero de imagen: como fichero y como imagen
         mime.setUrls([QUrl.fromLocalFile(payload["image"])])
-        mime.setImageData(QImage(payload["image"]))
+        picture = scaled_image(payload["image"], DRAG_SIDE)
+        if picture is not None:  # (una demasiado grande va solo como fichero)
+            mime.setImageData(picture)
         return mime
     mime.setText(payload["text"])
     if payload.get("html"):

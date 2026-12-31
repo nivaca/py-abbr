@@ -6,7 +6,6 @@ py_abbr_app la importa solo cuando hay que arrancar la aplicación; si ya corre,
 orden se resuelve antes, por D-Bus, sin cargar Qt ni el motor.
 """
 
-import html
 import os
 import signal
 import time
@@ -35,10 +34,10 @@ from py_abbr_match import (BUILTIN_ID, CASE_ID, CASE_WORD, CHAR_ID, CHAR_WORD, C
                            PASTE_ID, open_settings)
 from py_abbr_qt.QtCore import (QEasingCurve, QEvent, QFileSystemWatcher, QItemSelectionModel,
                                     QKeyCombination, QVariantAnimation,
-                                    QRectF, Qt, QTimer)
+                                    QRectF, Qt, QTimer, QUrl)
 from py_abbr_qt.QtGui import (QColor, QDrag, QFont, QFontDatabase, QFontMetrics,
                                    QGuiApplication, QIcon, QKeySequence, QPainter,
-                                   QPalette, QPen)
+                                   QPalette, QPen, QTextDocument)
 from py_abbr_qt.QtWidgets import (QApplication, QFrame, QGraphicsOpacityEffect, QLabel,
                                        QLineEdit, QListWidgetItem, QMenu, QSystemTrayIcon, QTextEdit,
                                        QVBoxLayout, QWidget)
@@ -46,7 +45,7 @@ from py_abbr_template import split_cursor, uses_arg
 from py_abbr_themes import apply_theme
 from py_abbr_welcome import first_start, show_welcome
 from py_abbr_widgets import key_label  # noqa: F401 (also for the tests)
-from py_abbr_icons import app_icon, secret_text
+from py_abbr_icons import app_icon, scaled_image, secret_text
 from py_abbr_results import (DEFAULT_GROUP, EMPTY_ID, NUMBERED, Delegate, ResultList,  # noqa: F401
                              details, mime_of, plain_title, row_height)
 from py_abbr_tray import TRAY_RECENT, make_tray, sync_tray  # noqa: F401
@@ -828,8 +827,18 @@ class Launcher(QWidget):
             if "\x1f" in bare else None
         if result.props.get("image"):  # a picture of the history
             height = max(20, self.preview_max - 16)
-            self.preview.setHtml(f'<img src="file://{html.escape(result.props["image"])}" '
-                                 f'height="{height}">')
+            # decoded at the size shown (by the screen's scale too), never whole: a few
+            # KB on the clipboard can decode to GB
+            ratio = self.devicePixelRatioF()
+            picture = scaled_image(result.props["image"], round(height * ratio))
+            if picture is None:
+                self.preview.setPlainText(tr("(a picture too big to show)"))
+                return
+            picture.setDevicePixelRatio(ratio)
+            url = QUrl("pyabbr-preview:image")
+            self.preview.document().addResource(QTextDocument.ResourceType.ImageResource,
+                                                url, picture)
+            self.preview.setHtml(f'<img src="{url.toString()}">')
             return
         if text is not None:
             text = split_cursor(text)[0]
