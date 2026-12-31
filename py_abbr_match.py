@@ -212,10 +212,12 @@ def open_settings(key: str = "", new_text: str | None = None) -> None:
     shows key, if it exists already). The text goes in the environment, not in the
     command line, where other users could read it.
     """
-    args, env = [key] if key else [], None
+    # the name goes in the environment too: in argv, "-platformpluginpath" or "-style"
+    # would be read by Qt as its own options
+    args, env = (["--edit"] if key else []), {**os.environ, "PY_ABBR_KEY": key}
     if new_text is not None:
-        args = ["--new", key]
-        env = {**os.environ, "PY_ABBR_NEW_TEXT": new_text[:NEW_TEXT_MAX]}
+        args = ["--new"]
+        env["PY_ABBR_NEW_TEXT"] = new_text[:NEW_TEXT_MAX]
     subprocess.Popen([sys.executable, str(SETTINGS_APP), *args], start_new_session=True,
                      env=env)
 

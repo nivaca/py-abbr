@@ -283,6 +283,12 @@ class Settings(unittest.TestCase):
         self.assertEqual(len(dialog.entries), count)
         self.assertTrue(dialog.import_config(saved, "all"))
         self.assertFalse(dialog.fuzzy_check.isChecked())
+        # a file from elsewhere does not change the program that is run for Claude
+        theirs = folder / "theirs.toml"
+        theirs.write_text('[ai]\ncommand = "/tmp/evil"\n\n[abbr.hi]\ntext = "hello"\n')
+        mine = dialog.ai_settings()["command"]
+        self.assertTrue(dialog.import_config(theirs, "all"))
+        self.assertEqual(dialog.ai_settings()["command"], mine)
         (folder / "bad.toml").write_text("[abbr\n")
         critical = settings.QMessageBox.critical
         settings.QMessageBox.critical = staticmethod(lambda *a: None)

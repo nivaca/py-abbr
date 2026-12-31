@@ -674,6 +674,10 @@ class SettingsDialog(QDialog):
             entries = self.entries
         elif part == "abbreviations":
             settings = self.current_settings()
+        # the program run to ask Claude stays this one: a file from elsewhere could
+        # name any program (the dialog has no field to see it)
+        if isinstance(settings.get("ai"), dict):
+            settings["ai"] = {**settings["ai"], "command": self.ai_settings()["command"]}
         mixed = Path(tempfile.mkdtemp(prefix="py-abbr-")) / "abbreviations.toml"
         mixed.write_text(dump_config(settings, entries))
         try:
@@ -1643,15 +1647,19 @@ def _raise(error: Exception):
 def main():
     locale.setlocale(locale.LC_ALL, "")  # locale-aware sorting in previews
     migrate_old_folders()  # la configuración de krunner-abbr, con su nombre nuevo
-    app = QApplication(sys.argv)
+    # sin los argumentos: Qt los leería como opciones suyas (-platformpluginpath…)
+    app = QApplication(sys.argv[:1])
     app.setApplicationName("py-abbr-settings")
     apply_config_look(app)  # the theme and the language of the configuration
     dlg = SettingsDialog()
-    if sys.argv[1:2] == ["--new"]:  # "--new NAME": a new abbreviation (Ctrl+N in the window)
-        dlg.new_entry(sys.argv[2] if len(sys.argv) > 2 else "",
-                      os.environ.get("PY_ABBR_NEW_TEXT", ""))
-    elif len(sys.argv) > 1:  # "py_abbr_settings.py KEY" opens on that abbreviation
-        dlg.select_key(sys.argv[1])
+    args = sys.argv[1:]
+    # the name comes in PY_ABBR_KEY (from py-abbr), or after the option (by hand)
+    key = os.environ.get("PY_ABBR_KEY") or (args[-1] if args and args[-1] not in
+                                            ("--new", "--edit") else "")
+    if args[:1] == ["--new"]:  # a new abbreviation (Ctrl+N in the window)
+        dlg.new_entry(key, os.environ.get("PY_ABBR_NEW_TEXT", ""))
+    elif key:  # "py_abbr_settings.py KEY" opens on that abbreviation
+        dlg.select_key(key)
     dlg.show()
     sys.exit(app.exec())
 

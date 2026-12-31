@@ -7,6 +7,13 @@ Las versiones publicadas están en
 
 ## Sin publicar
 
+- El diálogo de configuración: un archivo cargado con **Cargar de un
+  archivo** conserva el `[ai] command` de la configuración en uso (el
+  diálogo no tiene campo para verlo, y se ejecuta); el nombre de la
+  abreviatura que editar le llega en `PY_ABBR_KEY`, no en la línea de
+  comandos, donde Qt leía un nombre como `-platformpluginpath` como
+  opción suya.
+
 - La respuesta a la Frase rápida quita los separadores (`\x1e`, `\x1f`)
   de los textos que lleva: un texto copiado con ellos hacía entradas
   propias para el complemento de fcitx5.

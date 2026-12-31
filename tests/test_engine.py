@@ -117,6 +117,24 @@ class EngineTest(unittest.TestCase):
         self.engine.run(result.id, offered_only=True)
         self.assertEqual(self.desk.copied[-1][0], "ABC")
 
+    def test_the_settings_get_the_name_outside_argv(self):
+        # a name such as "-platformpluginpath" would be read by Qt as its own option
+        import py_abbr_match as match
+
+        started = []
+        original = match.subprocess.Popen
+        match.subprocess.Popen = lambda cmd, **kw: started.append((cmd, kw.get("env") or {}))
+        try:
+            match.open_settings("-platformpluginpath")
+            match.open_settings("-style", "a text")
+        finally:
+            match.subprocess.Popen = original
+        (edit, env1), (new, env2) = started
+        self.assertEqual(edit[2:], ["--edit"])
+        self.assertEqual(env1["PY_ABBR_KEY"], "-platformpluginpath")
+        self.assertEqual(new[2:], ["--new"])
+        self.assertEqual((env2["PY_ABBR_KEY"], env2["PY_ABBR_NEW_TEXT"]), ("-style", "a text"))
+
     def test_only_the_builtin_pages(self):
         import py_abbr_match as match
 

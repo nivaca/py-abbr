@@ -6,6 +6,12 @@ since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
 ## Unreleased
 
+- The settings dialog: a file loaded with **Load from a File** keeps the
+  `[ai] command` of the configuration in use (the dialog has no field to
+  show it, and it is run); the name of the abbreviation to edit reaches it
+  in `PY_ABBR_KEY`, not in the command line, where Qt read a name such as
+  `-platformpluginpath` as an option of its own.
+
 - Quick Phrase's answer drops the separators (`\x1e`, `\x1f`) from the
   texts it holds: a copied text with them made entries of its own for
   fcitx5's add-on.
