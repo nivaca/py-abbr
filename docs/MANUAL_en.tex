@@ -918,7 +918,9 @@ middle of copying and pasting other things. \texttt{restore\_clipboard = false}
 in \texttt{[settings]} (\menu{Pasting}, in the tab \menu{General}) leaves
 the abbreviation on the clipboard, as before version 4.4.0. Pasting an
 entry of the history is different: it stays on the clipboard, because
-this is why you chose it.
+this is why you chose it. A password (what a password manager marks as
+secret) is not put back either: as plain text it would lose its mark,
+the history would keep it, and the manager could no longer clear it.
 
 \index{erase_after_paste@\texttt{erase\_after\_paste}}%
 The pasted abbreviation stays in py-abbr's clipboard history, so you can

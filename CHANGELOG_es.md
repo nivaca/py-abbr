@@ -7,6 +7,11 @@ Las versiones publicadas están en
 
 ## Sin publicar
 
+- **Sin devolver contraseñas al pegar.** Si había en el portapapeles una
+  contraseña de un gestor, pegar una abreviatura la devolvía como texto
+  simple, sin su marca: el historial la guardaba y el gestor ya no podía
+  borrarla. Ahora no se devuelve (`clipboard_is_secret` en
+  `py_abbr_desktop.py`).
 - **Archivos privados.** El historial (`clipboard.sqlite3`, con su `-wal`
   y su `-shm`), los archivos de estado (`usage.json`, `searches.json`,
   `pasting.json`, `added.json`), las copias de la configuración, las

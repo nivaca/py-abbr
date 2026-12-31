@@ -60,6 +60,23 @@ def _read_with(*cmds: list[str]) -> str:
     return ""
 
 
+# el tipo con que los gestores de contraseñas (KeePassXC…) marcan lo que copian; el
+# vigilante del historial usa el mismo (py_abbr_clipboard.SECRET_TYPE)
+SECRET_TYPE = "x-kde-passwordManagerHint"
+
+
+def clipboard_is_secret() -> bool:
+    """Whether a password manager marked what is on the clipboard now as a password
+    (the hint type, with any value but "public")."""
+    types = _read_with(["wl-paste", "--list-types"],
+                       ["xclip", "-o", "-selection", "clipboard", "-t", "TARGETS"]).split()
+    if SECRET_TYPE not in types:
+        return False
+    value = _read_with(["wl-paste", "--type", SECRET_TYPE],
+                       ["xclip", "-o", "-selection", "clipboard", "-t", SECRET_TYPE])
+    return value.strip() != "public"
+
+
 def _write_with(text: str, *cmds: list[str]) -> bool:
     """Give text to the first of cmds that is installed (wl-copy or xclip); False if none.
     They go on in the background, serving it, so only the handing over is waited for."""

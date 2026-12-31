@@ -6,6 +6,11 @@ since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
 ## Unreleased
 
+- **No password back after a paste.** When a password manager's password
+  was on the clipboard, pasting an abbreviation put it back as plain text,
+  without its mark: the history kept it, and the manager could no longer
+  clear it. Now it is not put back (`clipboard_is_secret` in
+  `py_abbr_desktop.py`).
 - **Private files.** The history (`clipboard.sqlite3` with its `-wal` and
   `-shm`), the state files (`usage.json`, `searches.json`, `pasting.json`,
   `added.json`), the backups of the configuration, the help pages and the

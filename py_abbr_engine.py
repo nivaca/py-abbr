@@ -22,8 +22,9 @@ from gi.repository import GLib
 
 from py_abbr_config import Config, Usage, private_dir
 from py_abbr_clipboard import History, describe, mark_pasting
-from py_abbr_desktop import (debug, get_clipboard, get_clipboard_history, notify, open_url,
-                                  paste_clipboard, set_clipboard, set_clipboard_image)
+from py_abbr_desktop import (clipboard_is_secret, debug, get_clipboard, get_clipboard_history,
+                                  notify, open_url, paste_clipboard, set_clipboard,
+                                  set_clipboard_image)
 from py_abbr_filters import (FILTERS, slow_filters, deaccent, markdown_to_html, one_line,
                                   parse_filter_chain, preview)
 from py_abbr_match import (BUILTIN_ID, BUILTINS, CASE_ID, CASE_WORD, CHAR_ID, CHAR_WORD,
@@ -794,7 +795,12 @@ class Engine:
 
     def clipboard_now(self) -> dict:
         """What is on the clipboard now, to put it back: {"text": …}, or the picture of
-        py-abbr's history ({"image": path, "mime": …}) when there is no text; {} if empty."""
+        py-abbr's history ({"image": path, "mime": …}) when there is no text; {} if empty.
+        Also {} for a password: put back as plain text, it would lose the manager's mark,
+        the history would keep it, and the manager could no longer clear it."""
+        if clipboard_is_secret():
+            debug("paste: a password was on the clipboard; it is not put back")
+            return {}
         text = get_clipboard()
         if text:
             return {"text": text}

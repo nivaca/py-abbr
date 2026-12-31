@@ -50,6 +50,7 @@ class Desktop:
 
     def __init__(self, clipboard: str = ""):
         self.clipboard = clipboard
+        self.secret = False  # a password manager marked the clipboard as a password
         self.history: list[str] = []
         self.reads = 0
         self.copied: list[tuple[str, str | None]] = []
@@ -60,6 +61,9 @@ class Desktop:
     def get_clipboard(self) -> str:
         self.reads += 1
         return self.clipboard
+
+    def clipboard_is_secret(self) -> bool:
+        return self.secret
 
     def get_clipboard_history(self) -> list[str]:
         return [self.clipboard, *self.history] if self.clipboard else list(self.history)
@@ -91,7 +95,8 @@ def desktop(clipboard: str = "") -> Desktop:
             mod = importlib.import_module(modname)
         except ImportError:  # the window needs Qt
             continue
-        for name in ("get_clipboard", "get_clipboard_history", "get_clipboard_entry",
+        for name in ("get_clipboard", "clipboard_is_secret", "get_clipboard_history",
+                     "get_clipboard_entry",
                      "set_clipboard", "paste_clipboard", "notify", "open_url"):
             if hasattr(mod, name):
                 setattr(mod, name, getattr(fake, name))

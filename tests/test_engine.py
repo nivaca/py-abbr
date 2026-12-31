@@ -93,6 +93,13 @@ class EngineTest(unittest.TestCase):
     def ids(self, query: str) -> list[str]:
         return [r.id for r in self.engine.match(query)]
 
+    def test_clipboard_now(self):
+        self.assertEqual(self.engine.clipboard_now(), {"text": "hello world"})
+        # una contraseña no se devuelve después de pegar: perdería su marca y el
+        # historial la guardaría (y el gestor ya no podría borrarla)
+        self.desk.secret = True
+        self.assertEqual(self.engine.clipboard_now(), {})
+
     def test_results_are_named(self):
         result = self.engine.match("ex sig")[0]
         self.assertIsInstance(result, Result)

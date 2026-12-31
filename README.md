@@ -356,7 +356,9 @@ what you had copied (as plain text, or the picture, if it was a picture of its h
 So you can paste an abbreviation in the middle of copying and pasting other things.
 `restore_clipboard = false` in `[settings]` (tab General) leaves the abbreviation on the
 clipboard, as before 4.4.0. Pasting an entry of the history is different: it stays on the
-clipboard, because this is why you chose it.
+clipboard, because this is why you chose it. A password (what a password manager marks
+as secret) is not put back either: as plain text it would lose its mark, the history
+would keep it, and the manager could no longer clear it.
 
 The pasted abbreviation stays in py-abbr's clipboard history, so you can paste it again
 from there. If you prefer the history without them, `erase_after_paste = true` (in the
