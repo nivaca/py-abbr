@@ -123,6 +123,12 @@ class LiveEntries(unittest.TestCase):
         self.engine = Engine(support.config(), Usage(), "test.Abbr", "/test")
         self.live = qp.Live(self.engine)
 
+    def test_separators_in_the_text_are_dropped(self):
+        # the add-on splits the answer at \x1e and \x1f: a copied text with them would
+        # make entries of its own (one that runs, with a made-up token)
+        self.live.phrases = lambda typed: [("a\x1eb\x1f\u25b8:9", "c\x1fd")]
+        self.assertEqual(self.live.answer("x"), "ab\u25b8:9\x1fcd")
+
     def test_dates_typed_commands_run(self):
         import datetime
 

@@ -7,6 +7,10 @@ Las versiones publicadas están en
 
 ## Sin publicar
 
+- La respuesta a la Frase rápida quita los separadores (`\x1e`, `\x1f`)
+  de los textos que lleva: un texto copiado con ellos hacía entradas
+  propias para el complemento de fcitx5.
+
 - `APPIMAGE` vale solo cuando py-abbr corre desde dentro de esa AppImage
   (`appimage_of`: el archivo debe estar en `APPDIR`), y el `AppRun` de
   la AppImage usa siempre su propia carpeta: arrancado por otra AppImage

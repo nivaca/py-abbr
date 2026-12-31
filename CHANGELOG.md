@@ -6,6 +6,10 @@ since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
 ## Unreleased
 
+- Quick Phrase's answer drops the separators (`\x1e`, `\x1f`) from the
+  texts it holds: a copied text with them made entries of its own for
+  fcitx5's add-on.
+
 - `APPIMAGE` counts only when py-abbr runs from inside that AppImage
   (`appimage_of`: the file must be in `APPDIR`), and the AppImage's
   `AppRun` always uses its own folder: started by another AppImage (an

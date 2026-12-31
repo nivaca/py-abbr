@@ -231,7 +231,11 @@ class Live:
         \\x1e (busctl gives it as JSON; Lua reads that easily)."""
         try:
             # (D-Bus no deja pasar un byte NUL: se muestra como ␀)
-            return "\x1e".join(f"{c}\x1f{d}" for c, d in self.phrases(typed)
+            # (los separadores dentro de un texto copiado harían entradas nuevas)
+            def plain(s: str) -> str:
+                return s.replace("\x1e", "").replace("\x1f", "")
+
+            return "\x1e".join(f"{plain(c)}\x1f{plain(d)}" for c, d in self.phrases(typed)
                                 ).replace("\x00", "\u2400")
         except Exception as e:  # nunca deja a fcitx5 sin respuesta
             print(f"quick phrase: {e}", file=sys.stderr)
