@@ -136,14 +136,17 @@ def set_clipboard(text: str, html_text: str | None = None) -> None:
         return
     except Exception:
         pass
-    if _write_with(text, ["wl-copy"], ["xclip", "-selection", "clipboard"]):
+    # --type: sin él, wl-copy adivina, y un texto que empieza con <html> iba como HTML
+    if _write_with(text, ["wl-copy", "--type", "text/plain"],
+                   ["xclip", "-selection", "clipboard"]):
         return
     raise RuntimeError("no clipboard backend available (Klipper, wl-copy, xclip)")
 
 
 def set_primary(text: str) -> None:
     """Put text in the primary selection (what the middle button pastes)."""
-    _write_with(text, ["wl-copy", "--primary"], ["xclip", "-selection", "primary"])
+    _write_with(text, ["wl-copy", "--primary", "--type", "text/plain"],
+                ["xclip", "-selection", "primary"])
 
 
 def set_clipboard_image(path, mime: str) -> None:

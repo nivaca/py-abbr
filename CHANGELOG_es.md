@@ -7,6 +7,10 @@ Las versiones publicadas están en
 
 ## Sin publicar
 
+- El texto simple va al portapapeles como texto simple: `wl-copy --type
+  text/plain`, también en la selección primaria; sin el tipo wl-copy lo
+  adivinaba, y un texto que empezaba con `<html>` se ofrecía como HTML.
+
 - Qué se abre y qué es enlace: una abreviatura con `action = "open"` abre
   solo páginas web, correos, archivos y carpetas (`open_target`; una
   opción como `--manual`, o un `javascript:` o `smb:` venido de

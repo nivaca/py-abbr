@@ -6,6 +6,10 @@ since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
 ## Unreleased
 
+- Plain text goes to the clipboard as plain text: `wl-copy --type
+  text/plain`, also for the primary selection; without the type wl-copy
+  guessed, and a text that started with `<html>` was offered as HTML.
+
 - What opens and what links: an `action = "open"` abbreviation opens only
   web pages, mails, files and folders (`open_target`; an option such as
   `--manual` or a `javascript:` or `smb:` from `{input}` is refused, with
