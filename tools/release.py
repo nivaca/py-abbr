@@ -103,6 +103,7 @@ class Release:
         self.version = build_rpm.version()
         self.tag = f"v{self.version}"
         self.steps: list[tuple[str, callable]] = []
+        self.head = ""  # the commit built and tested: the one tagged and pushed
 
     def step(self, what: str, action) -> None:
         self.steps.append((what, action))
@@ -142,6 +143,7 @@ class Release:
         if read("git", "status", "--porcelain"):
             sys.exit("there are uncommitted or new files: commit them, or build them "
                      "with --working-tree to try the packages")
+        self.head = read("git", "rev-parse", "HEAD")
         if self.args.publish and not self.args.dry_run:
             # the push comes after Copr: it must not fail then because GitHub has commits
             # this copy lacks (pull them first)
@@ -250,8 +252,7 @@ class Release:
             self.step("Zenodo: collect the deposit in build/zenodo/, signed and checked",
                       lambda: sh(*zenodo, "collect", "--tag", self.tag))
         # main and the tag together: either both reach GitHub, or neither does
-        self.step(f"Push main and {self.tag} to origin (GitHub)",
-                  lambda: sh("git", "push", "--atomic", "origin", "main", self.tag))
+        self.step(f"Push main and {self.tag} to origin (GitHub)", self.push)
         self.step("GitHub: make the release, or replace its files", self.github)
         if not self.args.no_zenodo:
             self.step("Zenodo: upload the deposit" + (" as a draft (not published)"
@@ -278,15 +279,32 @@ class Release:
         srpm = next((ROOT / "build" / "rpm").glob(f"{NAME}-{self.version}-*.src.rpm"))
         sh("copr-cli", "build", COPR, str(srpm))
 
-    def make_tag(self) -> None:
+    def still_built(self) -> str:
+        """The commit that was built, if HEAD is still on it and nothing changed; the
+        release stops otherwise: a commit made meanwhile (in another window) would be
+        tagged and pushed without having been tested."""
         head = read("git", "rev-parse", "HEAD")
+        if not self.head or head != self.head:
+            sys.exit(f"HEAD is {head[:10]}, but {self.head[:10] or 'nothing'} was built "
+                     "and tested: start the release again")
+        if read("git", "status", "--porcelain"):
+            sys.exit("files changed since the build: start the release again")
+        return self.head
+
+    def make_tag(self) -> None:
+        head = self.still_built()
         tagged = read("git", "rev-parse", "--verify", "--quiet", f"{self.tag}^{{commit}}")
         if tagged and tagged != head:
             sys.exit(f"{self.tag} is already on another commit ({tagged[:10]})")
         if not tagged:
             sh("git", *TAGGER, "tag", "--sign", "--local-user", self.fingerprint,
-               "-m", f"{NAME} {self.version}", self.tag)
+               "-m", f"{NAME} {self.version}", self.tag, head)
         sh("git", "tag", "--verify", self.tag)
+
+    def push(self) -> None:
+        # the commit built, by its hash: not whatever main is when the push comes
+        head = self.still_built()
+        sh("git", "push", "--atomic", "origin", f"{head}:refs/heads/main", self.tag)
 
     def github(self) -> None:
         files = [str(p) for p in self.published()]

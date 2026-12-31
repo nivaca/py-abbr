@@ -7,6 +7,10 @@ Las versiones publicadas están en
 
 ## Sin publicar
 
+- `tools/release.py` marca y envía el commit que compiló y probó, por su
+  hash (`HASH:refs/heads/main`), y se detiene si HEAD se movió o cambió
+  algún archivo entretanto; antes enviaba `main` tal como estuviera en ese
+  momento, con cualquier commit hecho durante la publicación.
 - El portapapeles se lee hasta su límite (`max_size_mb`) y no más:
   `run_quiet` lee la salida de wl-paste a medida que llega y la detiene
   pasado el límite; antes la leía entera primero (un portapapeles de GB, o

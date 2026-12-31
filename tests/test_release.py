@@ -50,14 +50,36 @@ class Steps(unittest.TestCase):
         """main and the tag go in one push: both reach GitHub, or neither."""
         r = release.Release(args(publish=True, no_copr=True, no_zenodo=True))
         r.publish()
+        r.head = "1234abcd" * 5  # the commit that was built
         sent = []
-        original = release.sh
+        originals = release.sh, release.read
         release.sh = lambda *cmd, **kw: sent.append(cmd)
+        release.read = lambda *cmd: r.head if cmd[-1] == "HEAD" else ""
         try:
             dict(r.steps)[next(s for s, _ in r.steps if s.startswith("Push"))]()
         finally:
-            release.sh = original
-        self.assertEqual(sent, [("git", "push", "--atomic", "origin", "main", r.tag)])
+            release.sh, release.read = originals
+        # the commit built and tested, not whatever main is at that moment
+        self.assertEqual(sent, [("git", "push", "--atomic", "origin",
+                                 f"{r.head}:refs/heads/main", r.tag)])
+
+    def test_a_new_commit_stops_it(self):
+        """Another commit after the build (from another window): nothing is tagged or
+        pushed, since it would go out untested."""
+        r = release.Release(args(publish=True, no_copr=True, no_zenodo=True))
+        r.publish()
+        r.head = "1234abcd" * 5
+        sent = []
+        originals = release.sh, release.read
+        release.sh = lambda *cmd, **kw: sent.append(cmd)
+        release.read = lambda *cmd: "99999999" * 5 if cmd[-1] == "HEAD" else ""
+        try:
+            for name in ("Tag", "Push"):
+                with self.subTest(name), self.assertRaises(SystemExit):
+                    dict(r.steps)[next(s for s, _ in r.steps if s.startswith(name))]()
+        finally:
+            release.sh, release.read = originals
+        self.assertEqual(sent, [])
 
 
 class Notes(unittest.TestCase):
