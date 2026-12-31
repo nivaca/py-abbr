@@ -311,7 +311,11 @@ def expand(template: str, arg: str = "", timeout: float = CMD_TIMEOUT,
             spec, filters = split_spec(rest[1:])
         else:
             spec, filters = None, parse_filter_chain(rest)
-        return apply_filters(value(m, spec), filters, timeout)
+        result = apply_filters(value(m, spec), filters, timeout)
+        if m["name"] in ("cursor", "abbr"):  # the marks of the templates themselves
+            return result
+        # una marca en el portapapeles o en la salida de una orden: fuera
+        return result.replace(CURSOR_MARK, "")
 
     def value(m: re.Match, spec: str | None) -> str:
         name, offsets = m["name"], m["offsets"]

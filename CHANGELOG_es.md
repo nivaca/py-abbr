@@ -7,6 +7,11 @@ Las versiones publicadas están en
 
 ## Sin publicar
 
+- Solo la plantilla pone el cursor: la marca que deja `{cursor}`
+  (U+E000) se quita del portapapeles, del historial y de la salida de las
+  órdenes, y las flechas a la izquierda tras pegar son a lo sumo 2000
+  (`BACK_MAX`). Un texto copiado con ese carácter movía el cursor, o pedía
+  tantas flechas como caracteres tuviera.
 - El texto del portapapeles y de los archivos de abreviaturas se muestra
   como texto, nunca como HTML: en los avisos de las filas (`plain_tip`),
   la línea de teclas (“Copiado: …”), las etiquetas de los formularios y

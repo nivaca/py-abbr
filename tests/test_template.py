@@ -10,6 +10,29 @@ from py_abbr_template import (CURSOR_MARK, ask_prompts, expand, needs_input, spl
                                    uses_arg)
 
 
+class CursorMark(unittest.TestCase):
+    def test_only_the_template_places_the_cursor(self):
+        # the mark of {cursor} in a copied text (or a command's output) is dropped: it
+        # would move the cursor somewhere, or ask for thousands of Left keys
+        mark = CURSOR_MARK
+        self.assertEqual(expand("{clipboard}", clipboard="a" + mark + "b", keep_cursor=True),
+                         "ab")
+        text = expand("x{cursor}y{clipboard}", clipboard=mark + "z", keep_cursor=True)
+        self.assertEqual(split_cursor(text), ("xyz", 2))
+        # an included abbreviation keeps its own {cursor}
+        import py_abbr_template as t
+        t.ABBR_TEXTS["inner"] = "<{cursor}>"
+        self.addCleanup(t.ABBR_TEXTS.pop, "inner")
+        self.assertEqual(split_cursor(expand("{abbr:inner}!", keep_cursor=True)), ("<>!", 2))
+
+    def test_steps_back_have_a_limit(self):
+        import py_abbr_desktop as desktop
+
+        events = desktop.key_events("ctrl+v", 10**7)
+        self.assertLessEqual(len(events), 4 + 2 * desktop.BACK_MAX)
+        self.assertEqual(len(desktop.key_events("ctrl+v", 3)), 4 + 6)
+
+
 class Expand(unittest.TestCase):
     def setUp(self):
         self.desk = support.desktop("hello world")

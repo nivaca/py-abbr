@@ -174,8 +174,17 @@ def parse_keys(combo: str) -> tuple[list[str], str]:
     return mods, key
 
 
+BACK_MAX = 2000  # Left keys after a paste, at most
+
+
+def steps_back(back: int) -> int:
+    """back, from 0 to BACK_MAX: more would take minutes of keys (and a too long argv)."""
+    return max(0, min(int(back), BACK_MAX))
+
+
 def paste_commands(combo: str = "ctrl+v", back: int = 0) -> list[list[str]]:
     """Commands that press combo in the focused window, then Left back times; best first."""
+    back = steps_back(back)
     mods, key = parse_keys(combo)
     code = {k: v[0] for k, v in KEYS.items()}
     ydotool = ["ydotool", "key", *[f"{code[m]}:1" for m in mods], f"{code[key]}:1",
@@ -347,6 +356,7 @@ portal = Portal()
 
 def key_events(combo: str = "ctrl+v", back: int = 0) -> list[tuple[int, bool]]:
     """(evdev keycode, pressed) events for combo, then Left back times."""
+    back = steps_back(back)
     mods, key = parse_keys(combo)
     down = [KEYS[m][0] for m in mods] + [KEYS[key][0]]
     return ([(c, True) for c in down] + [(c, False) for c in reversed(down)]

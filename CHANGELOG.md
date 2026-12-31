@@ -6,6 +6,11 @@ since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
 ## Unreleased
 
+- Only the template places the cursor: the mark that `{cursor}` leaves
+  (U+E000) is taken out of the clipboard, the history and the output of
+  commands, and the Left keys after a paste are at most 2000
+  (`BACK_MAX`). A copied text with that character moved the cursor, or
+  asked for as many Left keys as it had characters.
 - Text from the clipboard and from abbreviation files is shown as plain
   text, never as HTML: in the tips of the rows (`plain_tip`), the line of
   keys ("Copied: …"), the labels of forms and the bodies of notifications
