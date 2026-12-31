@@ -879,7 +879,11 @@ sudo dnf install ydotool
 sudo systemctl enable --now ydotool
 \end{verbatim}
 
-\noindent \texttt{wtype} funciona en algunos compositores, pero en KWin
+\noindent El servicio de ydotool escribe para cualquier programa que
+pueda escribir en su socket; por eso es la segunda opción: el portal
+pregunta una vez y responde solo a py-abbr.
+
+\texttt{wtype} funciona en algunos compositores, pero en KWin
 normalmente no. En X11 se usa también \texttt{xdotool}. Si nada funciona,
 el texto queda en el portapapeles y una notificación explica por qué no se
 pegó.

@@ -379,6 +379,9 @@ If the portal does not work (or you said no), the runner tries `ydotool`:
     sudo dnf install ydotool
     sudo systemctl enable --now ydotool
 
+The ydotool service types for any program that can write in its socket, so it is the
+second choice: the portal asks you once, and answers only py-abbr.
+
 `wtype` works in some compositors, but in KWin it normally does not. On X11, also `xdotool` is used. If
 none of them works, the text stays on the clipboard and a notification explains why it
 was not pasted.
