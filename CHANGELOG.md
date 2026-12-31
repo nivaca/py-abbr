@@ -6,6 +6,10 @@ since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
 ## Unreleased
 
+- The history reads the clipboard's types again after its text or its
+  picture (`still` in `py_abbr_clipboard.py`): a password copied in
+  between was kept without its mark.
+
 - Plain text goes to the clipboard as plain text: `wl-copy --type
   text/plain`, also for the primary selection; without the type wl-copy
   guessed, and a text that started with `<html>` was offered as HTML.

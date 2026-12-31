@@ -175,7 +175,20 @@ class ReadWayland(unittest.TestCase):
                                 "--no-newline": "hola".encode()})
         event = clip.read_wayland("clipboard", "data", 1000, True, run=run)
         self.assertEqual(event["text"], "hola")
-        self.assertIn("text/plain;charset=utf-8", calls[-1])
+        self.assertIn("text/plain;charset=utf-8", calls[1])
+
+    def test_a_password_copied_while_reading(self):
+        # the types, then the text: a password manager can copy in between, and its
+        # text was kept without the mark (the types are asked again after reading)
+        answers = iter([b"text/plain\n", b"text/plain\n" + clip.SECRET_TYPE.encode() + b"\n"])
+
+        def run(cmd, limit=None, timeout=3):
+            if "--list-types" in cmd:
+                return next(answers)
+            return b"secret" if clip.SECRET_TYPE in cmd else b"hunter2"
+
+        event = clip.read_wayland("clipboard", "data", 1000, True, run=run)
+        self.assertNotIn("text", event)
 
     def test_password_is_secret(self):
         run, _ = self.fake({"--list-types": f"text/plain\n{clip.SECRET_TYPE}\n".encode(),

@@ -485,15 +485,23 @@ def read_wayland(source: str, state: str, max_bytes: int, images: bool,
     image = next((t for t in IMAGE_TYPES if t in types), None)
     if images and image and not has_text:
         data = run(["wl-paste", *flag, "--type", image], limit=max_bytes)
-        if data:
+        if data and still(run, flag, types):
             event.update(image=data, mime=image)
         return event
     if has_text:
         kind = next(t for t in TEXT_TYPES if t in types)
         data = run(["wl-paste", *flag, "--no-newline", "--type", kind], limit=max_bytes)
-        if data is not None:
+        if data is not None and still(run, flag, types):
             event["text"] = data.decode("utf-8", errors="replace")
     return event
+
+
+def still(run, flag: list[str], types: list[str]) -> bool:
+    """Whether the clipboard still has types after it was read: if not, it changed in
+    between (a password, maybe, with its mark), and what was read is left out; the
+    change brings its own event."""
+    now = (run(["wl-paste", *flag, "--list-types"]) or b"").decode(errors="replace").split()
+    return now == types
 
 
 def end(process: subprocess.Popen, wait: float = 1.0) -> None:

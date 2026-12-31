@@ -7,6 +7,10 @@ Las versiones publicadas están en
 
 ## Sin publicar
 
+- El historial vuelve a leer los tipos del portapapeles después de su
+  texto o su imagen (`still` en `py_abbr_clipboard.py`): una contraseña
+  copiada entre medias se guardaba sin su marca.
+
 - El texto simple va al portapapeles como texto simple: `wl-copy --type
   text/plain`, también en la selección primaria; sin el tipo wl-copy lo
   adivinaba, y un texto que empezaba con `<html>` se ofrecía como HTML.
