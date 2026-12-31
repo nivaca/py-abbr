@@ -4,14 +4,14 @@
 """Hace los paquetes de una versión de py-abbr, firmados, y si se pide los publica.
 
     python3 tools/release.py [--working-tree] [--publish] [--notes-file FILE]
-                             [--no-tests] [--no-uv] [--no-appimage] [--no-flatpak]
+                             [--no-tests] [--no-uv] [--no-appimage] [--flatpak]
                              [--no-copr] [--no-zenodo] [--zenodo-draft] [--dry-run] [--yes]
 
 Sin --publish solo construye y firma, en este orden:
 
 1. comprueba que estén rpmbuild, rpmsign, gpg y la clave de firma (SIGNING_KEY de
-   build_rpm.py), flatpak-builder y podman o docker (salvo con --no-flatpak y
-   --no-appimage) y, salvo con --working-tree, que el repositorio esté en main y sin nada
+   build_rpm.py), podman o docker (salvo con --no-appimage), flatpak-builder (solo con
+   --flatpak) y, salvo con --working-tree, que el repositorio esté en main y sin nada
    por confirmar (así los paquetes son los de HEAD);
 2. corre las pruebas, cada archivo en un proceso propio, a la vez (tools/test.py; salvo
    con --no-tests): con el Python del sistema, otra vez sin Qt (como en Copr), y otra en
@@ -20,9 +20,10 @@ Sin --publish solo construye y firma, en este orden:
    los paquetes -devel que dice el README);
 3. hace el RPM firmado y comprobado (build_rpm.py), el ZIP y el código fuente (.tar.gz),
    y los reúne en build/release/ con la clave pública;
-4. hace allí la AppImage (tools/bundle-appimage.py; salvo con --no-appimage) y el
-   Flatpak (tools/bundle-flatpak.py; salvo con --no-flatpak); cada uno corre las pruebas
-   con su propio Python, salvo con --no-tests;
+4. hace allí la AppImage (tools/bundle-appimage.py; salvo con --no-appimage) y, solo
+   con --flatpak, el Flatpak (tools/bundle-flatpak.py; desde 4.13.0 las versiones no lo
+   traen: quien lo quiera lo hace así); cada uno corre las pruebas con su propio Python,
+   salvo con --no-tests;
 5. los firma (tools/sign_release.py: ARCHIVO.asc, SHA256SUMS y SHA256SUMS.asc) y
    comprueba cada firma solo con la clave pública que se publica;
 6. deja en dist/ el RPM, el ZIP y el .tar.gz, cada uno en lugar de los anteriores (la
@@ -137,9 +138,9 @@ class Release:
                                capture_output=True).returncode != 0:
             sys.exit("the upload to Zenodo needs a token (see tools/zenodo.py check-token); "
                      "--no-zenodo leaves it out")
-        if not self.args.no_flatpak and not shutil.which("flatpak-builder"):
-            sys.exit("flatpak-builder is missing: sudo dnf install flatpak-builder (or use "
-                     "--no-flatpak)")
+        if self.args.flatpak and not shutil.which("flatpak-builder"):
+            sys.exit("flatpak-builder is missing: sudo dnf install flatpak-builder (or leave "
+                     "out --flatpak)")
         if not self.args.no_appimage and not (shutil.which("podman") or shutil.which("docker")):
             sys.exit("the AppImage compiles dbus-python and PyGObject in a container: sudo dnf "
                      "install podman (or use --no-appimage)")
@@ -176,7 +177,7 @@ class Release:
                  RELEASE / f"{NAME}-{self.version}.tar.gz"]
         if not self.args.no_appimage:
             files.append(RELEASE / f"{NAME}-{self.version}-x86_64.AppImage")
-        if not self.args.no_flatpak:
+        if self.args.flatpak:
             files.append(RELEASE / f"{NAME}-{self.version}-x86_64.flatpak")
         return files
 
@@ -199,7 +200,8 @@ class Release:
             self.step("Make the AppImage (tools/bundle-appimage.py)",
                       lambda: sh(sys.executable, "tools/bundle-appimage.py", "--output",
                                  str(RELEASE), *check))
-        if not self.args.no_flatpak:
+        # el Flatpak solo si se pide: las versiones ya no lo traen
+        if self.args.flatpak:
             self.step("Make the Flatpak (tools/bundle-flatpak.py)",
                       lambda: sh(sys.executable, "tools/bundle-flatpak.py", "--output",
                                  str(RELEASE), *check))
@@ -370,7 +372,8 @@ def main(argv=None) -> int:
                     help="don't run the tests in the uv environment (it needs the -devel "
                          "packages of D-Bus, GObject Introspection and cairo)")
     ap.add_argument("--no-appimage", action="store_true", help="without the AppImage")
-    ap.add_argument("--no-flatpak", action="store_true", help="without the Flatpak")
+    ap.add_argument("--flatpak", action="store_true",
+                    help="also make the Flatpak, sign it and (with --publish) attach it")
     ap.add_argument("--no-copr", action="store_true",
                     help="with --publish: don't send the build to Copr")
     ap.add_argument("--no-zenodo", action="store_true",

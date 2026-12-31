@@ -6,6 +6,11 @@ since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
 ## 4.13.0 — 2026-12-31
 
+- **No Flatpak in the releases** any more (4.12.2 has the last one):
+  `tools/release.py` makes it only with `--flatpak` (in place of
+  `--no-flatpak`), and whoever wants it makes it from the source with
+  `tools/bundle-flatpak.py`, as the README and the manuals say.
+
 - The settings dialog: a file loaded with **Load from a File** keeps the
   `[ai] command` of the configuration in use (the dialog has no field to
   show it, and it is run); the name of the abbreviation to edit reaches it

@@ -7,6 +7,11 @@ Las versiones publicadas están en
 
 ## 4.13.0 — 2026-12-31
 
+- **Las versiones ya no traen Flatpak** (el último está en la 4.12.2):
+  `tools/release.py` lo hace solo con `--flatpak` (en lugar de
+  `--no-flatpak`), y quien lo quiera lo hace desde el código con
+  `tools/bundle-flatpak.py`, como explican el README y los manuales.
+
 - El diálogo de configuración: un archivo cargado con **Cargar de un
   archivo** conserva el `[ai] command` de la configuración en uso (el
   diálogo no tiene campo para verlo, y se ejecuta); el nombre de la

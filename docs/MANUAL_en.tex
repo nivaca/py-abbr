@@ -404,8 +404,17 @@ section~\ref{sec:cli} go to the runner.
 \label{sec:flatpak}
 
 \index{flatpak@Flatpak}%
-Each release has also a Flatpak, as one file,
-\texttt{py-abbr-VERSION-x86\_64.flatpak}. It uses the runtime
+Since 4.13.0 the releases have no Flatpak (4.12.2 is the last one with
+it), but you can make it from the source. With \texttt{flatpak-builder}
+installed, in the folder of the source:
+
+\begin{verbatim}
+$ python3 tools/bundle-flatpak.py --output .
+\end{verbatim}
+
+\noindent This writes one file, \texttt{py-abbr-VERSION-x86\_64.flatpak},
+after running the tests inside it (\texttt{--no-check} leaves them
+out). It uses the runtime
 \texttt{org.freedesktop.Platform}~26.08 of Flathub, which Flatpak
 installs from there by itself:
 

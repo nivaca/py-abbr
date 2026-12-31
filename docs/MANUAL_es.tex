@@ -414,8 +414,17 @@ servicio.
 \label{sec:flatpak}
 
 \index{flatpak@Flatpak}%
-Cada versión trae también un Flatpak, en un solo archivo,
-\texttt{py-abbr-VERSIÓN-x86\_64.flatpak}. Usa el runtime
+Desde 4.13.0 las versiones no traen Flatpak (la última que lo trae es
+4.12.2), pero puede hacerse desde el código fuente. Con
+\texttt{flatpak-builder} instalado, en la carpeta del código:
+
+\begin{verbatim}
+python3 tools/bundle-flatpak.py --output .
+\end{verbatim}
+
+\noindent Eso escribe un solo archivo,
+\texttt{py-abbr-VERSIÓN-x86\_64.flatpak}, después de correr las pruebas
+dentro de él (\texttt{-{}-no-check} las deja fuera). Usa el runtime
 \texttt{org.freedesktop.Platform}~26.08 de Flathub, que Flatpak instala
 de allí por sí mismo:
 

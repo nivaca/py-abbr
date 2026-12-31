@@ -1061,12 +1061,18 @@ others can read.  On the side of the release, the AppImage now downloads
 its Python, appimagetool and the runtime at fixed versions checked by
 SHA-256, and the Ubuntu image by its digest; the builds run without
 tokens; and `tools/release.py` pushes the commit it built, not whatever
-`main` is at that moment.  This is release 4.13.0.
+`main` is at that moment.
+
+With this release the Flatpak also left the releases.  It took a long
+build for every version, and few people would install a file of it by
+hand instead of the AppImage.  So `tools/release.py` makes it only with
+`--flatpak`, and the README and the manuals tell how to make it from the
+source with `tools/bundle-flatpak.py`.  This is release 4.13.0.
 
 Testing
 -------
 
-The program has 363 tests in `tests/`.  They check the filters, the
+The program has 364 tests in `tests/`.  They check the filters, the
 templates (arguments, clipboard, questions, cursor), the matching of a
 query, the engine (results, copying, pasting with the keys of a terminal,
 and that the clipboard is read only once), the options of the window

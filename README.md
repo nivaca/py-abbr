@@ -183,7 +183,7 @@ file (or link) yet. The files for the package are in the folder `packaging/`.
 ### Releases
 
 Each release on GitHub has the RPM, a ZIP of the program (unzip it and run
-`./install.py`), the source (`.tar.gz`), an AppImage and a Flatpak (see
+`./install.py`), the source (`.tar.gz`) and an AppImage (see
 [AppImage and Flatpak](#appimage-and-flatpak)), each one with its signature (`.asc`), and
 `SHA256SUMS` with its signature too. To check what you downloaded:
 
@@ -194,8 +194,8 @@ Each release on GitHub has the RPM, a ZIP of the program (unzip it and run
 The packages of a release are made with `tools/release.py`: it runs the tests (with the
 Python of the system, without Qt as on Copr, and in the uv environment of `uv.lock`; this
 last one needs the `-devel` packages of the uv section, or `--no-uv`), builds the
-signed RPM, the ZIP, the source, the AppImage and the Flatpak, signs them and checks every signature, and keeps the
-newest ones in `dist/`. With `--publish` it also publishes it, always in this order: the build on Copr first
+signed RPM, the ZIP, the source and the AppImage (the Flatpak only with `--flatpak`),
+signs them and checks every signature, and keeps the newest ones in `dist/`. With `--publish` it also publishes it, always in this order: the build on Copr first
 (if it fails, nothing else is published), then the signed tag and the release on GitHub,
 and last the deposit on Zenodo (`--no-zenodo` leaves it out). `--dry-run` shows the steps
 first.
@@ -210,8 +210,9 @@ The same is true for the AppImage and the Flatpak: install only one of the four.
 
 ## AppImage and Flatpak
 
-For other Linux systems than Fedora, each release has also an AppImage and a Flatpak.
-Both bring Python 3.14, Qt (PyQt6), dbus-python and PyGObject with them, so nothing must
+For other Linux systems than Fedora, each release has also an AppImage. Since 4.13.0
+the releases have no Flatpak, but you can make it yourself from the source (see
+[The Flatpak](#the-flatpak)). Both bring Python 3.14, Qt (PyQt6), dbus-python and PyGObject with them, so nothing must
 be installed before. The programs that py-abbr only calls (`wl-clipboard`, `ydotool`,
 `kdialog`, `claude`…) are not inside: they are used from the system, as with the RPM.
 Your configuration is the same one, `~/.config/py-abbr/abbreviations.toml`, with any
@@ -241,7 +242,13 @@ because dbus-python and PyGObject are compiled in an Ubuntu 24.04 container.
 
 ### The Flatpak
 
-`py-abbr-VERSION-x86_64.flatpak` is one file, not a repository; it uses the runtime
+The releases have no Flatpak since 4.13.0 (4.12.2 is the last one that has it). To make
+it, you need `flatpak-builder`; in the folder of the source, run
+
+    python3 tools/bundle-flatpak.py --output .
+
+It writes `py-abbr-VERSION-x86_64.flatpak`, one file, not a repository, after running
+the tests inside it (`--no-check` leaves them out). It uses the runtime
 `org.freedesktop.Platform` 26.08 of [Flathub](https://flathub.org), and Flatpak
 installs it from there by itself:
 
@@ -270,8 +277,9 @@ To update it, install the new file the same way. To remove it:
 
     flatpak uninstall --user io.github.nivaca.AbbrApp
 
-The Flatpak is made with `tools/bundle-flatpak.py` (it needs `flatpak-builder`), from
-`packaging/flatpak/io.github.nivaca.AbbrApp.yml`, with the versions of `uv.lock`.
+`tools/bundle-flatpak.py` makes it from `packaging/flatpak/io.github.nivaca.AbbrApp.yml`,
+with the versions of `uv.lock`; `tools/release.py --flatpak` makes it, signed, with the
+other packages.
 
 ## First steps
 

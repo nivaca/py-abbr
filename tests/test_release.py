@@ -20,11 +20,22 @@ spec.loader.exec_module(release)
 def args(**values) -> types.SimpleNamespace:
     """The options of the command line, all off but values."""
     names = ("working_tree", "publish", "notes_file", "no_tests", "no_uv", "no_appimage",
-             "no_flatpak", "no_copr", "no_zenodo", "zenodo_draft", "dry_run", "yes")
+             "flatpak", "no_copr", "no_zenodo", "zenodo_draft", "dry_run", "yes")
     return types.SimpleNamespace(**{n: values.get(n, False) for n in names})
 
 
 class Steps(unittest.TestCase):
+    def build_steps(self, **values) -> list[str]:
+        r = release.Release(args(**values))
+        r.build()
+        return [what for what, _ in r.steps]
+
+    def test_no_flatpak_unless_asked(self):
+        """A release makes no Flatpak by default; --flatpak adds it."""
+        self.assertFalse([s for s in self.build_steps() if "Flatpak" in s])
+        self.assertTrue([s for s in self.build_steps(flatpak=True) if "Flatpak" in s])
+        self.assertNotIn("--no-flatpak", Path(release.__file__).read_text())
+
     def publish_steps(self, **values) -> list[str]:
         r = release.Release(args(publish=True, **values))
         r.publish()
