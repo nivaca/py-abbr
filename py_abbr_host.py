@@ -26,8 +26,18 @@ FLATPAK_ID = os.environ.get("FLATPAK_ID", "io.github.nivaca.AbbrApp")
 ENV_DIR = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "py-abbr" / "env"
 # the host's shell reads the file, deletes it, then runs the command
 SOURCE_AND_RUN = '. "$1"; rm -f -- "$1"; shift; exec "$@"'
+def appimage_of(env, here: Path) -> str:
+    """The AppImage this code runs from ('' if none). The runtime sets APPIMAGE (its
+    path) and APPDIR (where it is mounted), and every child process inherits them: they
+    count only if this file is inside APPDIR."""
+    appimage, appdir = env.get("APPIMAGE", ""), env.get("APPDIR", "")
+    if not appimage or not appdir:
+        return ""
+    return appimage if here.is_relative_to(appdir) else ""
+
+
 # the runtime of an AppImage sets APPIMAGE to the file's path
-APPIMAGE = os.environ.get("APPIMAGE", "")
+APPIMAGE = appimage_of(os.environ, Path(os.path.abspath(__file__)))
 
 
 def host_cmd(cmd: list[str], env: dict | None = None, watch: bool = False) -> list[str]:

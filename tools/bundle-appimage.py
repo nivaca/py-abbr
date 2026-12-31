@@ -172,7 +172,8 @@ PROGRAM = ["py_abbr*.py", "py_abbr_fcitx.lua", "abbreviations.toml", "install.py
 APPRUN = r"""#!/bin/bash
 #  py-abbr in an AppImage (made by tools/bundle-appimage.py)
 ROOT="$(dirname "$(readlink -f -- "$0")")"
-export APPDIR="${APPDIR:-$ROOT}"
+#  always this one: an APPDIR inherited from another AppImage is not ours
+export APPDIR="$ROOT"
 PYTHON="$APPDIR/%(python)s"
 SHARE="$APPDIR/usr/share/py-abbr"
 #  los typelib de GLib que lleva la AppImage (los de cada sistema están en otra carpeta)

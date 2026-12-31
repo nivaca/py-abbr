@@ -7,6 +7,12 @@ Las versiones publicadas están en
 
 ## Sin publicar
 
+- `APPIMAGE` vale solo cuando py-abbr corre desde dentro de esa AppImage
+  (`appimage_of`: el archivo debe estar en `APPDIR`), y el `AppRun` de
+  la AppImage usa siempre su propia carpeta: arrancado por otra AppImage
+  (la de un editor), py-abbr la tomaba por suya y la escribía en su
+  entrada de inicio automático.
+
 - El historial vuelve a leer los tipos del portapapeles después de su
   texto o su imagen (`still` en `py_abbr_clipboard.py`): una contraseña
   copiada entre medias se guardaba sin su marca.

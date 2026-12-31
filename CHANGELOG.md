@@ -6,6 +6,12 @@ since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
 ## Unreleased
 
+- `APPIMAGE` counts only when py-abbr runs from inside that AppImage
+  (`appimage_of`: the file must be in `APPDIR`), and the AppImage's
+  `AppRun` always uses its own folder: started by another AppImage (an
+  editor's), py-abbr took that one for its own, and wrote it in its
+  autostart entry.
+
 - The history reads the clipboard's types again after its text or its
   picture (`still` in `py_abbr_clipboard.py`): a password copied in
   between was kept without its mark.

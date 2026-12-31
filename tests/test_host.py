@@ -26,6 +26,19 @@ class Where(unittest.TestCase):
         self.addCleanup(host._host_which.cache_clear)
 
 
+class OwnAppImage(unittest.TestCase):
+    def test_only_the_appimage_this_runs_from(self):
+        # APPIMAGE goes down to every child: py-abbr started by another AppImage (an
+        # editor's) would take that one for its own, and write it in its autostart
+        here = Path("/tmp/.mount_pyabbrX/opt/py-abbr/py_abbr_host.py")
+        env = {"APPIMAGE": "/home/me/py-abbr.AppImage", "APPDIR": "/tmp/.mount_pyabbrX"}
+        self.assertEqual(host.appimage_of(env, here), "/home/me/py-abbr.AppImage")
+        other = {"APPIMAGE": "/home/me/Inkscape.AppImage", "APPDIR": "/tmp/.mount_inksY"}
+        self.assertEqual(host.appimage_of(other, here), "")
+        self.assertEqual(host.appimage_of(other, Path("/home/me/py-abbr/py_abbr_host.py")), "")
+        self.assertEqual(host.appimage_of({"APPIMAGE": "/x.AppImage"}, here), "")
+
+
 class HostCommands(Where):
     def test_outside_flatpak_unchanged(self):
         self.place()
