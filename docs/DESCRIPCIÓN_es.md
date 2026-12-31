@@ -1,4 +1,4 @@
-# py-abbr 4.12.2: descripción
+# py-abbr 4.13.0: descripción
 
 ## Análisis
 

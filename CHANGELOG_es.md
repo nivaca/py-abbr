@@ -5,7 +5,7 @@ Las versiones publicadas están en
 [GitHub](https://github.com/nivaca/py-abbr/releases) y, desde la 4.2.0, en
 [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
-## Sin publicar
+## 4.13.0 — 2026-12-31
 
 - El diálogo de configuración: un archivo cargado con **Cargar de un
   archivo** conserva el `[ai] command` de la configuración en uso (el
@@ -124,14 +124,14 @@ Las versiones publicadas están en
   escribe 0600 por omisión, `private_dir` hace las carpetas y el historial
   tiene `PRAGMA secure_delete`.
 - **Importar sin órdenes escondidas.** `--import-espanso`: un valor que va
-  dentro de un marcador (un formato de
-  fecha, un valor por omisión, una opción, el disparador de un `match`) ya
-  no puede llevar `|`, que allí empezaba filtros: `%Y|sh(…)` en un archivo
-  compartido corría una orden. Esas entradas se omiten. Los nombres de
-  campos y variables tienen que ser nombres simples (el de una opción
-  entraba sin revisar). Las abreviaturas importadas que corren una orden
-  quedan con `lazy = true` (solo con Enter), y las notas las nombran. El
-  nombre del archivo queda en su línea de comentario.
+  dentro de un marcador (un formato de fecha, un valor por omisión, una
+  opción, el disparador de un `match`) ya no puede llevar `|`, que allí
+  empezaba filtros: `%Y|sh(…)` en un archivo compartido corría una orden.
+  Esas entradas se omiten. Los nombres de campos y variables tienen que ser
+  nombres simples (el de una opción entraba sin revisar). Las abreviaturas
+  importadas que corren una orden quedan con `lazy = true` (solo con Intro),
+  y las notas las nombran. El nombre del archivo queda en su línea de
+  comentario.
 
 ## 4.12.2 — 2026-12-27
 

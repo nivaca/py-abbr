@@ -4,7 +4,7 @@ All notable changes to py-abbr, called krunner-abbr until 3.0.0. The
 releases are on [GitHub](https://github.com/nivaca/py-abbr/releases) and,
 since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
-## Unreleased
+## 4.13.0 — 2026-12-31
 
 - The settings dialog: a file loaded with **Load from a File** keeps the
   `[ai] command` of the configuration in use (the dialog has no field to
@@ -116,14 +116,13 @@ since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
   was. Old ones are corrected when they are opened or written again.
   `atomic_write` writes 0600 by default, `private_dir` makes the folders,
   and the history has `PRAGMA secure_delete`.
-- **Imports with no hidden commands.** `--import-espanso`: a value that
-  goes inside a placeholder (a date
-  format, a default, a choice, the trigger of a `match`) may not contain
-  `|`, which started filters there, so `%Y|sh(…)` in a shared file ran a
-  command; such matches are skipped. Field and variable names must be plain
-  names (a choice's name went in unchecked). Imported abbreviations that
-  run a command get `lazy = true` (Enter only), and the notes list them.
-  The file's name stays on its comment line.
+- **Imports with no hidden commands.** `--import-espanso`: a value that goes
+  inside a placeholder (a date format, a default, a choice, the trigger of a
+  `match`) may not contain `|`, which started filters there, so `%Y|sh(…)`
+  in a shared file ran a command; such matches are skipped. Field and
+  variable names must be plain names (a choice's name went in unchecked).
+  Imported abbreviations that run a command get `lazy = true` (Enter only),
+  and the notes list them. The file's name stays on its comment line.
 
 ## 4.12.2 — 2026-12-27
 
