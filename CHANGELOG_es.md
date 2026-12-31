@@ -7,6 +7,12 @@ Las versiones publicadas están en
 
 ## Sin publicar
 
+- El texto del portapapeles y de los archivos de abreviaturas se muestra
+  como texto, nunca como HTML: en los avisos de las filas (`plain_tip`),
+  la línea de teclas (“Copiado: …”), las etiquetas de los formularios y
+  el cuerpo de las notificaciones (`notify_body`). Un `<img
+  src="file:…">` copiado de una página cargaba un archivo, y un `<a
+  href>` se volvía enlace.
 - En el Flatpak, los valores para una orden del sistema (`ABBR_ARG`,
   `ABBR_INPUT`, las respuestas a las preguntas) ya no van como `--env=` en
   la línea de comandos de `flatpak-spawn`, que cualquier usuario lee en

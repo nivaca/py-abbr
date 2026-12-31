@@ -4,6 +4,7 @@
 las notificaciones.
 """
 
+import html
 import itertools
 import os
 import subprocess
@@ -389,6 +390,12 @@ def _closed(notification_id, reason) -> None:
         _last_notification = 0
 
 
+def notify_body(body: str) -> str:
+    """body escaped: Plasma reads a few tags in it (<b>, <a href>, <img>), and a body
+    holds the clipboard's text, answers and errors."""
+    return html.escape(body, quote=False)
+
+
 def notify(summary: str, body: str = "", icon: str = "edit-paste") -> None:
     """Show a notification, replacing the previous one only while it is still on screen.
 
@@ -409,7 +416,7 @@ def notify(summary: str, body: str = "", icon: str = "edit-paste") -> None:
             bus.get_object("org.freedesktop.Notifications", "/org/freedesktop/Notifications"),
             "org.freedesktop.Notifications",
         ).Notify("py-abbr", dbus.UInt32(_last_notification if still_open else 0), icon,
-                 summary, body, dbus.Array([], "s"),
+                 summary, notify_body(body), dbus.Array([], "s"),
                  dbus.Dictionary({"transient": dbus.Boolean(True)}, "sv"), NOTIFY_TIMEOUT))
         _last_notified = time.monotonic()
     except Exception as e:

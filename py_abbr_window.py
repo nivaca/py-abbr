@@ -6,6 +6,7 @@ py_abbr_app la importa solo cuando hay que arrancar la aplicación; si ya corre,
 orden se resuelve antes, por D-Bus, sin cargar Qt ni el motor.
 """
 
+import html
 import os
 import signal
 import time
@@ -125,6 +126,14 @@ def query_for(typed: str) -> str:
 def full_details(result: Result) -> str:
     """Everything said of a result, for the tip of its row."""
     return "\n".join(filter(None, [plain_title(result), result.props.get("subtext", "")]))
+
+
+def plain_tip(text: str) -> str:
+    """text for a tooltip, shown as it is: Qt takes anything that looks like HTML as
+    HTML, and the text of a row can be the clipboard (an <img src=…> would load a file)."""
+    if not text:
+        return ""
+    return f'<p style="white-space:pre-wrap">{html.escape(text, quote=False)}</p>'
 
 
 # lo que hace Enter según la abreviatura (las que se calculan al pulsarlo, o abren)
@@ -322,6 +331,8 @@ class Launcher(QWidget):
         layout.addWidget(self.preview)
 
         self.hint = QLabel()  # one line; all the keys (F1) take two
+        # (dice también "Copiado: …" con el texto copiado: nunca como HTML)
+        self.hint.setTextFormat(Qt.TextFormat.PlainText)
         self.hint.setEnabled(False)  # grey, like a note
         layout.addWidget(self.hint)
 
@@ -774,7 +785,7 @@ class Launcher(QWidget):
         for row, result in enumerate(self.results):
             item = QListWidgetItem()
             item.setData(ROW_ROLE, row)
-            item.setToolTip(full_details(result))
+            item.setToolTip(plain_tip(full_details(result)))
             if result.id == EMPTY_ID:  # una línea gris que no se elige
                 item.setFlags(Qt.ItemFlag.NoItemFlags)
             self.list.addItem(item)

@@ -8,6 +8,7 @@ en la siguiente tecla. Lo que no necesita Qt (leer y escribir el archivo, las co
 de seguridad) está en py_abbr_settings_io.
 """
 
+import html
 import locale
 import os
 import re
@@ -1301,7 +1302,8 @@ class SettingsDialog(QDialog):
         key = self.entries[0]["key"] if self.entries else "isod"
         sep = " " if prefix[-1:].isalnum() else ""
         self.trigger_example.setText(
-            tr("In KRunner, type: <b><code>{}</code></b>").format(f"{prefix}{sep}{key}"))
+            tr("In KRunner, type: <b><code>{}</code></b>").format(
+                html.escape(f"{prefix}{sep}{key}")))  # (la palabra y la clave, como texto)
 
     # ---- abbreviation list
 

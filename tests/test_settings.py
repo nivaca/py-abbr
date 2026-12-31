@@ -593,6 +593,23 @@ class Settings(unittest.TestCase):
         answers = run_form([["ask", "Name", ""], ["opt", "CV", "no"]], "Test")
         self.assertEqual(answers, ["Ann", "1"])
 
+    def test_form_labels_are_plain_text(self):
+        # the labels come from the abbreviation file (maybe an imported one): no HTML
+        from py_abbr_qt.QtCore import Qt
+        from py_abbr_qt.QtWidgets import QLabel
+
+        seen = []
+
+        def look():
+            dialog = next(w for w in QApplication.topLevelWidgets()
+                          if isinstance(w, QDialog) and w.isVisible())
+            seen.extend((lb.text(), lb.textFormat()) for lb in dialog.findChildren(QLabel))
+            dialog.reject()
+
+        QTimer.singleShot(50, look)
+        run_form([["ask", '<img src="file:///etc/x.png"><b>Name', ""]], "Test")
+        self.assertIn(('<img src="file:///etc/x.png"><b>Name:', Qt.TextFormat.PlainText), seen)
+
 
 if __name__ == "__main__":
     unittest.main()

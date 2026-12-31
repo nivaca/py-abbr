@@ -6,6 +6,11 @@ since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
 ## Unreleased
 
+- Text from the clipboard and from abbreviation files is shown as plain
+  text, never as HTML: in the tips of the rows (`plain_tip`), the line of
+  keys ("Copied: …"), the labels of forms and the bodies of notifications
+  (`notify_body`). An `<img src="file:…">` copied from a page loaded a
+  file, and an `<a href>` became a link.
 - In the Flatpak, the values for a host command (`ABBR_ARG`,
   `ABBR_INPUT`, the answers to prompts) no longer go as `--env=` on
   `flatpak-spawn`'s command line, which any user can read in `/proc`: they

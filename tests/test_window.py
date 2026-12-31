@@ -49,6 +49,21 @@ class Window(unittest.TestCase):
         self.window.eventFilter(self.window.line,
                                 QKeyEvent(QEvent.Type.KeyPress, key, modifiers))
 
+    def test_copied_text_is_not_html(self):
+        # the clipboard's text in a row's tip and in the line of keys: shown as it is,
+        # never as HTML (an <img src=…> loaded a file, a <a href> made a link)
+        from py_abbr_qt.QtGui import QTextDocument
+
+        hostile = '<img src="file:///etc/x.png"><a href="http://x">click</a> & <b>bold'
+        self.own_history().add_text(hostile)
+        self.type("clip")
+        tips = [self.window.list.item(i).toolTip() for i in range(self.window.list.count())]
+        tip = next(t for t in tips if "click" in t)
+        shown = QTextDocument()
+        shown.setHtml(tip)
+        self.assertIn(hostile, shown.toPlainText())
+        self.assertEqual(self.window.hint.textFormat(), Qt.TextFormat.PlainText)
+
     def test_no_keyword_needed(self):
         self.assertEqual(self.type("sig")[0], "sig")
         self.assertEqual(self.type("list")[0], "\x1elist")  # the page of all of them

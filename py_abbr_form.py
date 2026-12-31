@@ -21,8 +21,8 @@ def run_form(prompts: list, title: str = "py-abbr", parent=None) -> list[str] | 
     """Show the form; the answers in prompt order, or None if cancelled."""
     from py_abbr_qt.QtCore import QDate, Qt
     from py_abbr_qt.QtWidgets import (
-        QCheckBox, QComboBox, QDateEdit, QDialog, QDialogButtonBox, QFormLayout, QLineEdit,
-        QPlainTextEdit,
+        QCheckBox, QComboBox, QDateEdit, QDialog, QDialogButtonBox, QFormLayout, QLabel,
+        QLineEdit, QPlainTextEdit,
     )
 
     from py_abbr_widgets import by_font  # (Qt también: solo aquí)
@@ -55,7 +55,8 @@ def run_form(prompts: list, title: str = "py-abbr", parent=None) -> list[str] | 
         else:
             w = QLineEdit(default)
             getters.append(w.text)
-        form.addRow(f"{label}:", w)
+        # the label comes from the abbreviation file: plain text, never HTML
+        form.addRow(QLabel(f"{label}:", textFormat=Qt.TextFormat.PlainText), w)
     buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
     buttons.accepted.connect(dlg.accept)
     buttons.rejected.connect(dlg.reject)
