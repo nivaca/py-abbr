@@ -109,8 +109,19 @@ def _md_inline(text: str) -> str:
     text = re.sub(r"(?<![\w*])\*(?!\s)([^*\n]+?)(?<!\s)\*(?![\w*])"
                   r"|(?<!\w)_(?!\s)([^_\n]+?)(?<!\s)_(?!\w)",
                   lambda m: f"<i>{m[1] or m[2]}</i>", text)
-    return re.sub(r"\[([^\[\]]+)\]\(([^)\s]+)\)",
-                  lambda m: f'<a href="{m[2].replace(chr(34), "%22")}">{m[1]}</a>', text)
+    return re.sub(r"\[([^\[\]]+)\]\(([^)\s]+)\)", _md_link, text)
+
+
+# los enlaces que se vuelven <a>: la web, el correo y los de la misma página o carpeta
+LINK_SCHEMES = ("http", "https", "mailto")
+
+
+def _md_link(m: re.Match) -> str:
+    url = m[2]
+    scheme = re.match(r"([A-Za-z][\w+.-]*):", url)
+    if scheme and scheme[1].lower() not in LINK_SCHEMES:
+        return m[0]  # javascript:, file:, data:… quedan como texto
+    return f'<a href="{url.replace(chr(34), "%22")}">{m[1]}</a>'
 
 
 def markdown_to_html(md: str) -> str:

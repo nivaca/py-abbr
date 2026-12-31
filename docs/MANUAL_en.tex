@@ -1306,7 +1306,8 @@ in \texttt{ex list}. Whole groups can be disabled
 \texttt{format} & \texttt{"markdown"} or \texttt{"html"}: copied as
 formatted text (section~\ref{sec:formatted}).\\
 \texttt{action} & \texttt{"open"}: \key{Enter} opens the result (a web
-page, a file or a folder) instead of copying it.\\
+page, a mail, a file or a folder) instead of copying it; nothing else (no
+\texttt{javascript:}, \texttt{smb:} or option).\\
 \texttt{when} & A regular expression. When the clipboard matches it,
 writing only \texttt{ex} in KRunner shows this abbreviation first.\\
 \texttt{apps} & Programs (window class or desktop file name), like
@@ -1821,7 +1822,10 @@ formatted text (HTML), so \texttt{**bold**}, \texttt{*italics*},
 \texttt{`code`}, \texttt{[links](https://\ldots)}, headings with
 \texttt{\#} and lists with \texttt{-} or \texttt{1.} arrive with their
 format in programs like Thunderbird, LibreOffice or the editors in the
-browser. With \texttt{format = "html"} you write the HTML yourself. When
+browser. Links become links only to \texttt{http}, \texttt{https} and
+\texttt{mailto} (and within the page); any other, such as
+\texttt{javascript:} or \texttt{file:}, stays as text. With
+\texttt{format = "html"} you write the HTML yourself. When
 the paste goes into a terminal, the plain text is used, and
 \key{Ctrl+Shift+Enter}, in the window, pastes plain text anywhere.
 

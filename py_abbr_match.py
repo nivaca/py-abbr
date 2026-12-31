@@ -190,6 +190,8 @@ def run_builtin(cfg: Config, word: str) -> None:
     if word == SETTINGS_WORD:
         open_settings()
         return
+    if word not in BUILTINS:  # (solo nuestras páginas: help y list)
+        return
     import py_abbr_help
 
     try:

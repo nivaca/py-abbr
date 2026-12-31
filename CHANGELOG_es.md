@@ -7,6 +7,12 @@ Las versiones publicadas están en
 
 ## Sin publicar
 
+- Qué se abre y qué es enlace: una abreviatura con `action = "open"` abre
+  solo páginas web, correos, archivos y carpetas (`open_target`; una
+  opción como `--manual`, o un `javascript:` o `smb:` venido de
+  `{input}`, se rechaza con una notificación), y lo mismo al arrastrarla
+  como enlace; el Markdown hace enlaces solo a `http`, `https` y `mailto`
+  (`LINK_SCHEMES`); `run_builtin` abre solo la ayuda y la lista.
 - `install.py` se niega a instalar desde una carpeta de otro usuario o en
   la que otros pueden escribir (D-Bus corre su código en cada inicio de
   sesión), y las líneas `Exec=` que escribe, y las de la entrada de

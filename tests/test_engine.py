@@ -117,6 +117,31 @@ class EngineTest(unittest.TestCase):
         self.engine.run(result.id, offered_only=True)
         self.assertEqual(self.desk.copied[-1][0], "ABC")
 
+    def test_only_the_builtin_pages(self):
+        import py_abbr_match as match
+
+        opened = []
+        original = match.subprocess.Popen
+        match.subprocess.Popen = lambda cmd, **kw: opened.append(cmd)
+        try:
+            match.run_builtin(self.engine.cfg, "../../../tmp/x")  # not a page of ours
+        finally:
+            match.subprocess.Popen = original
+        self.assertEqual(opened, [])
+
+    def test_open_only_pages_files_and_mail(self):
+        # an "open" abbreviation with {input}: the clipboard must not become an option
+        # of xdg-open, nor a link of another kind
+        from py_abbr_desktop import open_target
+
+        for good in ("https://e.org/?q=a", "mailto:a@e.org", "/home/me/x.pdf",
+                     "~/Documents", "file:///home/me/x.pdf"):
+            with self.subTest(good):
+                self.assertTrue(open_target(good))
+        for bad in ("--manual", "javascript:x", "smb://host/share", "  ", "data:text/html,x"):
+            with self.subTest(bad), self.assertRaises(ValueError):
+                open_target(bad)
+
     def test_clipboard_now(self):
         self.assertEqual(self.engine.clipboard_now(), {"text": "hello world"})
         # una contraseña no se devuelve después de pegar: perdería su marca y el

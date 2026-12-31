@@ -916,7 +916,7 @@ All the fields of an abbreviation:
 | `aliases` | Other names for the same abbreviation: `aliases = ["today", "hoy"]`. A real name of another abbreviation always wins over an alias. |
 | `group` | The heading in KRunner and the section in `ex list`. Whole groups can be disabled. |
 | `format` | `"markdown"` or `"html"`: copied as formatted text. See [Formatted text](#formatted-text). |
-| `action` | `"open"`: Enter opens the result (a web page, a file or a folder) instead of copying it. |
+| `action` | `"open"`: Enter opens the result (a web page, a mail, a file or a folder) instead of copying it; nothing else (no `javascript:`, `smb:` or option). |
 | `when` | A regular expression. When the clipboard matches it, writing only `ex` shows this abbreviation first. |
 | `apps` | Programs (window class or desktop file name), like `["kate", "org.kde.kile"]`: the abbreviation is offered only when you write in one of them, and comes first there when you write only `ex`. Only in Plasma, where KWin says which program it is; elsewhere it is offered everywhere. |
 | `propagate_case` | `true`: the result follows how you write the name. `ex Sig` gives it Capitalized, `ex SIG` in UPPERCASE. |
@@ -1170,7 +1170,9 @@ With `format = "markdown"`, the abbreviation is copied as formatted text (HTML),
 `**bold**`, `*italics*`, `` `code` ``, `[links](https://…)`, headings with `#` and
 lists with `-` or `1.` arrive with their format in programs like Thunderbird,
 LibreOffice or the editors in the browser. With `format = "html"` you write the HTML
-yourself. When the paste goes into a terminal, the plain text is used.
+yourself. When the paste goes into a terminal, the plain text is used. Links become links
+only to `http`, `https` and `mailto` (and within the page); any other, such as
+`javascript:` or `file:`, stays as text.
 
 There is one limit: on Wayland, `wl-copy` offers the HTML to all programs, also to the
 ones that want plain text. So, if you paste a formatted abbreviation in a field of

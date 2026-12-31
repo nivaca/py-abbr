@@ -20,6 +20,7 @@ from py_abbr_qt.QtWidgets import (
     QStyleOptionViewItem,
 )
 
+from py_abbr_desktop import OPEN_SCHEMES
 from py_abbr_engine import Result
 from py_abbr_filters import deaccent
 from py_abbr_icons import glyph_icon, scaled_image
@@ -226,7 +227,8 @@ def mime_of(payload: dict) -> QMimeData:
         mime.setHtml(payload["html"])
     if payload.get("url"):
         url = QUrl.fromUserInput(payload["url"])
-        if url.isValid():
+        # (como al abrirlo: solo la web, el correo y los archivos)
+        if url.isValid() and url.scheme().lower() in OPEN_SCHEMES:
             mime.setUrls([url])
     return mime
 

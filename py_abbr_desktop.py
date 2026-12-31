@@ -7,6 +7,7 @@ las notificaciones.
 import html
 import itertools
 import os
+import re
 import subprocess
 import sys
 import threading
@@ -433,6 +434,23 @@ def notify(summary: str, body: str = "", icon: str = "edit-paste") -> None:
         print(f"notification failed: {e}", file=sys.stderr)
 
 
+OPEN_SCHEMES = ("http", "https", "mailto", "file")
+
+
+def open_target(target: str) -> str:
+    """target, checked for xdg-open: a web page, a mail, a file or a folder. Raises
+    ValueError for anything else (an option such as --manual, javascript:, smb:…), since
+    the text can come from the clipboard ({input})."""
+    target = target.strip()
+    if not target or target.startswith("-"):
+        raise ValueError(f"not a page, a file or a folder: {target[:80]!r}")
+    scheme = re.match(r"([A-Za-z][\w+.-]*):", target)
+    if scheme and scheme[1].lower() not in OPEN_SCHEMES:
+        raise ValueError(f"py-abbr opens only web pages, mails, files and folders: "
+                         f"{target[:80]!r}")
+    return os.path.expanduser(target) if not scheme else target
+
+
 def open_url(target: str) -> None:
-    subprocess.Popen(host_cmd(["xdg-open", target.strip()]), start_new_session=True,
+    subprocess.Popen(host_cmd(["xdg-open", open_target(target)]), start_new_session=True,
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

@@ -6,6 +6,12 @@ since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
 ## Unreleased
 
+- What opens and what links: an `action = "open"` abbreviation opens only
+  web pages, mails, files and folders (`open_target`; an option such as
+  `--manual` or a `javascript:` or `smb:` from `{input}` is refused, with
+  a notification), and so does its drag as a link; Markdown makes links
+  only to `http`, `https` and `mailto` (`LINK_SCHEMES`); `run_builtin`
+  opens only the help and the list.
 - `install.py` refuses to install from a folder that belongs to another
   user or that others can write in (D-Bus runs its code at each login),
   and the `Exec=` lines it writes, and those of the autostart entry

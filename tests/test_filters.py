@@ -105,3 +105,15 @@ class Untrusted(unittest.TestCase):
                 self.quick(markdown_to_html, text)
         self.assertEqual(markdown_to_html("*it* **bold** [x](https://e.org)"),
                          '<p><i>it</i> <b>bold</b> <a href="https://e.org">x</a></p>')
+
+    def test_markdown_links_only_to_the_web_and_mail(self):
+        # {clipboard} in a Markdown abbreviation: a javascript: or file: link would be
+        # pasted, as a link, into a word processor or a mail
+        from py_abbr_filters import markdown_to_html
+
+        for url in ("javascript:alert(1)", "file:///etc/passwd", "smb://h/s", "data:x"):
+            with self.subTest(url):
+                self.assertEqual(markdown_to_html(f"[x]({url})"), f"<p>[x]({url})</p>")
+        for url in ("https://e.org", "http://e.org", "mailto:a@e.org", "#part", "page.html"):
+            with self.subTest(url):
+                self.assertIn(f'href="{url}"', markdown_to_html(f"[x]({url})"))

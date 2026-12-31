@@ -1404,7 +1404,8 @@ la página de la lista. Pueden desactivarse grupos enteros. &
 \texttt{format} & \texttt{"markdown"} o \texttt{"html"}: se copia como
 texto con formato (sección~\ref{sec:formatted}). & \menu{Formato}\\
 \texttt{action} & \texttt{"open"}: \key{Intro} abre el resultado (una
-página web, un archivo o una carpeta) en vez de copiarlo. & \menu{Intro}\\
+página web, un correo, un archivo o una carpeta) en vez de copiarlo; nada
+más (ni \texttt{javascript:}, ni \texttt{smb:}, ni una opción). & \menu{Intro}\\
 \texttt{when} & Una expresión regular. Cuando el portapapeles coincide con
 ella, la palabra clave sola (o la ventana vacía) pone primero esta
 abreviatura. & \menu{Sugerir cuando}\\
@@ -1939,7 +1940,10 @@ Con \texttt{format = "markdown"}, la abreviatura se copia como texto con
 formato (HTML), así que \verb|**negrita**|, \verb|*cursiva*|,
 \verb|`código`|, \verb|[enlaces](https://…)|, los títulos con \texttt{\#}
 y las listas con \texttt{-} o \texttt{1.} llegan con su formato a
-programas como Thunderbird, LibreOffice o los editores del navegador. Con
+programas como Thunderbird, LibreOffice o los editores del navegador. Los
+enlaces lo son solo a \texttt{http}, \texttt{https} y \texttt{mailto}
+(y dentro de la página); cualquier otro, como \texttt{javascript:} o
+\texttt{file:}, queda como texto. Con
 \texttt{format = "html"}, el HTML lo escribe uno mismo. Cuando se pega en
 una terminal, va el texto simple; \key{Ctrl+Mayús+Intro} en la ventana
 pega siempre el texto simple.

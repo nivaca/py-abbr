@@ -744,7 +744,10 @@ class Engine:
             # lazy ones keep their result, to show it next time
             self.usage.record(abbr["key"], text if is_lazy(abbr) else None)
         if abbr.get("action") == "open":
-            open_url(text)
+            try:
+                open_url(text)
+            except ValueError as e:  # (algo que no es página, correo, archivo ni carpeta)
+                notify(tr("“{}” failed").format(abbr.get("key", "")), str(e), "dialog-error")
             return
         fmt = "" if plain else abbr.get("format", "")
         html_text = markdown_to_html(text) if fmt == "markdown" else \
