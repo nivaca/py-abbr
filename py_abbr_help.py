@@ -15,7 +15,7 @@ from pathlib import Path
 
 from py_abbr_config import (CONFIG_FILE, DEFAULT_PREFIX, OPACITY_RANGE, PASTE_DELAY_RANGE,
                             RECENT_RANGE, ROWS_RANGE, USAGE_FILE, WIDTH_RANGE, WINDOW_KEYS,
-                            Usage, as_list)
+                            Usage, as_list, atomic_write, private_dir)
 from py_abbr_desktop import get_clipboard
 from py_abbr_filters import FILTERS, markdown_to_html, QUOTE_STYLES
 from py_abbr_match import CLIP_MAX, clipboard_matches, LAZY_TIMEOUT, run_chain
@@ -1088,9 +1088,10 @@ def write_page(kind: str, cfg) -> Path:
     """Write the page `kind` and return its path. They link to each other, so the other
     one is written too; but the list expands every abbreviation (and runs each command),
     so opening the help writes it only if it isn't there yet."""
-    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    private_dir(CACHE_DIR)
     for name, build in (("help", help_page), ("list", list_page)):
         path = CACHE_DIR / f"{name}.html"
         if name == kind or name == "help" or not path.exists():
-            path.write_text(build(cfg))
+            # the list holds what each abbreviation gives: only for the user
+            atomic_write(path, build(cfg))
     return CACHE_DIR / f"{kind}.html"

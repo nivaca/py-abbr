@@ -583,7 +583,9 @@ not taken as placeholders.
 The history is kept by the window, so the window must be running: start it with the
 session (tab Window of the settings). It is saved in
 `~/.local/state/py-abbr/clipboard.sqlite3`, and the pictures beside it, in
-`clipboard-images/`. Some things are never kept, or only as you say:
+`clipboard-images/`. Only you can read them: the folder is 0700 and the files 0600
+(also those of an older version, the next time the history opens), and what you delete
+is overwritten, not only forgotten. Some things are never kept, or only as you say:
 
 - **Passwords.** What a password manager (like KeePassXC) marks as secret is never kept.
   While a password is on the clipboard or in the selection, the tray icon has a red dot,

@@ -20,7 +20,7 @@ from typing import NamedTuple
 
 from gi.repository import GLib
 
-from py_abbr_config import Config, Usage
+from py_abbr_config import Config, Usage, private_dir
 from py_abbr_clipboard import History, describe, mark_pasting
 from py_abbr_desktop import (debug, get_clipboard, get_clipboard_history, notify, open_url,
                                   paste_clipboard, set_clipboard, set_clipboard_image)
@@ -106,8 +106,7 @@ def kwin_script(name: str, source: str) -> bool:
         bus = dbus.SessionBus()
         if not bus.name_has_owner("org.kde.KWin"):
             return False
-        path = WINDOW_CACHE / f"{name}.js"
-        path.parent.mkdir(parents=True, exist_ok=True)
+        path = private_dir(WINDOW_CACHE) / f"{name}.js"
         path.write_text(source)
         scripting = dbus.Interface(bus.get_object("org.kde.KWin", "/Scripting"),
                                    "org.kde.kwin.Scripting")

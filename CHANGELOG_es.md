@@ -7,7 +7,17 @@ Las versiones publicadas están en
 
 ## Sin publicar
 
-- `--import-espanso`: un valor que va dentro de un marcador (un formato de
+- **Archivos privados.** El historial (`clipboard.sqlite3`, con su `-wal`
+  y su `-shm`), los archivos de estado (`usage.json`, `searches.json`,
+  `pasting.json`, `added.json`), las copias de la configuración, las
+  páginas de ayuda y la ficha del portal quedan en 0600, dentro de carpetas
+  de 0700. Antes la umask los dejaba en 0644, en carpetas de 0755, y otros
+  usuarios podían leerlos si la carpeta personal estaba abierta. Los
+  viejos se corrigen al abrirlos o escribirlos otra vez. `atomic_write`
+  escribe 0600 por omisión, `private_dir` hace las carpetas y el historial
+  tiene `PRAGMA secure_delete`.
+- **Importar sin órdenes escondidas.** `--import-espanso`: un valor que va
+  dentro de un marcador (un formato de
   fecha, un valor por omisión, una opción, el disparador de un `match`) ya
   no puede llevar `|`, que allí empezaba filtros: `%Y|sh(…)` en un archivo
   compartido corría una orden. Esas entradas se omiten. Los nombres de

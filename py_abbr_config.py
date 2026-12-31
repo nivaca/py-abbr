@@ -8,6 +8,7 @@ import math
 import os
 import re
 import sys
+import stat
 import tempfile
 import time
 import tomllib
@@ -203,11 +204,27 @@ def valid_regex(pattern: str) -> bool:
 # ---------------------------------------------------------------- config
 
 
-def atomic_write(path: Path, data: str | bytes, mode: int = 0o644) -> None:
+def private_dir(path: Path) -> Path:
+    """path as a folder only the user can open: made 0700, or made so if it was more
+    open (an old one of 0755). What is inside it is then safe from other users."""
+    path.mkdir(parents=True, exist_ok=True, mode=0o700)
+    try:
+        if stat.S_IMODE(path.stat().st_mode) & 0o077:
+            path.chmod(0o700)
+    except OSError:
+        pass  # (de otro dueño, o de solo lectura: se deja como está)
+    return path
+
+
+def atomic_write(path: Path, data: str | bytes, mode: int = 0o600) -> None:
     """Write path whole or not at all: a temporary file of its own in the same folder,
     then renamed over it. Another process (the runner, the window, fcitx5) never reads
-    half a file, and two writers at once don't mix their bytes."""
-    path.parent.mkdir(parents=True, exist_ok=True)
+    half a file, and two writers at once don't mix their bytes. The file is the user's
+    only (0600) unless mode says otherwise: it may hold copies, answers or results."""
+    # las carpetas nuevas, también privadas (las que ya existen no se tocan aquí)
+    path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    if path.parent.is_relative_to(STATE_DIR):
+        private_dir(path.parent)  # la del estado, aunque venga de una versión anterior
     fd, tmp = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=path.parent)
     try:
         with os.fdopen(fd, "wb" if isinstance(data, bytes) else "w") as f:

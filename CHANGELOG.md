@@ -6,7 +6,16 @@ since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
 ## Unreleased
 
-- `--import-espanso`: a value that goes inside a placeholder (a date
+- **Private files.** The history (`clipboard.sqlite3` with its `-wal` and
+  `-shm`), the state files (`usage.json`, `searches.json`, `pasting.json`,
+  `added.json`), the backups of the configuration, the help pages and the
+  portal token are 0600, in folders of 0700; before, the umask made them
+  0644 in folders of 0755, readable by other users when the home folder
+  was. Old ones are corrected when they are opened or written again.
+  `atomic_write` writes 0600 by default, `private_dir` makes the folders,
+  and the history has `PRAGMA secure_delete`.
+- **Imports with no hidden commands.** `--import-espanso`: a value that
+  goes inside a placeholder (a date
   format, a default, a choice, the trigger of a `match`) may not contain
   `|`, which started filters there, so `%Y|sh(…)` in a shared file ran a
   command; such matches are skipped. Field and variable names must be plain

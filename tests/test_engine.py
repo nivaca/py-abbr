@@ -76,11 +76,12 @@ class ConfigValues(unittest.TestCase):
         folder = Path(tempfile.mkdtemp(prefix="py-abbr-aw-"))
         self.addCleanup(__import__("shutil").rmtree, folder)
         atomic_write(folder / "sub" / "a.json", "{}")
-        atomic_write(folder / "sub" / "b.png", b"\x89PNG", 0o600)
+        atomic_write(folder / "sub" / "b.desktop", "[Desktop Entry]", 0o644)
         self.assertEqual((folder / "sub" / "a.json").read_text(), "{}")
-        self.assertEqual((folder / "sub" / "a.json").stat().st_mode & 0o777, 0o644)
-        self.assertEqual((folder / "sub" / "b.png").stat().st_mode & 0o777, 0o600)
-        self.assertEqual(sorted(p.name for p in (folder / "sub").iterdir()), ["a.json", "b.png"])
+        # private unless asked otherwise (test_private checks the rest)
+        self.assertEqual((folder / "sub" / "a.json").stat().st_mode & 0o777, 0o600)
+        self.assertEqual((folder / "sub" / "b.desktop").stat().st_mode & 0o777, 0o644)
+        self.assertEqual(sorted(p.name for p in (folder / "sub").iterdir()), ["a.json", "b.desktop"])
 
 
 class EngineTest(unittest.TestCase):

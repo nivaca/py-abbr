@@ -1147,8 +1147,11 @@ dobladas, para que sigan siendo llaves y no se tomen por marcadores.
 El historial lo guarda la ventana, así que la ventana debe estar
 corriendo: iníciela con la sesión (pestaña \menu{Ventana} de la
 configuración). Queda en \path{~/.local/state/py-abbr/clipboard.sqlite3},
-y las imágenes al lado, en \path{clipboard-images/}. Algunas cosas no se
-guardan nunca, o solo como se indique:
+y las imágenes al lado, en \path{clipboard-images/}. Solo el usuario puede
+leerlos: la carpeta es 0700 y los archivos 0600 (también los de una
+versión anterior, la próxima vez que se abra el historial), y lo que se
+borra se sobrescribe, no solo se olvida. Algunas cosas no se guardan
+nunca, o solo como se indique:
 \begin{description}
 \item[Contraseñas.] Lo que un gestor de contraseñas (como KeePassXC) marca
   como secreto no se guarda nunca. Mientras haya una contraseña en el

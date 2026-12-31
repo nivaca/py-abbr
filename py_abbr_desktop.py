@@ -266,9 +266,10 @@ class Portal:
         if not int(results.get("devices", 0)) & 1:
             raise PermissionError("the portal gave no keyboard")
         if results.get("restore_token"):
-            PORTAL_TOKEN.parent.mkdir(parents=True, exist_ok=True)
-            PORTAL_TOKEN.write_text(str(results["restore_token"]))
-            PORTAL_TOKEN.chmod(0o600)
+            # 0600 desde el principio (antes se escribía y luego se cambiaba el modo)
+            from py_abbr_config import atomic_write
+
+            atomic_write(PORTAL_TOKEN, str(results["restore_token"]))
         handle = bus.add_signal_receiver(lambda *a: self._forget(session), "Closed",
                                          "org.freedesktop.portal.Session", path=session)
         self.session = (session, handle)

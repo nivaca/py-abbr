@@ -19,6 +19,7 @@ import hashlib
 import json
 import math
 import os
+import stat
 import re
 import sqlite3
 import struct
@@ -28,7 +29,7 @@ import threading
 import time
 from pathlib import Path
 
-from py_abbr_config import STATE_DIR, atomic_write
+from py_abbr_config import STATE_DIR, atomic_write, private_dir
 from py_abbr_filters import deaccent
 from py_abbr_host import host_cmd, which
 
@@ -110,12 +111,16 @@ class History:
     def _db(self):
         """A connection of its own each time (the runner and the window read it at
         once), committed at the end, or rolled back on an error, and then closed."""
-        self.path.parent.mkdir(parents=True, exist_ok=True)
+        private_dir(self.path.parent)
         # (antes de conectar, que crea el archivo: uno borrado se prepara otra vez)
         fresh = self.path not in History._ready or not self.path.exists()
+        if fresh:
+            self._make_private()
         db = sqlite3.connect(self.path, timeout=5)
         try:
             db.row_factory = sqlite3.Row
+            # lo borrado se sobrescribe con ceros, no queda en las páginas libres
+            db.execute("PRAGMA secure_delete=ON")
             if fresh:
                 self._prepare(db)
                 History._ready.add(self.path)
@@ -123,6 +128,20 @@ class History:
                 yield db
         finally:
             db.close()
+
+    def _make_private(self) -> None:
+        """The database only for the user (0600), made so before SQLite opens it: its
+        -wal and -shm files take its mode. An old one of 0644 is corrected."""
+        try:
+            os.close(os.open(self.path, os.O_CREAT | os.O_WRONLY, 0o600))
+        except OSError:
+            return
+        for path in (self.path, *(self.path.with_name(self.path.name + s) for s in ("-wal", "-shm"))):
+            try:
+                if path.exists() and stat.S_IMODE(path.stat().st_mode) & 0o077:
+                    path.chmod(0o600)
+            except OSError:
+                pass
 
     @staticmethod
     def _prepare(db: sqlite3.Connection) -> None:
@@ -174,7 +193,7 @@ class History:
         if not data or len(data) > max_bytes or mime not in IMAGE_TYPES:
             return None
         digest = self._digest("image", data)
-        self.images.mkdir(parents=True, exist_ok=True)
+        private_dir(self.images)
         name = digest[:32] + IMAGE_TYPES[mime]
         if not (self.images / name).exists():
             # whole or not at all: a file cut short would be reused for this picture forever

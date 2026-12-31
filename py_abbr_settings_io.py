@@ -29,6 +29,7 @@ from py_abbr_config import (
     Usage,
     as_list,
     clipboard_settings,
+    private_dir,
     setting,
     toml_key,
     toml_str,
@@ -277,7 +278,7 @@ def back_up(path: Path, folder: Path | None = None, kept: int = BACKUPS_KEPT) ->
     """A dated copy of path in folder (when it differs from the newest one there); only
     the newest kept stay. The copy, or None if none was needed."""
     folder = folder or BACKUPS_DIR
-    folder.mkdir(parents=True, exist_ok=True)
+    private_dir(folder)
     copies = backups(folder)
     if copies and copies[0].read_bytes() == path.read_bytes():
         return None
@@ -288,6 +289,7 @@ def back_up(path: Path, folder: Path | None = None, kept: int = BACKUPS_KEPT) ->
         target = folder / f"{path.stem}-{stamp}-{n}.toml"
         n += 1
     shutil.copy2(path, target)
+    target.chmod(0o600)  # (copy2 copia también el modo: una configuración de 0644)
     for old in backups(folder)[kept:]:
         old.unlink(missing_ok=True)
     return target
