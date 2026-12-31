@@ -19,9 +19,10 @@ import hashlib
 import json
 import math
 import os
-import stat
 import re
+import select
 import sqlite3
+import stat
 import struct
 import subprocess
 import sys
@@ -304,22 +305,31 @@ class History:
         "pin", "today": see FILTER_WORDS)."""
         if not self.path.exists():
             return []
-        with self._db() as db:
-            rows = [dict(r) for r in db.execute(
-                "SELECT * FROM items ORDER BY pinned DESC, used DESC")]
         only, search = split_filter(search)
-        if only == "image":
-            rows = [r for r in rows if r["kind"] == "image"]
-        elif only == "pinned":
-            rows = [r for r in rows if r["pinned"]]
-        elif only == "today":  # desde la medianoche de hoy, hora local
-            midnight = time.mktime(time.localtime()[:3] + (0, 0, 0, 0, 0, -1))
-            rows = [r for r in rows if r["used"] >= midnight]
+        midnight = time.mktime(time.localtime()[:3] + (0, 0, 0, 0, 0, -1))  # hora local
         want = deaccent(search).lower()
-        if want:
-            rows = [r for r in rows if want in deaccent(
-                f"{r['text'] or ''} {r.get('note') or ''}").lower()]
-        return rows[:limit] if limit else rows
+
+        def wanted(r: dict) -> bool:
+            if only == "image" and r["kind"] != "image":
+                return False
+            if only == "pinned" and not r["pinned"]:
+                return False
+            if only == "today" and r["used"] < midnight:
+                return False
+            return not want or want in deaccent(
+                f"{r['text'] or ''} {r.get('note') or ''}").lower()
+
+        # one row at a time, until there are limit of them: not the whole history
+        # (200 entries of 5 MB) in memory for the ten rows of the tray
+        rows = []
+        with self._db() as db:
+            for row in db.execute("SELECT * FROM items ORDER BY pinned DESC, used DESC"):
+                r = dict(row)
+                if wanted(r):
+                    rows.append(r)
+                    if limit and len(rows) >= limit:
+                        break
+        return rows
 
     def get(self, item_id: int) -> dict | None:
         if not self.path.exists():
@@ -418,16 +428,40 @@ def describe(item: dict) -> str:
 
 
 def run_quiet(cmd: list[str], limit: int | None = None, timeout: float = 3) -> bytes | None:
-    """The output of cmd (up to limit bytes; None if longer, or if it failed)."""
+    """The output of cmd (up to limit bytes; None if longer, or if it failed).
+
+    Read as it comes and stopped past limit: a clipboard of GB (or without end) would
+    be read whole into memory before it could be refused."""
     try:
-        done = subprocess.run(host_cmd(cmd, watch=True), capture_output=True, timeout=timeout)
+        proc = subprocess.Popen(host_cmd(cmd, watch=True), stdout=subprocess.PIPE,
+                                stderr=subprocess.DEVNULL)
+    except OSError:
+        return None
+    deadline = time.monotonic() + timeout
+    chunks, size = [], 0
+    try:
+        fd = proc.stdout.fileno()
+        while True:
+            left = deadline - time.monotonic()
+            # nada en el tiempo que queda: se deja
+            if left <= 0 or not select.select([fd], [], [], left)[0]:
+                return None
+            chunk = os.read(fd, 1 << 16)
+            if not chunk:
+                break
+            size += len(chunk)
+            if limit is not None and size > limit:
+                return None  # (y el finally lo detiene)
+            chunks.append(chunk)
+        proc.wait(max(0.1, deadline - time.monotonic()))
     except (OSError, subprocess.SubprocessError):
         return None
-    if done.returncode != 0:
-        return None
-    if limit is not None and len(done.stdout) > limit:
-        return None
-    return done.stdout
+    finally:
+        proc.stdout.close()
+        if proc.poll() is None:
+            proc.kill()
+            proc.wait()
+    return b"".join(chunks) if proc.returncode == 0 else None
 
 
 def read_wayland(source: str, state: str, max_bytes: int, images: bool,

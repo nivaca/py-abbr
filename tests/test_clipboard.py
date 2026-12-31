@@ -136,6 +136,29 @@ class Settings(unittest.TestCase):
 
 
 class ReadWayland(unittest.TestCase):
+    def test_reading_stops_at_the_limit(self):
+        # a clipboard without end (or of GB): read only up to the limit, then stopped
+        import time
+
+        start = time.monotonic()
+        self.assertIsNone(clip.run_quiet(["cat", "/dev/zero"], limit=100_000, timeout=20))
+        self.assertLess(time.monotonic() - start, 5)
+        self.assertEqual(clip.run_quiet(["printf", "abc"], limit=3), b"abc")
+        self.assertIsNone(clip.run_quiet(["printf", "abcd"], limit=3))
+        self.assertIsNone(clip.run_quiet(["false"]))
+
+    def test_items_of_a_long_history(self):
+        # the window asks for so many: found with the database's order, not all read
+        root = Path(tempfile.mkdtemp(prefix="py-abbr-items-"))
+        self.addCleanup(shutil.rmtree, root)
+        history = clip.History(root / "h.sqlite3", root / "images")
+        for i in range(30):
+            history.add_text(f"entry {i}", max_items=100)
+        self.assertEqual([r["text"] for r in history.items("entry 2", 2)],
+                         ["entry 29", "entry 28"])
+        self.assertEqual(len(history.items(limit=5)), 5)
+        self.assertEqual(len(history.items()), 30)
+
     def fake(self, outputs):
         calls = []
 
@@ -412,6 +435,9 @@ class HelperTest(unittest.TestCase):
         mime.setText("hello")
         event = helper.event_of(mime, "clipboard")
         self.assertEqual((event["state"], event["text"]), ("data", "hello"))
+        # a text over the limit is not sent: the history would not keep it
+        self.assertNotIn("text", helper.event_of(mime, "clipboard", 3))
+        self.assertEqual(helper.event_of(mime, "clipboard", 5)["text"], "hello")
         mime.setData(clip.SECRET_TYPE, b"secret")
         self.assertTrue(helper.event_of(mime, "clipboard")["secret"])
         self.assertEqual(helper.event_of(QMimeData(), "primary")["state"], "nil")

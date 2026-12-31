@@ -6,6 +6,12 @@ since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
 ## Unreleased
 
+- The clipboard is read up to its limit (`max_size_mb`) and no further:
+  `run_quiet` reads wl-paste's output as it comes and stops it past the
+  limit, where it read all of it first (a clipboard of GB, or without
+  end, filled the memory for 3 seconds). The X11 helper leaves out texts
+  over the limit, as it did pictures, and `History.items` reads only as
+  many rows as it is asked for.
 - Only the template places the cursor: the mark that `{cursor}` leaves
   (U+E000) is taken out of the clipboard, the history and the output of
   commands, and the Left keys after a paste are at most 2000

@@ -19,8 +19,8 @@ from py_abbr_clipboard import IMAGE_TYPES, SECRET_TYPE
 
 def event_of(mime, source: str, max_bytes: int = 0) -> dict:
     """The JSON event of mime (QMimeData) for source, as Watcher.handle reads it. A
-    picture bigger than max_bytes (if given) is left out: the history wouldn't keep it,
-    and it would make one huge line."""
+    picture or a text bigger than max_bytes (if given) is left out: the history wouldn't
+    keep it, and it would make one huge line."""
     formats = list(mime.formats()) if mime is not None else []
     event = {"source": source, "state": "data" if formats else "nil", "types": formats,
              "secret": False}
@@ -35,7 +35,10 @@ def event_of(mime, source: str, max_bytes: int = 0) -> dict:
         if not max_bytes or len(data) <= max_bytes:
             event.update(image=base64.b64encode(data).decode(), mime=image)
     elif mime.hasText():
-        event["text"] = mime.text()
+        text = mime.text()
+        # (lo mismo con un texto mayor que el límite: una línea enorme que no se guarda)
+        if not max_bytes or len(text.encode("utf-8", "surrogatepass")) <= max_bytes:
+            event["text"] = text
     return event
 
 

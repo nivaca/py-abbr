@@ -7,6 +7,12 @@ Las versiones publicadas están en
 
 ## Sin publicar
 
+- El portapapeles se lee hasta su límite (`max_size_mb`) y no más:
+  `run_quiet` lee la salida de wl-paste a medida que llega y la detiene
+  pasado el límite; antes la leía entera primero (un portapapeles de GB, o
+  sin fin, llenaba la memoria durante 3 segundos). El ayudante de X11
+  deja fuera los textos mayores que el límite, como ya hacía con las
+  imágenes, y `History.items` lee solo las filas que se le piden.
 - Solo la plantilla pone el cursor: la marca que deja `{cursor}`
   (U+E000) se quita del portapapeles, del historial y de la salida de las
   órdenes, y las flechas a la izquierda tras pegar son a lo sumo 2000
