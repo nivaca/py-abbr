@@ -103,7 +103,8 @@ The script does this:
    D-Bus starts the runner by itself the first time KRunner needs it, so there is nothing
    to put in autostart. The runner answers only KRunner, Plasma and KWin (by the names
    they have on the bus): another program could otherwise read your clipboard and its
-   history through it, or run your abbreviations.
+   history through it, or run your abbreviations. Since D-Bus runs the code of this folder,
+   `install.py` refuses a folder that other users can write in.
 2. It creates your configuration, `~/.config/py-abbr/abbreviations.toml`, as a copy
    of the example file of the project. If the file exists already, it is never touched,
    also when it is a symbolic link (for example into Dropbox).

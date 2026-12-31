@@ -6,6 +6,12 @@ since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
 ## Unreleased
 
+- `install.py` refuses to install from a folder that belongs to another
+  user or that others can write in (D-Bus runs its code at each login),
+  and the `Exec=` lines it writes, and those of the autostart entry
+  (`launcher`), quote each argument as the `.desktop` specification says
+  (`exec_line` in `py_abbr_host.py`): a folder with a `$`, a `%` or a
+  space no longer breaks, nor expands, in the command.
 - **The AppImage is built from pinned parts.** `tools/bundle-appimage.py`
   downloads the Python AppImage (3.14.9), appimagetool (1.9.1) and its
   runtime (20251108) at fixed versions, each checked against its SHA-256

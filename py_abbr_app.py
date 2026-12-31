@@ -17,7 +17,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from py_abbr_host import self_command
+from py_abbr_host import exec_line, self_command
 
 if sys.version_info < (3, 14):
     sys.exit("py-abbr needs Python 3.14 or later.")
@@ -72,7 +72,7 @@ def launcher(*args: str) -> str:
             python = shutil.which("python3") or "/usr/bin/python3"
         # sin resolver los enlaces: ~/Dropbox sigue siendo ~/Dropbox
         cmd = [python, os.path.abspath(__file__)]
-    return " ".join(f'"{a}"' if " " in a else a for a in (*cmd, *args))
+    return exec_line([*cmd, *args])  # (citado como dicen los .desktop)
 
 
 def autostart_broken() -> bool:

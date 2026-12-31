@@ -65,6 +65,37 @@ class Files(Work):
         self.assertEqual(self.read(files["menu"])["Desktop Entry"]["Exec"], f'"{image}" app')
         self.assertIn(f'Exec="{image}" app --clip', files["keys"].read_text())
 
+    def test_odd_paths_are_quoted(self):
+        # a folder with spaces, a $ or a %: one argument each, as the specification of
+        # .desktop files says (and D-Bus, which reads its own files without the \\ and %%)
+        image = "/home/me/it's $HOME/50% off.AppImage"
+        runner, app, run = install.commands(image)
+        install.write_files(self.data, runner, app)
+        files = install.paths(self.data)
+        self.assertEqual(files["service"].read_text().split("Exec=")[1].splitlines()[0],
+                         '"/home/me/it\'s \\$HOME/50% off.AppImage" runner')
+        self.assertEqual(files["menu"].read_text().split("Exec=")[1].splitlines()[0],
+                         '"/home/me/it\'s \\\\$HOME/50%% off.AppImage" app')
+        old = install.HERE
+        install.HERE = Path("/home/me/My Code/py-abbr")
+        try:
+            runner, app, _ = install.commands(None)
+        finally:
+            install.HERE = old
+        self.assertEqual(runner, '/usr/bin/python3 "/home/me/My Code/py-abbr/py_abbr.py"')
+
+    def test_a_folder_others_can_write_is_refused(self):
+        # D-Bus would run what another user put in it
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            folder.chmod(0o755)
+            self.assertIsNone(install.unsafe_folder(folder))
+            folder.chmod(0o777)
+            self.assertIn("others can write", install.unsafe_folder(folder))
+            folder.chmod(0o755)
+
     def test_uninstall_removes_them(self):
         install.write_files(self.data, *install.commands(None)[:2])
         install.remove_files(self.data)

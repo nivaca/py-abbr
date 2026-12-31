@@ -7,6 +7,13 @@ Las versiones publicadas están en
 
 ## Sin publicar
 
+- `install.py` se niega a instalar desde una carpeta de otro usuario o en
+  la que otros pueden escribir (D-Bus corre su código en cada inicio de
+  sesión), y las líneas `Exec=` que escribe, y las de la entrada de
+  inicio automático (`launcher`), citan cada argumento como dice la
+  especificación de los `.desktop` (`exec_line` en `py_abbr_host.py`):
+  una carpeta con `$`, `%` o un espacio ya no rompe la orden ni se
+  expande en ella.
 - **La AppImage se construye con partes fijas.**
   `tools/bundle-appimage.py` baja la AppImage de Python (3.14.9),
   appimagetool (1.9.1) y su runtime (20251108) en versiones fijas, cada

@@ -99,13 +99,31 @@ def paths(data: Path = DATA) -> dict[str, Path]:
 
 
 def commands(command: str | None) -> tuple[str, str, list[str]]:
-    """What the files run: the runner, the window (both as Exec= lines) and the window
-    as a list, to run it now. COMMAND is the AppImage, or None for this folder."""
+    """What the files run: the runner (for the D-Bus service), the window (for .desktop
+    files), both as Exec= lines, and the window as a list, to run it now. COMMAND is the
+    AppImage, or None for this folder."""
+    from py_abbr_host import exec_line  # (de esta carpeta)
+
     if command:
         # (sin argumentos la AppImage abre la ventana: "runner" es el servicio de KRunner)
-        return f'"{command}" runner', f'"{command}" app', [command, "app"]
-    return (f"/usr/bin/python3 {HERE}/py_abbr.py", f"/usr/bin/python3 {HERE}/py_abbr_app.py",
-            [sys.executable, str(HERE / "py_abbr_app.py")])
+        runner, app = [command, "runner"], [command, "app"]
+    else:
+        runner = ["/usr/bin/python3", f"{HERE}/py_abbr.py"]
+        app = ["/usr/bin/python3", f"{HERE}/py_abbr_app.py"]
+    # cada parte, un argumento: una carpeta con espacios, $ o % no se parte ni se expande
+    return (exec_line(runner, desktop=False), exec_line(app),
+            [command, "app"] if command else [sys.executable, str(HERE / "py_abbr_app.py")])
+
+
+def unsafe_folder(path: Path) -> str | None:
+    """Why D-Bus shouldn't run code from path (None if it may): it belongs to another
+    user, or others can write in it."""
+    st = path.stat()
+    if st.st_uid != os.getuid():
+        return "it belongs to another user"
+    if st.st_mode & 0o022:
+        return "others can write in it"
+    return None
 
 
 def version() -> str:
@@ -198,7 +216,13 @@ def plasma_running() -> bool:
 
 
 def install(clean: bool = False, klipper: str = "ask") -> None:
-    runner_exec, app_exec, app_run = commands(os.environ.get("PY_ABBR_COMMAND"))
+    command = os.environ.get("PY_ABBR_COMMAND")
+    # D-Bus runs this code at each login: nobody else may change it
+    for folder in [Path(command).parent] if command else [HERE, HERE / "py_abbr.py"]:
+        reason = unsafe_folder(folder)
+        if reason:
+            sys.exit(f"Not installed: {folder}: {reason} (chmod go-w, or move it).")
+    runner_exec, app_exec, app_run = commands(command)
 
     # las carpetas de krunner-abbr (su nombre hasta la 3.0.0) toman primero el nombre
     # nuevo, como hace el programa, para que la configuración de abajo sea la vieja

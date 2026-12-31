@@ -48,6 +48,27 @@ def host_cmd(cmd: list[str], env: dict | None = None, watch: bool = False) -> li
     return [*spawn, "sh", "-c", SOURCE_AND_RUN, "sh", str(env_file(changed)), *cmd]
 
 
+# lo que obliga a citar un argumento de Exec= (la especificación de los .desktop)
+EXEC_RESERVED = frozenset(' \t\n"\'\\><~|&;$*?#()`')
+
+
+def exec_arg(arg: str, desktop: bool = True) -> str:
+    """arg for an Exec= line: quoted if it has to be, with \\ before " ` $ and \\ inside.
+    desktop: for a .desktop file, which escapes \\ once more and % as %%; a D-Bus
+    service file reads its Exec= without those two."""
+    out = arg
+    if not arg or EXEC_RESERVED & set(arg):
+        out = '"' + re.sub(r'(["`$\\])', r"\\\1", arg) + '"'
+    if desktop:
+        out = out.replace("\\", "\\\\").replace("%", "%%")
+    return out
+
+
+def exec_line(args, desktop: bool = True) -> str:
+    """The Exec= line that runs args, each one a single argument."""
+    return " ".join(exec_arg(str(a), desktop) for a in args)
+
+
 def env_file(variables: dict[str, str]) -> Path:
     """A file of 0600, in a folder of 0700, that exports variables for a POSIX shell."""
     ENV_DIR.mkdir(parents=True, exist_ok=True, mode=0o700)
