@@ -7,6 +7,14 @@ Las versiones publicadas están en
 
 ## Sin publicar
 
+- **Un texto copiado ya no puede colgar la ventana.** Los filtros corren
+  sobre el portapapeles mientras se escribe, y algunos tardaban minutos con
+  un texto preparado: el patrón de `titulo` (40 000 líneas vacías, más de
+  un minuto), los de cursiva y enlaces de `format = "markdown"`
+  (`"*a "*40000`, casi dos minutos) y `calc` (`(((9**99)**99)**99)**99` no
+  terminaba). Ahora corren en tiempo lineal, `calc` rechaza los números de
+  más de unas 6000 cifras y un portapapeles de más de 100 000 caracteres
+  solo se filtra con Intro (`LIVE_MAX`).
 - **Sin devolver contraseñas al pegar.** Si había en el portapapeles una
   contraseña de un gestor, pegar una abreviatura la devolvía como texto
   simple, sin su marca: el historial la guardaba y el gestor ya no podía

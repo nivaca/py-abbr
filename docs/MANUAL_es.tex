@@ -1717,7 +1717,8 @@ el carácter de reemplazo (U+FFFD).\\
 \texttt{calc} & Calcula: \texttt{+ - * / // \% **}, paréntesis,
 \texttt{round(x, n)} y \texttt{abs(x)}. Una coma se lee como punto
 decimal cuando no hay punto (\texttt{1,5*2} → \texttt{3}). Solo acepta
-aritmética, nada más.\\
+aritmética, nada más, y números de hasta unas 6000 cifras (uno mayor, como
+\texttt{(9**99)**99}, se rechaza en vez de calcularse durante minutos).\\
 \texttt{datefmt(formato)}, \texttt{datefmt(formato, idioma)} & Cambia el
 formato de una fecha escrita como \texttt{2026-10-28} (por ejemplo, la
 respuesta de \texttt{\{askdate\}}):

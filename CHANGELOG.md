@@ -6,6 +6,14 @@ since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
 ## Unreleased
 
+- **Copied text can no longer hang the window.** Filters run on the
+  clipboard while you type, and some took minutes on a crafted text: the
+  `titulo` pattern (40,000 empty lines, over a minute), the italic and
+  link patterns of `format = "markdown"` (`"*a "*40000`, almost two
+  minutes) and `calc` (`(((9**99)**99)**99)**99` never ended). Now they
+  run in linear time, `calc` refuses numbers over about 6,000 digits, and
+  a clipboard of more than 100,000 characters is filtered only with Enter
+  (`LIVE_MAX`).
 - **No password back after a paste.** When a password manager's password
   was on the clipboard, pasting an abbreviation put it back as plain text,
   without its mark: the history kept it, and the manager could no longer

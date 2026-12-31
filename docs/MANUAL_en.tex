@@ -1622,7 +1622,9 @@ pairs are joined; a unit left alone becomes the replacement character,
 \texttt{calc} & Calculates: \texttt{+ - * / // \% **}, parentheses,
 \texttt{round(x, n)} and \texttt{abs(x)}. A comma is read as decimal point
 when there is no point (\texttt{1,5*2} \textrightarrow{} \texttt{3}). Only
-arithmetic is accepted, nothing else.\\
+arithmetic is accepted, nothing else, and numbers of up to about 6,000
+digits (a bigger one, like \texttt{(9**99)**99}, is refused instead of
+computed for minutes).\\
 \texttt{datefmt(format)}, \texttt{datefmt(format, language)} & Changes the
 format of a date written as \texttt{2026-10-28} (for example the answer of
 \ph{askdate}): \texttt{datefmt(\%A \%-d de \%B, es)}.\\

@@ -366,6 +366,8 @@ ES = {
     # first steps
     "Welcome to py-abbr": "Bienvenido a py-abbr", "First Steps…": "Primeros pasos…",
     "About py-abbr": "Acerca de py-abbr",
+    "Press Enter to apply the filters (a long text)":
+        "Intro para aplicar los filtros (un texto largo)",
     "Abbreviations, filters and a clipboard history, in a window of its own and in KRunner.":
         "Abreviaturas, filtros y un historial del portapapeles, en una ventana propia y en "
         "KRunner.",

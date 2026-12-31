@@ -53,6 +53,8 @@ CMD_CACHE_S = 10.0  # s that the window keeps what a {cmd:…} gave, while one t
 PASTE_DELAY = 0.35  # seconds for KRunner to close and the previous window to get focus
 RESTORE_AFTER_MS = 500  # after pasting, the program has read the clipboard: put it back
 WINDOW_CACHE = Path.home() / ".cache" / "py-abbr"
+# above this, filters on the clipboard wait for Enter: they run at every key otherwise
+LIVE_MAX = 100_000
 # el script de KWin devuelve la ventana activa llamando a ReportWindow por D-Bus
 WINDOW_JS = """const w = workspace.activeWindow;
 callDBus("{service}", "{path}", "{iface}", "ReportWindow",
@@ -458,6 +460,8 @@ class Engine:
                 title, icon = tr("Press Enter to run the shell command"), "system-run"
             elif "ai" in slow:  # nor send the text out
                 title, icon = tr("Press Enter to ask Claude"), AI_ICON
+            elif len(source) > LIVE_MAX:  # ni filtrar un texto enorme a cada tecla
+                title, icon = tr("Press Enter to apply the filters (a long text)"), FILTER_ICON
             else:
                 try:
                     result = run_chain(full, source)

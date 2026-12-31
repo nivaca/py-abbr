@@ -93,6 +93,18 @@ class EngineTest(unittest.TestCase):
     def ids(self, query: str) -> list[str]:
         return [r.id for r in self.engine.match(query)]
 
+    def test_long_clipboard_waits_for_enter(self):
+        # a huge clipboard isn't filtered while typing (it would hang each key)
+        from py_abbr_engine import LIVE_MAX
+
+        self.desk.clipboard = "a" * (LIVE_MAX + 1)
+        result = self.engine.match("ex |upper")[0]
+        self.assertNotIn(result.id, self.engine.shown)
+        self.assertIn("Enter", result.title)
+        self.engine.run(result.id)  # Enter does it, on the whole text
+        until(self, lambda: self.desk.copied)
+        self.assertEqual(self.desk.copied[-1][0], "A" * (LIVE_MAX + 1))
+
     def test_clipboard_now(self):
         self.assertEqual(self.engine.clipboard_now(), {"text": "hello world"})
         # una contraseña no se devuelve después de pegar: perdería su marca y el

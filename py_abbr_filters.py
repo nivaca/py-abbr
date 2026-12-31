@@ -94,7 +94,9 @@ def spanish_title(text: str) -> str:
         return w.lower() if titled else w
 
     text = re.sub(r"[^\W\d_]+", word, text)
-    return re.sub(r"(^\s*|[.!?]\s+)([¿¡«“\"'(\[]*)([^\W\d_])",
+    # ^ with spaces of the same line only: \s* crossed lines and backtracked over the
+    # whole text from each line start (40,000 empty lines took over a minute)
+    return re.sub(r"(^[^\S\n]*|[.!?]\s+)([¿¡«“\"'(\[]*)([^\W\d_])",
                   lambda m: m[1] + m[2] + m[3].upper(), text, flags=re.M)
 
 
@@ -102,9 +104,12 @@ def _md_inline(text: str) -> str:
     text = html.escape(text, quote=False)
     text = re.sub(r"`([^`]+)`", r"<code>\1</code>", text)
     text = re.sub(r"\*\*(.+?)\*\*|__(.+?)__", lambda m: f"<b>{m[1] or m[2]}</b>", text)
-    text = re.sub(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])|(?<!\w)_(?!\s)(.+?)(?<!\s)_(?!\w)",
+    # cursiva y enlaces: cada intento se detiene en el siguiente * _ o [ (con .+? cada
+    # uno recorría el resto de la línea, y "*a "*40000 tardaba casi dos minutos)
+    text = re.sub(r"(?<![\w*])\*(?!\s)([^*\n]+?)(?<!\s)\*(?![\w*])"
+                  r"|(?<!\w)_(?!\s)([^_\n]+?)(?<!\s)_(?!\w)",
                   lambda m: f"<i>{m[1] or m[2]}</i>", text)
-    return re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)",
+    return re.sub(r"\[([^\[\]]+)\]\(([^)\s]+)\)",
                   lambda m: f'<a href="{m[2].replace(chr(34), "%22")}">{m[1]}</a>', text)
 
 
@@ -243,6 +248,9 @@ _CALC_OPS = {
 }
 
 
+CALC_MAX_BITS = 20_000  # about 6,000 digits: more than enough, and quick to compute
+
+
 def calc(expr: str) -> str:
     """Arithmetic: + - * / // % ** ( ), round(x, n), abs(x). 1,5 is read as 1.5."""
     text = expr.strip().replace("×", "*").replace("÷", "/").replace("^", "**")
@@ -258,9 +266,16 @@ def calc(expr: str) -> str:
             return ev(node.operand) * (-1 if isinstance(node.op, ast.USub) else 1)
         if isinstance(node, ast.BinOp) and type(node.op) in _CALC_OPS:
             a, b = ev(node.left), ev(node.right)
-            if isinstance(node.op, ast.Pow) and abs(b) > 100:
-                raise ValueError("exponent too large")
-            return _CALC_OPS[type(node.op)](a, b)
+            if isinstance(node.op, ast.Pow):
+                if abs(b) > 100:
+                    raise ValueError("exponent too large")
+                # el tamaño del resultado, antes de calcularlo: (9**99)**99… no terminaba
+                if isinstance(a, int) and abs(a) > 1 and abs(a).bit_length() * abs(b) > CALC_MAX_BITS:
+                    raise ValueError("number too large")
+            value = _CALC_OPS[type(node.op)](a, b)
+            if isinstance(value, int) and value.bit_length() > CALC_MAX_BITS:
+                raise ValueError("number too large")
+            return value
         if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
                 and node.func.id in ("round", "abs") and not node.keywords):
             return {"round": round, "abs": abs}[node.func.id](*map(ev, node.args))
@@ -272,7 +287,7 @@ def calc(expr: str) -> str:
             warnings.simplefilter("ignore", SyntaxWarning)
             tree = ast.parse(text, mode="eval")
         value = ev(tree)
-    except (SyntaxError, ZeroDivisionError, TypeError) as e:
+    except (SyntaxError, ZeroDivisionError, TypeError, OverflowError, RecursionError) as e:
         raise ValueError(f"can't calculate “{expr.strip()}”: {e}") from None
     if isinstance(value, float) and value.is_integer() and abs(value) < 1e15:
         value = int(value)

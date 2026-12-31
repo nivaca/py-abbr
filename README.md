@@ -1069,7 +1069,7 @@ The same filters work in KRunner without an abbreviation: `ex |upper|join some t
 | `utf16` | Turns UTF-16 code units into normal (UTF-8) text: `\uD83D\uDE00` inside a text, or only the units, like `D83D DE00` or `U+00E9`, become 😀 and é. Surrogate pairs are joined; a unit left alone becomes �. |
 | `latex` | Escapes the special characters of LaTeX: `& % $ # _ { } ~ ^ \`. |
 | `roman`, `unroman` | 2026 ↔ MMXXVI. |
-| `calc` | Calculates: `+ - * / // % **`, parentheses, `round(x, n)` and `abs(x)`. A comma is read as decimal point when there is no point (`1,5*2` → `3`). Only arithmetic is accepted, nothing else. |
+| `calc` | Calculates: `+ - * / // % **`, parentheses, `round(x, n)` and `abs(x)`. A comma is read as decimal point when there is no point (`1,5*2` → `3`). Only arithmetic is accepted, nothing else, and numbers of up to about 6,000 digits (a bigger one, like `(9**99)**99`, is refused instead of computed for minutes). |
 | `datefmt(format)`, `datefmt(format, language)` | Changes the format of a date written as `2026-10-28` (for example the answer of `{askdate}`): `datefmt(%A %-d de %B, es)`. |
 
 **Latin**

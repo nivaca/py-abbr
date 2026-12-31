@@ -65,3 +65,43 @@ class Filters(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Untrusted(unittest.TestCase):
+    """The clipboard can hold anything: no filter may take long on it, since filters run
+    while the user types."""
+
+    def quick(self, fn, *args, seconds: float = 1.0):
+        import time
+
+        start = time.monotonic()
+        try:
+            out = fn(*args)
+        except ValueError as e:
+            out = e
+        self.assertLess(time.monotonic() - start, seconds, fn)
+        return out
+
+    def test_titulo_on_many_lines(self):
+        titulo = FILTERS["titulo"][0]
+        self.quick(titulo, "\n" * 40000)
+        self.quick(titulo, " " * 40000)
+        # it still capitalizes at the start of each line and after a full stop
+        self.assertEqual(titulo("  el libro\nla casa. otra cosa"), "  El libro\nLa casa. Otra cosa")
+
+    def test_calc_refuses_huge_numbers(self):
+        calc = FILTERS["calc"][0]
+        for expr in ("(((9**99)**99)**99)**99", "((9^99)^99)^99", "9**99*9**99*9**99" * 3):
+            with self.subTest(expr):
+                self.assertIsInstance(self.quick(calc, expr), ValueError)
+        self.assertEqual(calc("2**10"), "1024")
+        self.assertEqual(calc("(2**10)**3"), "1073741824")
+
+    def test_markdown_in_linear_time(self):
+        from py_abbr_filters import markdown_to_html
+
+        for text in ("*a " * 40000, "_a " * 40000, "[" * 40000, "**a " * 20000):
+            with self.subTest(text[:6]):
+                self.quick(markdown_to_html, text)
+        self.assertEqual(markdown_to_html("*it* **bold** [x](https://e.org)"),
+                         '<p><i>it</i> <b>bold</b> <a href="https://e.org">x</a></p>')
