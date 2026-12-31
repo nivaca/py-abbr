@@ -7,9 +7,20 @@ Las versiones publicadas están en
 
 ## Sin publicar
 
+- **La AppImage se construye con partes fijas.**
+  `tools/bundle-appimage.py` baja la AppImage de Python (3.14.9),
+  appimagetool (1.9.1) y su runtime (20251108) en versiones fijas, cada
+  una comprobada con su SHA-256 antes de correr, y la imagen de Ubuntu de
+  la compilación por su resumen; appimagetool recibe el runtime con
+  `--runtime-file`, cuando antes bajaba cada vez el “continuous”. Ya no
+  usa la API de GitHub ni un token. Las bibliotecas compiladas se copian
+  con sus enlaces como enlaces, y uno que salga de su carpeta detiene la
+  construcción. Las pruebas, las compilaciones y los contenedores de
+  `tools/release.py` corren sin tokens en el entorno (`build_env`); solo
+  Copr, el envío, GitHub y Zenodo los reciben.
 - `tools/release.py` marca y envía el commit que compiló y probó, por su
   hash (`HASH:refs/heads/main`), y se detiene si HEAD se movió o cambió
-  algún archivo entretanto (también uno nuevo, que irían en los
+  algún archivo entretanto (también uno nuevo, que iría en los
   paquetes); antes enviaba `main` tal como estuviera en ese momento, con
   cualquier commit hecho durante la publicación.
 - El portapapeles se lee hasta su límite (`max_size_mb`) y no más:

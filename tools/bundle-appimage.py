@@ -29,7 +29,10 @@ sitecustomize.py del Python carga cada una solo si el sistema no la tiene
 (packaging/appimage/x11_libs.py).
 
 Lo que necesita se descarga la primera vez y se guarda en ~/.cache/py-abbr-build: el
-Python, appimagetool (https://github.com/AppImage/appimagetool) y las ruedas compiladas.
+Python, appimagetool (https://github.com/AppImage/appimagetool), su runtime
+(https://github.com/AppImage/type2-runtime) y las ruedas compiladas. Cada descarga tiene
+su versión y su suma SHA-256 fijas aquí (PYTHON_APPIMAGE, APPIMAGETOOL, RUNTIME), y la
+imagen de Ubuntu, su resumen: una que no coincida detiene la construcción.
 Salvo con --no-check, al final corre las pruebas del programa con el Python de la AppImage
 y la AppImage misma (--expand ex isod) con una carpeta personal vacía.
 """
@@ -37,7 +40,6 @@ y la AppImage misma (--expand ex isod) con una carpeta personal vacía.
 import argparse
 import hashlib
 import io
-import json
 import os
 import re
 import shutil
@@ -49,6 +51,7 @@ import tempfile
 import tomllib
 import urllib.request
 from pathlib import Path
+from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -62,13 +65,37 @@ APP_ID = "io.github.nivaca.AbbrApp"
 ARCH = "x86_64"
 RELEASE = ROOT / "build" / "release"
 PYTHON = "3.14"
-PYTHON_RELEASES = "https://api.github.com/repos/niess/python-appimage/releases/tags/python{version}"
-MANYLINUX = ("manylinux_2_28", "manylinux2014")
-APPIMAGETOOL = (f"https://github.com/AppImage/appimagetool/releases/download/continuous/"
-                f"appimagetool-{ARCH}.AppImage")
+
+
+class Pinned(NamedTuple):
+    """A file to download, with the SHA-256 it must have."""
+    url: str
+    sha256: str
+
+    @property
+    def name(self) -> str:
+        return self.url.rsplit("/", 1)[1]
+
+
+# Each with its version and sum (the ones GitHub gives for the release's files). To move
+# to a newer one, change both: a "continuous" release changes under the same name
+PYTHON_APPIMAGE = Pinned(
+    "https://github.com/niess/python-appimage/releases/download/python3.14/"
+    "python3.14.9-cp314-cp314-manylinux_2_28_x86_64.AppImage",
+    "7ef9bb242394de8f4d5ad23cd2d2f1d44e9f894887ce095d11bc392cfa4b8c8f")
+APPIMAGETOOL = Pinned(
+    "https://github.com/AppImage/appimagetool/releases/download/1.9.1/"
+    "appimagetool-x86_64.AppImage",
+    "ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0")
+# appimagetool bajaba el runtime "continuous" cada vez: este va con --runtime-file
+RUNTIME = Pinned(
+    "https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-x86_64",
+    "2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d")
 # el sistema donde se compilan dbus-python y PyGObject: GLib 2.80, glibc 2.39 (cairo
-# solo porque PyGObject compila pycairo para construirse, aunque luego no lo use)
-BUILDER_IMAGE = "docker.io/library/ubuntu:24.04"
+# solo porque PyGObject compila pycairo para construirse, aunque luego no lo use); por su
+# resumen, no por la etiqueta, que cambia con cada actualización de Ubuntu
+BUILDER_IMAGE = ("docker.io/library/ubuntu:24.04@sha256:"
+                 "541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09")
 BUILDER_PACKAGES = ("build-essential", "pkg-config", "patchelf", "libdbus-1-dev", "libcairo2-dev",
                     "libglib2.0-dev", "libgirepository-2.0-dev", "gir1.2-glib-2.0")
 # los typelib que usa py-abbr (GLib), con los que estos necesitan
@@ -203,51 +230,41 @@ def cache_dir() -> Path:
     return path
 
 
-def download(url: str, path: Path) -> Path:
-    """Download url into path (unless it is there already)."""
+def fetch(url: str, path: Path) -> None:
+    """Download url into path, over HTTPS only."""
+    if not url.startswith("https://"):
+        raise OSError(f"not an HTTPS address: {url}")
+    say(f"Downloading {url} ...")
+    tmp = path.with_name(path.name + ".tmp")
+    with urllib.request.urlopen(url, timeout=120) as r, open(tmp, "wb") as f:
+        shutil.copyfileobj(r, f)
+    os.replace(tmp, path)
+
+
+def sha256_of(path: Path) -> str:
+    with open(path, "rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def download(url: str, path: Path, sha256: str | None = None) -> Path:
+    """Download url into path (unless it is there already). With sha256, the file must
+    have that sum: a cached copy that doesn't is fetched again, and a download that
+    doesn't stops the build (it is deleted, never run)."""
+    if path.is_file() and sha256 and sha256_of(path) != sha256:
+        say(f"{path.name} in the cache is not the one pinned: downloading it again.")
+        path.unlink()
     if not path.is_file():
-        say(f"Downloading {url} ...")
-        tmp = path.with_name(path.name + ".tmp")
-        with urllib.request.urlopen(url, timeout=120) as r, open(tmp, "wb") as f:
-            shutil.copyfileobj(r, f)
-        os.replace(tmp, path)
+        fetch(url, path)
+    if sha256 and sha256_of(path) != sha256:
+        path.unlink()
+        raise OSError(f"{url} does not have the SHA-256 sum pinned ({sha256})")
     path.chmod(path.stat().st_mode | stat.S_IXUSR)
     return path
 
 
-def gh_token() -> str:
-    """The token of gh's session ('' without gh): the API allows more queries with it."""
-    if not shutil.which("gh"):
-        return ""
-    r = subprocess.run(["gh", "auth", "token"], capture_output=True, text=True)
-    return r.stdout.strip() if r.returncode == 0 else ""
-
-
-def python_appimage(version: str) -> Path:
-    """The Python AppImage of version, for the newest manylinux there is one for."""
-    url = PYTHON_RELEASES.format(version=version)
-    tag = "cp" + version.replace(".", "")
-    headers = {"Accept": "application/vnd.github+json"}
-    token = os.environ.get("GITHUB_TOKEN") or gh_token()
-    if token:
-        headers["Authorization"] = f"Bearer {token}"
-    try:
-        with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=60) as r:
-            assets = json.load(r)["assets"]
-    except OSError as e:
-        # sin la API (sin red, o su límite agotado): la ya descargada, si la hay
-        for manylinux in MANYLINUX:
-            cached = sorted(cache_dir().glob(f"*-{tag}-{tag}-{manylinux}_{ARCH}.AppImage"))
-            if cached:
-                say(f"GitHub's API failed ({e}): using {cached[-1].name}, downloaded before.")
-                return cached[-1]
-        raise
-    for manylinux in MANYLINUX:
-        end = f"-{tag}-{tag}-{manylinux}_{ARCH}.AppImage"  # (not the free-threaded cp3XXt)
-        found = [a["browser_download_url"] for a in assets if a["name"].endswith(end)]
-        if found:
-            return download(found[0], cache_dir() / found[0].rsplit("/", 1)[1])
-    raise OSError(f"there is no Python {version} AppImage at {url}")
+def pinned(pin: Pinned) -> Path:
+    """The file of pin, in the cache (by its sum: two versions never share a name)."""
+    return download(pin.url, cache_dir() / f"{pin.sha256[:12]}-{pin.name}", pin.sha256)
 
 
 # ---------------------------------------------------------------- uv.lock
@@ -315,12 +332,30 @@ def compiled_parts(appdir: Path) -> Path:
 # ---------------------------------------------------------------- the AppDir
 
 
+SECRET_RE = re.compile(r"TOKEN|SECRET|PASSWORD|PASSWD", re.I)
+
+
 def clean_env(**extra) -> dict:
-    """The environment without what would make a Python look outside its own folders."""
+    """The environment without what would make a Python look outside its own folders,
+    and without tokens: the tests and the packages' code run in it."""
     env = {k: v for k, v in os.environ.items()
-           if not k.startswith(("PYTHON", "PIP_", "VIRTUAL_ENV", "UV_", "CONDA"))}
+           if not k.startswith(("PYTHON", "PIP_", "VIRTUAL_ENV", "UV_", "CONDA"))
+           and not SECRET_RE.search(k)}
     env.update(PYTHONNOUSERSITE="1", **extra)
     return env
+
+
+def copy_parts(src: Path, dest: Path) -> None:
+    """Copy the compiled libraries (written by the container) into dest, links as links:
+    a link that leads out of src is refused (followed, it would put any file of this
+    machine in the AppImage)."""
+    top = src.resolve()
+    for folder, dirs, names in os.walk(src):
+        for n in dirs + names:
+            p = Path(folder, n)
+            if p.is_symlink() and not p.resolve().is_relative_to(top):
+                raise OSError(f"{p} leads out of {src}: {os.readlink(p)}")
+    shutil.copytree(src, dest, symlinks=True, dirs_exist_ok=True)
 
 
 def bundled_python(appdir: Path) -> Path:
@@ -352,7 +387,7 @@ def make_appdir(appdir: Path) -> None:
     add_x11_libs(appdir, site)
     # libgirepository junto a _gi: su RUNPATH apunta a usr/lib de la AppDir
     lib = appdir / "usr" / "lib"
-    shutil.copytree(parts / "lib", lib, dirs_exist_ok=True)
+    copy_parts(parts / "lib", lib)
     for gi_so in (site / "gi").glob("_gi*.so"):
         rel = os.path.relpath(lib, gi_so.parent)
         set_runpath(gi_so, f"$ORIGIN/{rel}")
@@ -507,8 +542,9 @@ def open_to_all(appdir: Path) -> None:
 
 
 def bundle(output: Path, python: Path | None, appimagetool: Path | None, check: bool) -> Path:
-    python = python or python_appimage(PYTHON)
-    appimagetool = appimagetool or download(APPIMAGETOOL, cache_dir() / Path(APPIMAGETOOL).name)
+    python = python or pinned(PYTHON_APPIMAGE)
+    appimagetool = appimagetool or pinned(APPIMAGETOOL)
+    runtime = pinned(RUNTIME)
     path = output / name(build_rpm.version())
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
@@ -521,10 +557,11 @@ def bundle(output: Path, python: Path | None, appimagetool: Path | None, check: 
             run_tests(appdir)
         open_to_all(appdir)
         # (sin FUSE, como en un contenedor, la herramienta corre extraída)
-        env = dict(os.environ, ARCH=ARCH, APPIMAGE_EXTRACT_AND_RUN="1")
+        env = clean_env(ARCH=ARCH, APPIMAGE_EXTRACT_AND_RUN="1")
         tmp_out = path.with_name(path.name + ".tmp")
-        subprocess.run([str(appimagetool.resolve()), "--no-appstream", "--comp", "zstd", str(appdir),
-                        str(tmp_out)], check=True, env=env, stdout=subprocess.DEVNULL)
+        subprocess.run([str(appimagetool.resolve()), "--no-appstream", "--comp", "zstd",
+                        "--runtime-file", str(runtime), str(appdir), str(tmp_out)],
+                       check=True, env=env, stdout=subprocess.DEVNULL)
     os.replace(tmp_out, path)
     smoke_test(path)
     return path

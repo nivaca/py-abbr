@@ -6,6 +6,17 @@ since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
 ## Unreleased
 
+- **The AppImage is built from pinned parts.** `tools/bundle-appimage.py`
+  downloads the Python AppImage (3.14.9), appimagetool (1.9.1) and its
+  runtime (20251108) at fixed versions, each checked against its SHA-256
+  before it runs, and the Ubuntu image of the compilation by its digest;
+  appimagetool gets the runtime with `--runtime-file`, where it fetched
+  the "continuous" one each time. No GitHub API and no token any more.
+  The compiled libraries are copied with their links as links, and one
+  that leads out of their folder stops the build. The tests, the builds
+  and the containers of `tools/release.py` run without tokens in their
+  environment (`build_env`); only Copr, the push, GitHub and Zenodo get
+  them.
 - `tools/release.py` tags and pushes the commit it built and tested, by
   its hash (`HASH:refs/heads/main`), and stops if HEAD moved or files
   changed meanwhile (a new file too, which the packages would carry);

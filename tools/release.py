@@ -81,9 +81,21 @@ COPR = "nivaca/py-abbr"
 TAGGER = ("-c", "user.email=nivaca@fastmail.com")
 
 
-def sh(*cmd: str, check: bool = True, capture: bool = False) -> subprocess.CompletedProcess:
+SECRET_RE = re.compile(r"TOKEN|SECRET|PASSWORD|PASSWD", re.I)
+
+
+def build_env(env=None) -> dict:
+    """env (the process's) without tokens: the tests, the builds and the containers run
+    in it. Only the steps that publish (Copr, the push, GitHub, Zenodo) get them."""
+    return {k: v for k, v in (os.environ if env is None else env).items()
+            if not SECRET_RE.search(k)}
+
+
+def sh(*cmd: str, check: bool = True, capture: bool = False,
+       secrets: bool = False) -> subprocess.CompletedProcess:
     print("+", shlex.join(cmd), flush=True)
-    return subprocess.run(cmd, cwd=ROOT, check=check, text=True, capture_output=capture)
+    return subprocess.run(cmd, cwd=ROOT, check=check, text=True, capture_output=capture,
+                          env=None if secrets else build_env())
 
 
 def read(*cmd: str) -> str:
@@ -203,7 +215,7 @@ class Release:
     def tests_without_qt(self) -> None:
         print("+ PY_ABBR_QT=none tools/test.py", flush=True)
         subprocess.run([sys.executable, "tools/test.py"], cwd=ROOT, check=True,
-                       env={**os.environ, "PY_ABBR_QT": "none"})
+                       env={**build_env(), "PY_ABBR_QT": "none"})
 
     def gather(self) -> None:
         shutil.rmtree(RELEASE, ignore_errors=True)
@@ -250,7 +262,7 @@ class Release:
         if not self.args.no_zenodo:
             # before anything is public: a signature or a tag that fails here stops it all
             self.step("Zenodo: collect the deposit in build/zenodo/, signed and checked",
-                      lambda: sh(*zenodo, "collect", "--tag", self.tag))
+                      lambda: sh(*zenodo, "collect", "--tag", self.tag, secrets=True))
         # main and the tag together: either both reach GitHub, or neither does
         self.step(f"Push main and {self.tag} to origin (GitHub)", self.push)
         self.step("GitHub: make the release, or replace its files", self.github)
@@ -259,7 +271,8 @@ class Release:
                                                        if self.args.zenodo_draft
                                                        else " and publish it (a new DOI)"),
                       lambda: sh(*zenodo, "upload",
-                                 *([] if self.args.zenodo_draft else ["--publish"])))
+                                 *([] if self.args.zenodo_draft else ["--publish"]),
+                                 secrets=True))
         self.step(f"Delete {RELEASE.relative_to(ROOT)}/ and build/zenodo/ (GitHub and Zenodo "
                   "have them)",
                   lambda: (shutil.rmtree(RELEASE),
@@ -277,7 +290,7 @@ class Release:
         """Send the source RPM built and checked in step "Build, sign and check the RPM"
         (not a new one: that would sign again, and ask for the passphrase again)."""
         srpm = next((ROOT / "build" / "rpm").glob(f"{NAME}-{self.version}-*.src.rpm"))
-        sh("copr-cli", "build", COPR, str(srpm))
+        sh("copr-cli", "build", COPR, str(srpm), secrets=True)
 
     def still_built(self) -> str:
         """The commit that was built, if HEAD is still on it and nothing changed; the
@@ -304,17 +317,19 @@ class Release:
     def push(self) -> None:
         # the commit built, by its hash: not whatever main is when the push comes
         head = self.still_built()
-        sh("git", "push", "--atomic", "origin", f"{head}:refs/heads/main", self.tag)
+        sh("git", "push", "--atomic", "origin", f"{head}:refs/heads/main", self.tag,
+           secrets=True)
 
     def github(self) -> None:
         files = [str(p) for p in self.published()]
         if sh("gh", "release", "view", self.tag, "--repo", GITHUB, check=False,
-              capture=True).returncode == 0:
-            sh("gh", "release", "upload", self.tag, *files, "--clobber", "--repo", GITHUB)
+              capture=True, secrets=True).returncode == 0:
+            sh("gh", "release", "upload", self.tag, *files, "--clobber", "--repo", GITHUB,
+               secrets=True)
         else:
             sh("gh", "release", "create", self.tag, *files, "--repo", GITHUB,
                "--title", f"{NAME} {self.version}", "--notes-file", str(self.notes()),
-               "--verify-tag")
+               "--verify-tag", secrets=True)
 
     # ------------------------------------------------------------ running
 
