@@ -8,8 +8,9 @@ since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
 - `tools/release.py` tags and pushes the commit it built and tested, by
   its hash (`HASH:refs/heads/main`), and stops if HEAD moved or files
-  changed meanwhile; before, it pushed `main` as it was at that moment,
-  with any commit made during the release.
+  changed meanwhile (a new file too, which the packages would carry);
+  before, it pushed `main` as it was at that moment, with any commit made
+  during the release.
 - The clipboard is read up to its limit (`max_size_mb`) and no further:
   `run_quiet` reads wl-paste's output as it comes and stops it past the
   limit, where it read all of it first (a clipboard of GB, or without

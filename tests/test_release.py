@@ -81,6 +81,21 @@ class Steps(unittest.TestCase):
             release.sh, release.read = originals
         self.assertEqual(sent, [])
 
+    def test_a_new_file_stops_it(self):
+        """A file that appeared during the build went into the packages (they take the
+        untracked files too, for --working-tree): nothing is tagged."""
+        r = release.Release(args(publish=True, no_copr=True, no_zenodo=True))
+        r.publish()
+        r.head = "1234abcd" * 5
+        originals = release.sh, release.read
+        release.sh = lambda *cmd, **kw: self.fail(f"ran {cmd}")
+        release.read = lambda *cmd: r.head if cmd[-1] == "HEAD" else "?? secret-notes.txt"
+        try:
+            with self.assertRaises(SystemExit):
+                dict(r.steps)[next(s for s, _ in r.steps if s.startswith("Tag"))]()
+        finally:
+            release.sh, release.read = originals
+
 
 class Notes(unittest.TestCase):
     def test_notes_of_a_version(self):
