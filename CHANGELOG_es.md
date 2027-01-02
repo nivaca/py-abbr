@@ -7,8 +7,7 @@ Las versiones publicadas están en
 
 ## 4.13.1 — 2027-01-01
 
-- La documentación, revisada en español y en inglés: redacción más llana, y
-  comillas “ ” en español.
+- La documentación, revisada en español y en inglés: redacción más llana.
 
 ## 4.13.0 — 2026-12-31
 

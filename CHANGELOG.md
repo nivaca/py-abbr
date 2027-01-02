@@ -7,7 +7,7 @@ since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 ## 4.13.1 — 2027-01-01
 
 - The documentation was revised, in English and in Spanish: plainer wording,
-  no contractions, and curly quotes in the Spanish.
+  British spelling and no contractions.
 
 ## 4.13.0 — 2026-12-31
 
