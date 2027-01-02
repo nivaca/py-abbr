@@ -131,21 +131,20 @@ one to show or hide its window.  This command is what the user gives a
 global shortcut, because on Wayland a program cannot register one by
 itself.
 
-Later I changed two things after using it.  The window showed the full
-list as soon as it opened, which was more than needed; now it is only
-the search line, as KRunner, and the results open below it when one
-writes.  And its tray icon was the clipboard of the theme, so it looked
-like a clipboard manager, which it is not; now the program draws its own
-icon, a small key with "ab" and three dots, in the text color of the
-theme, like the other monochrome icons of the tray; the menu entry has
-the same key, white with dark letters, so it is seen on any menu.  The
-settings dialog also got a tab for the window, with its own table in the
-file: the font, the colors, the size, the preview, closing when another
-window gets the focus, the tray icon and the start with the session.
-The window follows the file, so a change is seen as soon as it is saved.
-For the dark and light colors I gave the window a palette of its own,
-because asking Qt for a color scheme is only a wish that the theme of
-the desktop can ignore.
+Later I changed two things after using it.  The window showed the full list
+as soon as it opened, which was more than needed; now it is only the search
+line, as KRunner, and the results open below it when one writes.  And its
+tray icon was the clipboard of the theme, so it looked like a clipboard
+manager, which it is not; now the program draws its own icon, a small key
+with "ab" and three dots, in the text colour of the theme, like the other
+monochrome icons of the tray; the menu entry has the same key, white with
+dark letters, so it is seen on any menu.  The settings dialog also got a tab
+for the window, with its own table in the file: the font, the colours, the
+size, the preview, closing when another window gets the focus, the tray icon
+and the start with the session.  The window follows the file, so a change is
+seen as soon as it is saved.  For the dark and light colours I gave the
+window a palette of its own, because asking Qt for a colour scheme is only a
+wish that the theme of the desktop can ignore.
 
 Two problems came here.  The engine uses GLib for its timers and
 threads, and the window uses Qt; fortunately, on Linux Qt's event loop
@@ -162,7 +161,7 @@ other desktops the program finds the focused window with `xprop` on X11;
 on GNOME with Wayland nobody can tell this, so there it always pastes
 with Ctrl+V.
 
-6. Faster, and reorganized
+6. Faster, and reorganised
 --------------------------
 
 Before changing anything, I measured.  A query took less than 15
@@ -173,38 +172,38 @@ milliseconds.  The command of the shortcut took 100 milliseconds when
 the window was already running, because it loaded Qt and the engine only
 to send one D-Bus message; now it loads only D-Bus and takes about 35.
 
-I also used this moment to reorganize the code.  `krunner_abbr.py` was a
+I also used this moment to reorganise the code.  `krunner_abbr.py` was a
 façade that imported everything with `*`, and the other modules used its
-names as `k.something`; now each module imports what it needs from where
-it is defined, and `krunner_abbr.py` is only the command line.  The
-results of the engine are a named type instead of tuples read by
-position, and the window has its own module.
+names as `k.something`; now each module imports what it needs from where it
+is defined, and `krunner_abbr.py` is only the command line.  The results of
+the engine are a named type instead of tuples read by position, and the
+window has its own module.
 
 7. Signed releases
 ------------------
 
-The version 3.0.0 is the first one with signed packages, as in my other
+Version 3.0.0 is the first one with signed packages, as in my other
 projects.  `build_rpm.py` always signs the RPM with the project's key and
 checks it as `dnf` would, in an RPM database of its own that has only the
 public key, `packaging/RPM-GPG-KEY-krunner-abbr`.  `tools/release.py` runs
-the tests, builds the RPM, the ZIP and the source, signs each of them
-with a detached signature, writes `SHA256SUMS` and signs it, and checks
-every signature with only the published key.  With `--publish` it also
-makes the signed tag and the releases on GitHub and on Codeberg (there
-through its API).  Since 4.0.1 it also sends the source package to Copr,
-which builds it for Fedora 44, 45 and Rawhide, so the program installs
-and updates with `dnf`.  The first build there failed and taught me
-something: Copr has no Qt, and one test of the window used a Qt name in
-a default argument, which Python reads even when the test is skipped.
-Now the tests also run, before each release, with Qt blocked.
+the tests, builds the RPM, the ZIP and the source, signs each of them with a
+detached signature, writes `SHA256SUMS` and signs it, and checks every
+signature with only the published key.  With `--publish` it also makes the
+signed tag and the releases on GitHub and on Codeberg (there through its
+API).  Since 4.0.1 it also sends the source package to Copr, which builds it
+for Fedora 44, 45 and Rawhide, so the program installs and updates with
+`dnf`.  The first build there failed and taught me something: Copr has no
+Qt, and one test of the window used a Qt name in a default argument, which
+Python reads even when the test is skipped.  Now the tests also run, before
+each release, with Qt blocked.
 
 The RPM required Plasma until then.  Now that the window works on other
-desktops, this was the only thing that stopped installing it on GNOME,
-so I removed it: without KRunner, the two files of the plugin are simply
-not used.  The package recommends PyQt6 or PySide6, and `kdialog` only
-when Plasma is installed.  I thought about dividing it in two packages,
-one for KRunner and one for the window, but one package is simpler, and
-the users of the version 2 get the update without any change.
+desktops, this was the only thing that stopped installing it on GNOME, so I
+removed it: without KRunner, the two files of the plugin are simply not
+used.  The package recommends PyQt6 or PySide6, and `kdialog` only when
+Plasma is installed.  I thought about dividing it in two packages, one for
+KRunner and one for the window, but one package is simpler, and the users of
+version 2 get the update without any change.
 
 8. A new name
 -------------
@@ -341,18 +340,17 @@ was deposited by hand, from the files of its GitHub release; from then on
 13. Replacing Klipper with one command
 -------------------------------------
 
-Turning Klipper off by hand took four steps in three places, and I
-wanted the installer to do them.  An RPM can't: it installs as root,
-outside anybody's session.  So the steps went into a command of the
-window, `py-abbr app --replace-klipper`, which `install.sh` offers to
-run, and which the window itself suggests once, in a notification,
-when it sees Klipper on the bus.  The tray entry is changed with
-Plasma's own scripting, through `evaluateScript` on D-Bus, and Meta+V
-through kglobalaccel: Klipper's action loses the key, and a small
-`.desktop` file that runs `py-abbr app --clip` gets it.  On my desktop
-Meta+V was already on such a command, made by hand, so the command
-looks at who has the key and leaves alone one that already opens the
-history; a key that belongs to something else is not taken.
+Turning Klipper off by hand took four steps in three places, and I wanted
+the installer to do them.  An RPM cannot: it installs as root, outside
+anybody's session.  So the steps went into a command of the window,
+`py-abbr app --replace-klipper`, which `install.sh` offers to run, and which
+the window itself suggests once, in a notification, when it sees Klipper on
+the bus.  The tray entry is changed with Plasma's own scripting, through
+`evaluateScript` on D-Bus, and Meta+V through kglobalaccel: Klipper's action
+loses the key, and a small `.desktop` file that runs `py-abbr app --clip`
+gets it.  On my desktop Meta+V was already on such a command, made by hand,
+so the command looks at who has the key and leaves alone one that already
+opens the history; a key that belongs to something else is not taken.
 `--use-klipper` undoes it all.
 
 Checking my own desktop for this, I found that the entry that starts
@@ -379,16 +377,16 @@ desktop: the test support set Qt's platform to offscreen only when the
 variable was empty, and my session sets it to wayland.  Now it always
 sets it.
 
-Then I wanted the list to be more compact, and the window to look as I
-like it.  CopyQ has the most options of this kind among the clipboard
-managers I had read, and clipmenu shows that a list of one line per
-entry is enough.  From them came a new tab, Look, with the font and the
-colors and ten more options: the density of the list, the numbers, the
-icons, alternating rows, the line of keys, the height and the font of
-the preview, the opacity, the corners and the border.  Qt can't set the
-opacity of a window on Wayland, so there KWin does it, in the same
-script that places it; and the round corners are real now, because the
-window is transparent and only its frame is painted.
+Then I wanted the list to be more compact, and the window to look as I like
+it.  CopyQ has the most options of this kind among the clipboard managers I
+had read, and clipmenu shows that a list of one line per entry is enough.
+From them came a new tab, Look, with the font and the colours and ten more
+options: the density of the list, the numbers, the icons, alternating rows,
+the line of keys, the height and the font of the preview, the opacity, the
+corners and the border.  Qt cannot set the opacity of a window on Wayland,
+so there KWin does it, in the same script that places it; and the round
+corners are real now, because the window is transparent and only its frame
+is painted.
 
 15. Searching, groups, shortcuts and a first start
 --------------------------------------------------
@@ -425,12 +423,12 @@ others that run the same command, so that only one has it.  A key that
 another program has is never taken.
 
 The fourth is a small dialog for the first start, as espanso has: the
-shortcut, starting with the session and, in Plasma, replacing Klipper.
-It appears only for someone who never used py-abbr (there is no file of
-uses yet), so the people who update don't see it.  At first it offered
-Klipper's replacement only when the configuration did not say "own";
-but "own" is the default, so it never offered it, and the right test is
-whether Klipper is running.
+shortcut, starting with the session and, in Plasma, replacing Klipper.  It
+appears only for someone who never used py-abbr (there is no file of uses
+yet), so the people who update do not see it.  At first it offered Klipper's
+replacement only when the configuration did not say "own"; but "own" is the
+default, so it never offered it, and the right test is whether Klipper is
+running.
 
 The fifth is dragging a result out of the window, as CopyQ does: the
 text, formatted text for the formatted abbreviations, a link for the
@@ -681,19 +679,19 @@ abbreviations, and, as a backup does, it is written only when I save.
 23. A softer window
 ------------------
 
-The window still popped in at once, and had no shadow, as frameless
-windows don't get one from KWin.  Both are now drawn by py-abbr itself,
-so they are the same on Wayland and X11.  The shadow is a few rings of
-faint black in a transparent margin around the box; a blurred shadow
-effect of Qt would have been redrawn at every key.  The fade changes the
-opacity of the box, and lowers it a few pixels, for 0.15 s, and the
-effect is taken away when it ends, so typing costs nothing more.  It
-follows the speed of Plasma's animations, and is not there when they
-are off.  Esc, the shortcut and a click elsewhere fade the window out;
-closing to paste is still at once, because the other window must have
-the focus back before the keys of pasting arrive.  The search line got a
-magnifier and a shorter hint, and the box a little more room inside.
-Both the shadow and the fade can be turned off in the tab Look.
+The window still popped in at once, and had no shadow, as frameless windows
+do not get one from KWin.  Both are now drawn by py-abbr itself, so they are
+the same on Wayland and X11.  The shadow is a few rings of faint black in a
+transparent margin around the box; a blurred shadow effect of Qt would have
+been redrawn at every key.  The fade changes the opacity of the box, and
+lowers it a few pixels, for 0.15 s, and the effect is taken away when it
+ends, so typing costs nothing more.  It follows the speed of Plasma's
+animations, and is not there when they are off.  Esc, the shortcut and a
+click elsewhere fade the window out; closing to paste is still at once,
+because the other window must have the focus back before the keys of pasting
+arrive.  The search line got a magnifier and a shorter hint, and the box a
+little more room inside.  Both the shadow and the fade can be turned off in
+the tab Look.
 
 At the same time the window began to show the last ten abbreviations
 used when it opens, not five, and to have room for ten results, not
@@ -738,15 +736,14 @@ last 100 searches after which a result was chosen, and Ctrl+Up brings
 them back, only those that contain what is in the line: the arrows
 alone already move in the list.
 
-The fifth was the largest.  An abbreviation with `{cmd:…}` ran its
-command on every key, and the window waited for it, up to two seconds.
-Albert computes its slow results in other threads.  Now the window does
-the same: the row says "Running…", the command runs in a pool of two
-threads, and when it ends the search is made again, if the row is
-still on the screen, with what it gave kept for ten seconds.  KRunner
-asks once for each query and waits for the answer, so there the
-command still runs at once.  A test with a command that sleeps 0.4
-seconds checks that typing doesn't wait for it.
+The fifth was the largest.  An abbreviation with `{cmd:…}` ran its command
+on every key, and the window waited for it, up to two seconds.  Albert
+computes its slow results in other threads.  Now the window does the same:
+the row says "Running…", the command runs in a pool of two threads, and when
+it ends the search is made again, if the row is still on the screen, with
+what it gave kept for ten seconds.  KRunner asks once for each query and
+waits for the answer, so there the command still runs at once.  A test with
+a command that sleeps 0.4 seconds checks that typing does not wait for it.
 
 The suggestions for the examples, sent from the settings dialog, arrive
 as GitHub issues, and copying each one by hand into `abbreviations.toml`
@@ -788,15 +785,15 @@ like "smile" did not find "smiling", so a final "e" is dropped from
 words of four letters or more.  Without CLDR, the English Unicode
 names of the emoji blocks, which come with Python, are used instead.
 
-In the window every row had the same icon, a smiley of the theme, so
-now the emoji itself is drawn as the icon.  That showed a bigger
-problem: on my computer the emoji were not drawn at all, neither there
-nor in the titles.  The PyQt6 installed with pip brings its own Qt,
-which cannot draw Fedora's colour emoji font (Noto Color Emoji, now in
-the COLRv1 format), while it draws the same emoji in their text form
-from Noto Emoji.  So the icon is tried in colour first and, when
-nothing comes out, in black and white; a sequence that has no text
-form gives its first emoji (👍 for 👍🏽), and a flag its two letters.
+In the window every row had the same icon, a smiley of the theme, so now the
+emoji itself is drawn as the icon.  That showed a bigger problem: on my
+computer the emoji were not drawn at all, neither there nor in the titles.
+The PyQt6 installed with pip brings its own Qt, which cannot draw Fedora's
+colour emoji font (Noto Color Emoji, now in the COLRv1 format), while it
+draws the same emoji in their text form from Noto Emoji.  So the icon is
+tried in colour first and, when nothing comes out, in black and white; a
+sequence that has no text form gives its first emoji (👍 for 👍🏽), and a flag
+its two letters.
 
 27. A manual, with pictures
 ---------------------------
@@ -1063,11 +1060,11 @@ SHA-256, and the Ubuntu image by its digest; the builds run without
 tokens; and `tools/release.py` pushes the commit it built, not whatever
 `main` is at that moment.
 
-With this release the Flatpak also left the releases.  It took a long
-build for every version, and few people would install a file of it by
-hand instead of the AppImage.  So `tools/release.py` makes it only with
-`--flatpak`, and the README and the manuals tell how to make it from the
-source with `tools/bundle-flatpak.py`.  This is release 4.13.0.
+With this release the Flatpak also left the releases.  It took a long build
+for every version, and few people would install a file of it by hand instead
+of the AppImage.  So `tools/release.py` makes it only with `--flatpak`, and
+the README and the manuals tell how to make it from the source with
+`tools/bundle-flatpak.py`.  This is release 4.13.1.
 
 Testing
 -------
@@ -1077,30 +1074,30 @@ templates (arguments, clipboard, questions, cursor), the matching of a
 query, the engine (results, copying, pasting with the keys of a terminal,
 and that the clipboard is read only once), the options of the window
 (checked, and applied at once), the colour themes (complete, readable,
-applied and undone), the move of the old folders, that the
-answers of the
-KRunner service can be sent by D-Bus, the window and the settings dialog
-and the form (without a screen), the command line and the help pages, and how commands go to the system from a Flatpak, and the files that the
-install script writes, and since the audit the cases of stage 36: hostile
-imports, callers on D-Bus that are not KRunner, the modes of the private
-files, long texts and huge pictures, and the pins of the downloads.
-They use a copy of the example configuration and a fake desktop, so they
-never touch the real clipboard.  `tools/test.py` runs them all at the
-same time, each file in a process of its own, in about one second, and
-the RPM runs them too when it is built.  Some go round on purpose:
-every option and every field of an abbreviation is set in the settings
-dialog, saved and read again, and the steps of `tools/release.py` are
-checked to keep their order without publishing anything.  So do the AppImage and the
-Flatpak, each with its own Python and libraries, before they are packed;
-then each package is run once more with an empty home folder.  The
-AppImage was also run on a fresh Ubuntu 24.04, in a container, until
-its window opened.
+applied and undone), the move of the old folders, that the answers of the
+KRunner service can be sent by D-Bus, the window and the settings dialog and
+the form (without a screen), the command line and the help pages, and how
+commands go to the system from a Flatpak, and the files that the install
+script writes, and since the audit the cases of stage 36: hostile imports,
+callers on D-Bus that are not KRunner, the modes of the private files, long
+texts and huge pictures, and the pins of the downloads.  They use a copy of
+the example configuration and a fake desktop, so they never touch the real
+clipboard.  `tools/test.py` runs them all at the same time, each file in a
+process of its own, in about one second, and the RPM runs them too when it
+is built.  Some go round on purpose: every option and every field of an
+abbreviation is set in the settings dialog, saved and read again, and the
+steps of `tools/release.py` are checked to keep their order without
+publishing anything.  So do the AppImage and the Flatpak, each with its own
+Python and libraries, before they are packed; then each package is run once
+more with an empty home folder.  The AppImage was also run on a fresh Ubuntu
+24.04, in a container, until its window opened.
 
-Other things were checked by hand or with small scripts: the old and the
-new runner gave the same answers for the same queries, the help pages
-were equal before and after the reorganization, the real runner answered
-KRunner's queries by D-Bus after each change, the single copy of the
-window was tried through D-Bus without a screen, and the scripts
-`install.py` and `uninstall.py` were run in temporary folders, next to the
-old shell scripts, also as the AppImage runs them.  The program now has
-146 files, around 35,400 lines, 23,000 of them in Python (and the two manuals, 5,600 lines of LaTeX).
+Other things were checked by hand or with small scripts: the old and the new
+runner gave the same answers for the same queries, the help pages were equal
+before and after the reorganisation, the real runner answered KRunner's
+queries by D-Bus after each change, the single copy of the window was tried
+through D-Bus without a screen, and the scripts `install.py` and
+`uninstall.py` were run in temporary folders, next to the old shell scripts,
+also as the AppImage runs them.  The program now has 146 files, around
+35,400 lines, 23,000 of them in Python (and the two manuals, 5,600 lines of
+LaTeX).

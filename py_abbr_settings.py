@@ -417,7 +417,7 @@ class SettingsDialog(QDialog):
         form.addRow("Notifications:", self.notify_check)
         self._tip(form,
             "Abbreviations computed on Enter, and errors, always notify, since their "
-            "result isn't shown in KRunner or in the window.")
+            "result is not shown in KRunner or in the window.")
 
         self.rank_check = QCheckBox("Rank abbreviations you use often and recently higher")
         form.addRow("Ranking:", self.rank_check)

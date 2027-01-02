@@ -4,6 +4,11 @@ All notable changes to py-abbr, called krunner-abbr until 3.0.0. The
 releases are on [GitHub](https://github.com/nivaca/py-abbr/releases) and,
 since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
+## 4.13.1 — 2027-01-01
+
+- The documentation was revised, in English and in Spanish: plainer wording,
+  no contractions, and curly quotes in the Spanish.
+
 ## 4.13.0 — 2026-12-31
 
 - **No Flatpak in the releases** any more (4.12.2 has the last one):
@@ -213,7 +218,7 @@ since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 - The clipboard history closes its database connections, adds its new
   columns once per process (two processes at once no longer clash), and
   deletes the picture files no entry uses any more (left by a save cut
-  short) when it starts. On X11 its helper doesn't send pictures bigger
+  short) when it starts. On X11 its helper does not send pictures bigger
   than `max_size_mb`.
 - The window frees each right-click menu, keeps at most 300 icons, and
   drops expired command results; the settings dialog measures the widest
@@ -323,18 +328,17 @@ since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
 ## 4.7.0 — 2026-12-02
 
-- **Emoji by name.** `emoji star` lists ⭐, 🌟, 🌠 and the other emoji
-  whose name or keywords have the words typed; Enter copies one. The
-  names are Unicode's (CLDR, from Fedora's `cldr-emoji-annotation`,
-  now recommended by the package), in English, in the language of the
-  interface, and in those of the new setting `emoji_languages`
-  (`["es"]`: `emoji estrella`); accents don't matter. Skin tones appear
-  only when a word asks for them (`emoji thumbs up medium`), and flags
-  by their country (`emoji flag colombia`). Ordinary symbols are left
-  to `char`. In KRunner too. In the window each row shows its emoji
-  large, as its icon; where Qt cannot draw the colour emoji font (the
-  PyQt6 installed with pip), it is drawn in black and white, and a flag
-  as its country code.
+- **Emoji by name.** `emoji star` lists ⭐, 🌟, 🌠 and the other emoji whose
+  name or keywords have the words typed; Enter copies one. The names are
+  Unicode's (CLDR, from Fedora's `cldr-emoji-annotation`, now recommended by
+  the package), in English, in the language of the interface, and in those
+  of the new setting `emoji_languages` (`["es"]`: `emoji estrella`); accents
+  do not matter. Skin tones appear only when a word asks for them
+  (`emoji thumbs up medium`), and flags by their country
+  (`emoji flag colombia`). Ordinary symbols are left to `char`. In KRunner
+  too. In the window each row shows its emoji large, as its icon; where Qt
+  cannot draw the colour emoji font (the PyQt6 installed with pip), it is
+  drawn in black and white, and a flag as its country code.
 
 ## 4.6.1 — 2026-12-02
 
@@ -365,10 +369,10 @@ since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
   what you typed before choosing a result, only those that contain what
   is in the line. The last 100 are kept in
   `~/.local/state/py-abbr/searches.json`.
-- **Commands don't stop the window.** In the window, an abbreviation
-  with `{cmd:…}` is computed in another thread: its row says
-  "Running…" and fills in when the command ends, and you can go on
-  typing. KRunner computes it as before.
+- **Commands do not stop the window.** In the window, an abbreviation with
+  `{cmd:…}` is computed in another thread: its row says "Running…" and fills
+  in when the command ends, and you can go on typing. KRunner computes it as
+  before.
 - **Three more examples:** `GPL` (the SPDX identifier of the GPL 3 or
   later), `gclone` (`git clone --depth=1` of the address on the
   clipboard) and `c&p` ("commit and push").
@@ -393,11 +397,11 @@ since 4.2.0, on [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
 - **Seventeen more colour themes**, from the themes of Doom Emacs
   (doom-themes): Doom One and One Light, Vibrant, Dracula, Gruvbox and
-  Gruvbox Light, Tokyo Night, Palenight, Material, Zenburn, Nord Light
-  and Tomorrow Day, Nord Aurora, Ayu Dark, Mirage and Light, and
-  Moonlight. Their colours are those of doom-themes; all of them
-  pass the same test of contrast as the others. They are in the menu
-  Colors of the tab Look, after a line, and in `color_scheme`.
+  Gruvbox Light, Tokyo Night, Palenight, Material, Zenburn, Nord Light and
+  Tomorrow Day, Nord Aurora, Ayu Dark, Mirage and Light, and Moonlight.
+  Their colours are those of doom-themes; all of them pass the same test of
+  contrast as the others. They are in the menu Colors of the tab Look,
+  after a line, and in `color_scheme`.
 - **The window fits what it shows.** The list is as tall as its results
   (up to `rows`), and the preview as its text (up to `preview_lines`).
 - **A shorter line of keys.** It shows the keys of the chosen result, and
@@ -579,9 +583,9 @@ GPaste (docs/THIRD-PARTY.md).
   the results shows the keys of now.
 - **Paste delay**: how long the window waits after closing before it
   pastes, `paste_delay` in `[window]`, 0.5 seconds by default.
-- **Centred window**: `center` in `[window]` opens it in the middle of
-  the screen instead of the upper part. On Plasma with Wayland, where a
-  program can not place its windows, a small KWin script places it.
+- **Centred window**: `center` in `[window]` opens it in the middle of the
+  screen instead of the upper part. On Plasma with Wayland, where a program
+  can not place its windows, a small KWin script places it.
 - **More in the window**: Alt+1 … Alt+9 copy the result with that
   number; Ctrl+C copies and leaves the window open (with text selected
   in the line, it copies that text); Ctrl+N makes a new abbreviation,

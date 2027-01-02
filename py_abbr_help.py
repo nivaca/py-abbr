@@ -230,7 +230,7 @@ RECIPES = [
 ]
 
 FAQ = [
-    ("I don't see the result in KRunner, only a description.",
+    ("I do not see the result in KRunner, only a description.",
      "The abbreviation asks something ({ask}, {choose}…) or has lazy = true. It is computed "
      "when you press Enter, and a notification shows the result."),
     ("My command works in the terminal but not here.",
@@ -467,7 +467,7 @@ def help_page(cfg) -> str:
 <a href="#problems">Problems</a>
 <a href="list.html">All abbreviations →</a></nav>"""
     keyword = (f"Your keyword is {c(cfg.prefix)}." if cfg.prefix else
-               "You don't use a keyword, so the abbreviations match directly.")
+               "You do not use a keyword, so the abbreviations match directly.")
     usage = toc + f"""
 <h2 id="using">First steps</h2>
 <p>Open KRunner (Alt+Space) and write the keyword and an abbreviation, for example
@@ -481,7 +481,7 @@ clipboard. {keyword} The names are not case-sensitive.</p>
       ", and then the names with your letters in order (" + t("mcrns") + " finds macrons)"
       if cfg.fuzzy else ""}.</li>
   <li>The text after the abbreviation is its argument: {t("upper hello")} gives
-      <code>HELLO</code>. When you don't write anything, most of them take the clipboard.</li>
+      <code>HELLO</code>. When you do not write anything, most of them take the clipboard.</li>
   <li>Enter copies the result. With {c("|paste")} at the end, {t("isod|paste")}, it also
       pastes it in the window where you were (see <a href="#pasting">pasting</a>).</li>
   <li>Every result has buttons (with the mouse, or Tab and the arrow keys):
@@ -500,7 +500,7 @@ the button <b>Add</b>). Here the same with the file, so you see what happens ins
       if you have it, to open the folder.)</li>
   <li>Under {c("[abbr]")}, before the first {c("[abbr.something]")} table, add a line:
       <pre class="snippet">hi = "Hello, how are you?"</pre>
-      Save. You don't need to restart anything.</li>
+      Save. You do not need to restart anything.</li>
   <li>In KRunner write {t("hi")}. The result is there already, press Enter and paste
       it where you want.</li>
   <li>Now something that changes every time. A placeholder between braces:
@@ -527,7 +527,7 @@ answers to the questions are invented). Most of them are in the example file too
 {"".join(recipe_html(cfg, r) for r in RECIPES)}
 
 <h2 id="commands">Built-in commands</h2>
-<p>These work always, also if you don't use a keyword.</p>
+<p>These work always, also if you do not use a keyword.</p>
 <div class="scroll"><table>
 <tr><th>You write</th><th>What happens</th></tr>
 <tr><td class=nowrap>{b("settings")}</td><td>Opens the settings dialog.</td></tr>
@@ -837,7 +837,7 @@ them converted, and with {c("--write")} they are added to your file.</p>
   <li><b>{c("{selection}")} gives the old text of KRunner.</b> KRunner can select the previous
       search when it opens. Select your text again, or tell KRunner to not keep the last search.</li>
   <li><b>An abbreviation is slow.</b> Its commands run on every key, with a limit of
-      {cfg.cmd_timeout} seconds; the window runs them aside and doesn't wait, but KRunner
+      {cfg.cmd_timeout} seconds; the window runs them aside and does not wait, but KRunner
       does. Put {c("lazy = true")} for slow ones.</li>
   <li><b>A change in the code has no effect.</b> Stop the runner with
       {c("pkill -f py_abbr.py")}; it starts again on the next query.</li>

@@ -953,7 +953,7 @@ class Launcher(QWidget):
             return False
         payload = self.engine.drag_payload(result.id)
         if payload is None:  # nothing yet (computed on Enter) or a hint
-            self.flash(tr("This result can't be dragged: press Enter"))
+            self.flash(tr("This result cannot be dragged: press Enter"))
             return False
         drag = QDrag(self.list)
         drag.setMimeData(mime_of(payload))

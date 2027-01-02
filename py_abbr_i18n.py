@@ -261,7 +261,7 @@ ES = {
         "guarda (códigos de un solo uso, números de tarjeta).",
     "optional programs, e.g. kate org.kde.kile": "programas opcionales, p. ej. kate org.kde.kile",
     "Shortcut:": "Atajo:", "Shortcut": "Atajo", "Clear": "Borrar",
-    "This result can't be dragged: press Enter":
+    "This result cannot be dragged: press Enter":
         "Este resultado no se puede arrastrar: pulse Intro",
     "Pause History": "Pausar el historial", "Resume History": "Reanudar el historial",
     "For 5 Minutes": "Durante 5 minutos", "For an Hour": "Durante una hora",
@@ -458,7 +458,7 @@ ES = {
         "tecla que coincide, así que conviene que sean rápidas.",
     "Show a notification after copying": "Mostrar una notificación después de copiar",
     "Notifications:": "Notificaciones:",
-    "Abbreviations computed on Enter, and errors, always notify, since their result isn't "
+    "Abbreviations computed on Enter, and errors, always notify, since their result is not "
     "shown in KRunner or in the window.":
         "Las abreviaturas que se calculan con Intro, y los errores, avisan siempre, porque su "
         "resultado no se ve en KRunner ni en la ventana.",

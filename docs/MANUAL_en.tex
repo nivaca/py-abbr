@@ -1,4 +1,4 @@
-\newcommand*{\version}{4.13.0}
+\newcommand*{\version}{4.13.1}
 
 \documentclass[12pt,
               article,
@@ -387,8 +387,8 @@ and later). The programs that py-abbr only calls (\texttt{wl-clipboard},
 system. Put the file in a folder where it can stay, and install it:
 
 \begin{verbatim}
-$ chmod +x py-abbr-4.13.0-x86_64.AppImage
-$ ./py-abbr-4.13.0-x86_64.AppImage install
+$ chmod +x py-abbr-4.13.1-x86_64.AppImage
+$ ./py-abbr-4.13.1-x86_64.AppImage install
 \end{verbatim}
 
 \noindent\texttt{install} does what \texttt{./install.py} does
@@ -419,7 +419,7 @@ out). It uses the runtime
 installs from there by itself:
 
 \begin{verbatim}
-$ flatpak install --user py-abbr-4.13.0-x86_64.flatpak
+$ flatpak install --user py-abbr-4.13.1-x86_64.flatpak
 \end{verbatim}
 
 \noindent Then py-abbr is in the application menu and KRunner finds it.
@@ -763,7 +763,7 @@ document, a mail, the browser (an abbreviation with \texttt{action =
 "open"} is dropped as a link), or a picture of the history to the file
 manager. Formatted abbreviations are dropped formatted, where the program
 takes it. The abbreviations that ask something, or that run on
-\key{Enter}, can't be dragged, because they have no result yet.
+\key{Enter}, cannot be dragged, because they have no result yet.
 
 \index{moving the window}\index{alt+click@\key{Alt}+click}%
 The window has no title bar. \key{Alt}+click and drag, anywhere on it,
@@ -847,7 +847,7 @@ copied.
 After each copy a small desktop notification shows what was copied. You
 can turn this off with \texttt{notify = false}. The abbreviations that
 are computed only on \key{Enter}, and the errors, always show a
-notification, because you don't see their result before.
+notification, because you do not see their result before.
 
 \subsection{How the paste is done}
 
@@ -1084,7 +1084,7 @@ the next one.
 \label{sec:clipboard}
 
 \index{clipboard history}%
-py-abbr keeps its own history of what you copy, so you don't need
+py-abbr keeps its own history of what you copy, so you do not need
 Klipper or any other clipboard manager. It keeps text and pictures, and
 also, if you want, what you only select (the primary selection). Write
 \texttt{clip} in the window to see it (\texttt{ex clip} in KRunner), with
@@ -1243,7 +1243,7 @@ history, as before.
 Everything is in \path{~/.config/py-abbr/abbreviations.toml}, in TOML
 format (\url{https://toml.io}). It can be written by hand or with the
 settings dialog (section~\ref{sec:settings}). The runner reads it again
-by itself after each change, from the next key you press, so you don't
+by itself after each change, from the next key you press, so you do not
 need to restart anything. If the file has an error, py-abbr keeps the last
 good version, and the error appears in the settings dialog and in the
 logs.
@@ -1664,7 +1664,7 @@ Filter & What it does\\
 ligatures, macrons, breves and diaereses out (\textit{poëta}
 \textrightarrow{} \textit{poeta}), v \textrightarrow{} u and j
 \textrightarrow{} i. The opposite (ae \textrightarrow{} æ) is not offered,
-because it can't be done well: \textit{poeta}, \textit{aer}.\\
+because it cannot be done well: \textit{poeta}, \textit{aer}.\\
 \texttt{vtou}, \texttt{jtoi} & Only v \textrightarrow{} u, or only j
 \textrightarrow{} i.\\
 \bottomrule
@@ -1742,7 +1742,7 @@ after the answer.
 The text leaves your computer only when you press \key{Enter}. While you
 write, KRunner, the window and fcitx5 show only the description (and
 \enquote{press Enter to ask Claude}), and the help and list pages never
-send anything. Don't use it with texts that must not leave your computer.
+send anything. Do not use it with texts that must not leave your computer.
 
 \subsection{Two ways to reach Claude}
 
@@ -2168,7 +2168,7 @@ Formatted text always uses the font of the window.\\
 \texttt{shadow} & \texttt{true} & A soft shadow around the window.\\
 \texttt{animate} & \texttt{true} & The window fades in when it opens and
 out when it closes, in about 0.15~s. It follows the speed of Plasma's
-animations, and doesn't move when they are turned off. Closing to paste
+animations, and does not move when they are turned off. Closing to paste
 is always at once.\\
 \bottomrule
 \end{longtable}
@@ -2449,7 +2449,7 @@ off removes the file and the add-on. Some more things to know:
   \texttt{gpl}).
 \item In the file go only the abbreviations that are always the same
   (also one that includes another fixed one with \ph{abbr:\ldots}), and
-  their aliases; names with spaces don't go. The add-on gives the rest.
+  their aliases; names with spaces do not go. The add-on gives the rest.
 \item fcitx5 waits for py-abbr's answer at each key, at most 0.3
   seconds: a \ph{cmd:\ldots} slower than that gives nothing in Quick
   Phrase (mark it \texttt{lazy = true}, and it runs when chosen).
@@ -2764,7 +2764,7 @@ history (\key{Meta+V}) are those you give in Plasma or in your desktop
   last search.
 \item[A command is slow.] Commands run on each key you press, with a
   limit of \texttt{cmd\_timeout} seconds. The window runs them aside and
-  doesn't wait; KRunner does. For slow ones, such as downloads, put
+  does not wait; KRunner does. For slow ones, such as downloads, put
   \texttt{lazy = true}.
 \item[Changes in the code are not used.] The runner keeps running; stop
   it with \texttt{pkill -f py\_abbr.py} and it starts again on the next

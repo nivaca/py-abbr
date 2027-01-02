@@ -5,6 +5,11 @@ Las versiones publicadas están en
 [GitHub](https://github.com/nivaca/py-abbr/releases) y, desde la 4.2.0, en
 [Zenodo](https://doi.org/10.5281/zenodo.24735541).
 
+## 4.13.1 — 2027-01-01
+
+- La documentación, revisada en español y en inglés: redacción más llana, y
+  comillas “ ” en español.
+
 ## 4.13.0 — 2026-12-31
 
 - **Las versiones ya no traen Flatpak** (el último está en la 4.12.2):
@@ -835,5 +840,5 @@ GPaste (docs/TERCEROS_es.md).
 - Un diálogo de configuración (PySide6), páginas de ayuda y de lista, un
   importador de archivos de espanso, una línea de comandos, e `install.sh`
   y `uninstall.sh`.
-- La palabra clave por defecto es `ex` (antes era `abbr`).
+- La palabra clave por omisión es `ex` (antes era `abbr`).
 - GPL-3.0-or-later.

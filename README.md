@@ -27,14 +27,13 @@ come from there, but it is general.
 and of each tab of the settings: [docs/MANUAL_en.pdf](docs/MANUAL_en.pdf) (in Spanish,
 [docs/MANUAL_es.pdf](docs/MANUAL_es.pdf)).
 
-**A new name.** Until the version 3.0.0 it was called krunner-abbr, because at the
-beginning it was only a plugin for KRunner. Since 4.0.0 it is py-abbr. Nothing changes
-for you: the first time it starts, your configuration moves by itself from
-`~/.config/krunner-abbr` to `~/.config/py-abbr` (a link with the old name stays there),
-the RPM py-abbr replaces krunner-abbr when you update, and in KRunner everything is as
-before. The old addresses of the repositories take you to the new ones. If you installed
-it with `install.py`, run it again from the folder (the old registration still works
-until then).
+**A new name.** Until version 3.0.0 it was called krunner-abbr, because at the beginning
+it was only a plugin for KRunner. Since 4.0.0 it is py-abbr. Nothing changes for you: the
+first time it starts, your configuration moves by itself from `~/.config/krunner-abbr` to
+`~/.config/py-abbr` (a link with the old name stays there), the RPM py-abbr replaces
+krunner-abbr when you update, and in KRunner everything is as before. The old addresses
+of the repositories take you to the new ones. If you installed it with `install.py`, run
+it again from the folder (the old registration still works until then).
 
 
 ## Contents
@@ -98,13 +97,14 @@ Optional things, only for some functions:
 
 The script does this:
 
-1. It registers the runner in KRunner (`~/.local/share/krunner/dbusplugins/krunner-abbr.desktop`)
-   and in D-Bus (`~/.local/share/dbus-1/services/io.github.nivaca.AbbrKRunner.service`).
-   D-Bus starts the runner by itself the first time KRunner needs it, so there is nothing
-   to put in autostart. The runner answers only KRunner, Plasma and KWin (by the names
-   they have on the bus): another program could otherwise read your clipboard and its
-   history through it, or run your abbreviations. Since D-Bus runs the code of this folder,
-   `install.py` refuses a folder that other users can write in.
+1. It registers the runner in KRunner
+   (`~/.local/share/krunner/dbusplugins/krunner-abbr.desktop`) and in D-Bus
+   (`~/.local/share/dbus-1/services/io.github.nivaca.AbbrKRunner.service`). D-Bus starts
+   the runner by itself the first time KRunner needs it, so there is nothing to put in
+   autostart. The runner answers only KRunner, Plasma and KWin (by the names they have on
+   the bus): another program could otherwise read your clipboard and its history through
+   it, or run your abbreviations. Since D-Bus runs the code of this folder, `install.py`
+   refuses a folder that other users can write in.
 2. It creates your configuration, `~/.config/py-abbr/abbreviations.toml`, as a copy
    of the example file of the project. If the file exists already, it is never touched,
    also when it is a symbolic link (for example into Dropbox).
@@ -193,12 +193,12 @@ Each release on GitHub has the RPM, a ZIP of the program (unzip it and run
 
 The packages of a release are made with `tools/release.py`: it runs the tests (with the
 Python of the system, without Qt as on Copr, and in the uv environment of `uv.lock`; this
-last one needs the `-devel` packages of the uv section, or `--no-uv`), builds the
-signed RPM, the ZIP, the source and the AppImage (the Flatpak only with `--flatpak`),
-signs them and checks every signature, and keeps the newest ones in `dist/`. With `--publish` it also publishes it, always in this order: the build on Copr first
-(if it fails, nothing else is published), then the signed tag and the release on GitHub,
-and last the deposit on Zenodo (`--no-zenodo` leaves it out). `--dry-run` shows the steps
-first.
+last one needs the `-devel` packages of the uv section, or `--no-uv`), builds the signed
+RPM, the ZIP, the source and the AppImage (the Flatpak only with `--flatpak`), signs them
+and checks every signature, and keeps the newest ones in `dist/`. With `--publish` it
+also publishes it, always in this order: the build on Copr first (if it fails, nothing
+else is published), then the signed tag and the release on GitHub, and last the deposit
+on Zenodo (`--no-zenodo` leaves it out). `--dry-run` shows the steps first.
 
 Every release since 4.2.0 is also kept on Zenodo, with the source and the same signed
 files: [10.5281/zenodo.24735541](https://doi.org/10.5281/zenodo.24735541) (this DOI
@@ -210,13 +210,13 @@ The same is true for the AppImage and the Flatpak: install only one of the four.
 
 ## AppImage and Flatpak
 
-For other Linux systems than Fedora, each release has also an AppImage. Since 4.13.0
-the releases have no Flatpak, but you can make it yourself from the source (see
-[The Flatpak](#the-flatpak)). Both bring Python 3.14, Qt (PyQt6), dbus-python and PyGObject with them, so nothing must
-be installed before. The programs that py-abbr only calls (`wl-clipboard`, `ydotool`,
-`kdialog`, `claude`…) are not inside: they are used from the system, as with the RPM.
-Your configuration is the same one, `~/.config/py-abbr/abbreviations.toml`, with any
-package.
+For other Linux systems than Fedora, each release has also an AppImage. Since 4.13.0 the
+releases have no Flatpak, but you can make it yourself from the source (see [The
+Flatpak](#the-flatpak)). Both bring Python 3.14, Qt (PyQt6), dbus-python and PyGObject
+with them, so nothing must be installed before. The programs that py-abbr only calls
+(`wl-clipboard`, `ydotool`, `kdialog`, `claude`…) are not inside: they are used from the
+system, as with the RPM. Your configuration is the same one,
+`~/.config/py-abbr/abbreviations.toml`, with any package.
 
 ### The AppImage
 
@@ -224,18 +224,18 @@ package.
 (Ubuntu 24.04, Debian 13, Fedora 40 and later). Put it in a folder where it can stay
 (for example `~/Applications`), make it executable, and install it:
 
-    chmod +x py-abbr-4.13.0-x86_64.AppImage
-    ./py-abbr-4.13.0-x86_64.AppImage install
+    chmod +x py-abbr-4.13.1-x86_64.AppImage
+    ./py-abbr-4.13.1-x86_64.AppImage install
 
 `install` does the same as `./install.py` (see above): the runner in KRunner, the window
 in the application menu, the scheme of shortcuts and your configuration, but the files
 it writes run the AppImage. So if you move the AppImage, or you change it for a newer
 version, run `install` again with the new file. Other commands:
 
-    ./py-abbr-4.13.0-x86_64.AppImage app          # the window (also without arguments)
-    ./py-abbr-4.13.0-x86_64.AppImage settings     # the settings dialog
-    ./py-abbr-4.13.0-x86_64.AppImage --list       # the options of py-abbr, as in "Command line"
-    ./py-abbr-4.13.0-x86_64.AppImage uninstall    # removes it; --purge removes also your configuration
+    ./py-abbr-4.13.1-x86_64.AppImage app          # the window (also without arguments)
+    ./py-abbr-4.13.1-x86_64.AppImage settings     # the settings dialog
+    ./py-abbr-4.13.1-x86_64.AppImage --list       # the options of py-abbr, as in "Command line"
+    ./py-abbr-4.13.1-x86_64.AppImage uninstall    # removes it; --purge removes also your configuration
 
 The AppImage is made with `tools/bundle-appimage.py`. It needs `podman` or `docker`,
 because dbus-python and PyGObject are compiled in an Ubuntu 24.04 container.
@@ -252,7 +252,7 @@ the tests inside it (`--no-check` leaves them out). It uses the runtime
 `org.freedesktop.Platform` 26.08 of [Flathub](https://flathub.org), and Flatpak
 installs it from there by itself:
 
-    flatpak install --user py-abbr-4.13.0-x86_64.flatpak
+    flatpak install --user py-abbr-4.13.1-x86_64.flatpak
 
 After this, py-abbr is in the application menu, and KRunner finds it (the KRunner
 service is called `io.github.nivaca.AbbrApp.KRunner` here, because a Flatpak can only
@@ -295,7 +295,7 @@ Open KRunner (Alt+Space or Alt+F2) and write:
 - `ex date iso`: with several words, the abbreviations that have all of them, in any
   order, in the name, the description, the keywords or the text.
 - `ex upper hello world`: the text after the abbreviation is its *argument*. Many
-  abbreviations use it, and when you don't write anything they take the clipboard.
+  abbreviations use it, and when you do not write anything they take the clipboard.
 
 The keyword `ex` can be changed (in the settings, `prefix`). It can be a word, like
 `ex`, or a symbol, like `;`. A word needs a space after it (`ex isod`), a symbol does
@@ -318,9 +318,9 @@ Every result has some buttons (with the mouse, or with Tab and the arrow keys):
   `{date}`. Useful when you want to reuse it somewhere.
 - **Edit this abbreviation**: opens the settings dialog with this abbreviation selected.
 
-After each copy a small desktop notification shows what was copied. You can turn this
-off with `notify = false`. The abbreviations that are computed only on Enter, and the
-errors, always show a notification, because you don't see their result in KRunner.
+After each copy a small desktop notification shows what was copied. You can turn this off
+with `notify = false`. The abbreviations that are computed only on Enter, and the errors,
+always show a notification, because you do not see their result in KRunner.
 
 
 ## Built-in commands
@@ -344,7 +344,7 @@ example `ex |tr` shows `|train`, and `ex |` alone shows every filter. A chain th
 contains `sh(…)` runs only when you press Enter, never while you are writing, so a
 command is never executed half written.
 
-If you don't use any keyword (empty `prefix`), these commands still work with `ex`.
+If you do not use any keyword (empty `prefix`), these commands still work with `ex`.
 
 
 ![`emoji star` in the window: the emoji with their names and keywords](docs/img/emoji_en.png)
@@ -376,11 +376,11 @@ from there. If you prefer the history without them, `erase_after_paste = true` (
 tab General, "Erase from clipboard history after paste") keeps them out. Klipper's history
 is not py-abbr's: it keeps them always.
 
-For pasting, the runner must press Ctrl+V for you in the window that you were using before KRunner. For this it uses the
-"remote control" portal of Plasma, so nothing extra is needed. The first time you paste,
-Plasma asks if the program can control the keyboard: say yes and choose to remember it.
-The permission is saved in `~/.local/state/py-abbr/portal-token`; delete this file
-to be asked again.
+For pasting, the runner must press Ctrl+V for you in the window that you were using
+before KRunner. For this it uses the "remote control" portal of Plasma, so nothing extra
+is needed. The first time you paste, Plasma asks if the program can control the keyboard:
+say yes and choose to remember it. The permission is saved in
+`~/.local/state/py-abbr/portal-token`; delete this file to be asked again.
 
 If the portal does not work (or you said no), the runner tries `ydotool`:
 
@@ -390,9 +390,9 @@ If the portal does not work (or you said no), the runner tries `ydotool`:
 The ydotool service types for any program that can write in its socket, so it is the
 second choice: the portal asks you once, and answers only py-abbr.
 
-`wtype` works in some compositors, but in KWin it normally does not. On X11, also `xdotool` is used. If
-none of them works, the text stays on the clipboard and a notification explains why it
-was not pasted.
+`wtype` works in some compositors, but in KWin it normally does not. On X11, also
+`xdotool` is used. If none of them works, the text stays on the clipboard and a
+notification explains why it was not pasted.
 
 **Terminals.** Most terminals paste with Ctrl+Shift+V, not Ctrl+V. Before pasting, the
 runner asks KWin which window has the focus, and for these programs it uses
@@ -496,8 +496,8 @@ their group, as in KRunner (`group_headers = false` in `[window]` turns the name
 Enter, Ctrl+Enter, Ctrl+C, Alt+T, Alt+E, Ctrl+N and Ctrl+, can be changed in the tab
 **Keys** of the settings dialog. The line under the results shows the keys of now, but
 only the ones for the chosen result, and what Enter does with it ("Enter asks, then
-copies", "Enter opens"); F1 shows all of them. Esc, Tab, F1, the arrows, Ctrl+Up and Ctrl+Down and Alt+1 … Alt+9
-are fixed.
+copies", "Enter opens"); F1 shows all of them. Esc, Tab, F1, the arrows, Ctrl+Up and
+Ctrl+Down and Alt+1 … Alt+9 are fixed.
 
 The window is as tall as what it shows: the list shrinks to its results (up to `rows`),
 and the preview to its text (up to `preview_lines`); it grows downwards, so the search
@@ -505,24 +505,23 @@ line stays where it was. An abbreviation that asks for something first has "…"
 title. When nothing matches, a grey line in the list says what to try.
 
 With the mouse: a click chooses a result, a double click copies it, the middle button
-pastes it, and the right button opens a menu with all these actions. A result can also
-be dragged to another program: to a document, to a mail, to the browser (an abbreviation
+pastes it, and the right button opens a menu with all these actions. A result can also be
+dragged to another program: to a document, to a mail, to the browser (an abbreviation
 with `action = "open"` is dropped as a link), or a picture of the history to the file
 manager. Formatted abbreviations are dropped formatted, where the program takes it. The
-abbreviations that ask something, or that run on Enter, can't be dragged (they have no
-result yet). Alt+click and drag,
-anywhere on the window, moves it (the window has no title bar); the next time it opens,
-it is again in its usual place. The letters you
-typed are in bold in the results, so you see why each one is there. For abbreviations
-with `format = "markdown"` or `"html"`, the preview shows the text formatted, as it
-will be pasted.
+abbreviations that ask something, or that run on Enter, cannot be dragged (they have no
+result yet). Alt+click and drag, anywhere on the window, moves it (the window has no
+title bar); the next time it opens, it is again in its usual place. The letters you typed
+are in bold in the results, so you see why each one is there. For abbreviations with
+`format = "markdown"` or `"html"`, the preview shows the text formatted, as it will be
+pasted.
 
-The program stays running in the background, so the window opens fast. If the desktop
-has a system tray, there is an icon with a menu (open, settings, help, the list of
+The program stays running in the background, so the window opens fast. If the desktop has
+a system tray, there is an icon with a menu (open, settings, help, the list of
 abbreviations, quit): a small key with "ab" and three dots, in the color of the text of
 your theme. The entry in the application menu has the same key, white with dark letters,
-so it can be seen on light and dark menus. In GNOME the tray needs the AppIndicator extension. Without the icon, close
-the program with `py_abbr_app.py --quit`.
+so it can be seen on light and dark menus. In GNOME the tray needs the AppIndicator
+extension. Without the icon, close the program with `py_abbr_app.py --quit`.
 
 The settings dialog has a tab **Window** only for this window. There you choose:
 
@@ -559,7 +558,7 @@ the uses together.
 
 ## Clipboard history
 
-py-abbr keeps its own history of what you copy, so you don't need Klipper (or any other
+py-abbr keeps its own history of what you copy, so you do not need Klipper (or any other
 clipboard manager). It keeps text and pictures, and also, if you want, what you only
 select (the primary selection). Write `clip` in the window to see it (or `ex clip` in
 KRunner), with a word after it to search: `clip invoice`.
@@ -704,9 +703,9 @@ Turning `quick_phrase` off removes the file and the add-on.
 - fcitx5 lists every name that starts with what you write: `si` shows `sig` and the
   others. Upper case counts there, so a name with capitals goes also in lower case
   (`GPL` and `gpl`).
-- In the file go only the abbreviations that are always the same (also one that
-  includes another fixed one with `{abbr:…}`), and their aliases; names with spaces
-  don't go. The add-on gives the rest.
+- In the file go only the abbreviations that are always the same (also one that includes
+  another fixed one with `{abbr:…}`), and their aliases; names with spaces do not go. The
+  add-on gives the rest.
 - fcitx5 waits for py-abbr's answer at each key, at most 0.3 seconds: a `{cmd:…}` that
   is slower than that gives nothing in Quick Phrase (mark it `lazy = true`, then it runs
   when chosen).
@@ -719,11 +718,12 @@ Turning `quick_phrase` off removes the file and the add-on.
 
 Everything is in `~/.config/py-abbr/abbreviations.toml`, in [TOML](https://toml.io)
 format. The runner reads it again by itself after each change, from the next key you
-press in KRunner. You don't need to restart anything. If the file has an error, the
+press in KRunner. You do not need to restart anything. If the file has an error, the
 runner keeps the last good version and the error appears in the settings dialog and in
 the logs.
 
-The file has these parts: `[settings]`, `[window]` (only for the window without KRunner), `[abbr]` and, if you need it, `[paste_keys]`.
+The file has these parts: `[settings]`, `[window]` (only for the window without KRunner),
+`[abbr]` and, if you need it, `[paste_keys]`.
 
 ### `[settings]`
 
@@ -827,7 +827,7 @@ animate = true
 | `corners` | `"round"` | `"round"` or `"square"` corners. |
 | `border` | `true` | A thin line around the window. |
 | `shadow` | `true` | A soft shadow around the window. |
-| `animate` | `true` | The window fades in when it opens and out when it closes, in about 0.15 s. It follows the speed of Plasma's animations, and doesn't move when they are turned off. Closing to paste is always at once. |
+| `animate` | `true` | The window fades in when it opens and out when it closes, in about 0.15 s. It follows the speed of Plasma's animations, and does not move when they are turned off. Closing to paste is always at once. |
 | `key_copy`, `key_paste`, `key_plain`, `key_keep`, `key_template`, `key_edit`, `key_new`, `key_settings` | `"Return"`, `"Ctrl+Return"`, `"Ctrl+Shift+Return"`, `"Ctrl+C"`, `"Alt+T"`, `"Alt+E"`, `"Ctrl+N"`, `"Ctrl+,"` | The keys of the window, as Qt writes them (`Return` is Enter). A key that Qt does not understand, or the same key for two actions, falls back to the usual one. |
 
 A wrong value (a word where a number goes, a width of 5000) is not an error: the window
@@ -1000,8 +1000,8 @@ the command in a small script and call the script.
 When an abbreviation has one or more prompts (`{ask}`, `{asktext}`, `{choose}`, `{opt}`,
 `{askdate}`), KRunner does not show the result; it shows the description, and the
 questions come when you press Enter. All of them appear together, in one small window
-(this needs PyQt6 or PySide6; without them, `kdialog` asks them one after the other). If you
-cancel, nothing is copied.
+(this needs PyQt6 or PySide6; without them, `kdialog` asks them one after the other). If
+you cancel, nothing is copied.
 
 ![The form of the bundled `letter`: a name and a message](docs/img/form_en.png)
 
@@ -1096,7 +1096,7 @@ The same filters work in KRunner without an abbreviation: `ex |upper|join some t
 |---|---|
 | `nomacrons` | Removes macrons and breves (*āmīcus* → *amicus*), other accents stay. |
 | `noligatures` | *æ œ* → *ae oe*. |
-| `latinize` | Everything for searching and comparing texts: ligatures, macrons, breves and diaereses out (*poëta* → *poeta*), v → u and j → i. The opposite (ae → æ) is not offered, because it can't be done well: *poeta*, *aer*. |
+| `latinize` | Everything for searching and comparing texts: ligatures, macrons, breves and diaereses out (*poëta* → *poeta*), v → u and j → i. The opposite (ae → æ) is not offered, because it cannot be done well: *poeta*, *aer*. |
 | `vtou`, `jtoi` | Only v → u, or only j → i. |
 
 **Quotes**
@@ -1145,7 +1145,8 @@ after the answer.
 
 The text leaves your computer only when you press Enter. While you write, KRunner, the
 window and fcitx5 show only the description (and "press Enter to ask Claude"), and the
-help and list pages never send anything. Don't use it with texts that must not leave your computer.
+help and list pages never send anything. Do not use it with texts that must not leave
+your computer.
 
 There are two ways to reach Claude (`[ai] backend`, or the tab General of the settings):
 
@@ -1271,7 +1272,8 @@ abbreviation (Alt+E, Ctrl+N), on the tab of the abbreviations.
 ![The tab Abbreviations of the settings dialog](docs/img/settings_abbreviations_en.png)
 
 - **General:** the language (English or Spanish), suggestions, command timeout, how to
-  ask Claude, notifications, ranking by use, fuzzy search, disabled groups, the languages of the emoji.
+  ask Claude, notifications, ranking by use, fuzzy search, disabled groups, the languages
+  of the emoji.
 - **Abbreviations:** the list on the left (with a filter, and a menu for its order: by
   group, as in the file, by name, newest first, most used, last used; it changes only
   the list, the file keeps its order), and on the right all the
@@ -1290,9 +1292,9 @@ abbreviation (Alt+E, Ctrl+N), on the tab of the abbreviations.
 
 Saving writes the whole file again and keeps the previous version as
 `abbreviations.toml.bak`. It keeps also a dated copy in `~/.local/state/py-abbr/backups/`
-(the last 20, and only when the file changed). **Restore…**, in the row Backups of
-the tab General, loads one of them in the dialog; it is written only when you save, so you can
-look at it first.
+(the last 20, and only when the file changed). **Restore…**, in the row Backups of the
+tab General, loads one of them in the dialog; it is written only when you save, so you
+can look at it first.
 
 **Save to a File…** and **Load from a File…**, in the same row, keep your settings
 and abbreviations in a file of your choice: to have a copy apart, or to take them to
@@ -1459,8 +1461,8 @@ paste or the question it was doing). It can not go with `--hidden`.
   previous search, and then this is the selection. In this case select the text again,
   or in the KRunner settings tell it to not keep the last search.
 - **A command is slow.** Commands run on each key you press, with a limit of
-  `cmd_timeout` seconds. The window runs them aside and doesn't wait; KRunner does.
-  For slow ones (downloads), put `lazy = true`.
+  `cmd_timeout` seconds. The window runs them aside and does not wait; KRunner does. For
+  slow ones (downloads), put `lazy = true`.
 - **Changes in the code are not used.** The runner keeps running; stop it with
   `pkill -f py_abbr.py` and it starts again on the next query.
 - **The comments in my file disappeared.** The settings dialog writes the file again;

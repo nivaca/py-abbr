@@ -115,7 +115,7 @@ class Settings(unittest.TestCase):
         try:
             dialog = settings.SettingsDialog()
             self.assertIn(i18n.ES["Abbreviations computed on Enter, and errors, always notify, "
-                                  "since their result isn't shown in KRunner or in the window."],
+                                  "since their result is not shown in KRunner or in the window."],
                           dialog.notify_check.toolTip())
         finally:
             i18n.set_language("en")
